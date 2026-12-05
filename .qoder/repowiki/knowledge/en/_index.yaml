@@ -1,0 +1,144 @@
+# 知识卡导出索引文件
+schema_version: 1
+locale: en
+commit: 1f9f9df31c3d6cbafd2c4a4739ce4dc41c3a93cd
+branch: main
+exported_at: "2026-12-05T05:03:18Z"
+modules:
+    app_entry:
+        dir_name: AppKit Application Entry & Automation Surface
+        title: AppKit Application Entry & Automation Surface
+        scope:
+            - Kaname/App/
+            - Kaname/Kaname.sdef
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: core_engine
+              reason: AppDelegate bootstrap calls into Engine's main-actor API to start the shortcut engine and register global input handlers.
+            - path: ui
+              reason: The AppKit application entry instantiates and presents the panel/search palette UI (Panel, Palette) as the visible surface.
+    core_ax:
+        dir_name: Accessibility & Menu Catalog Core
+        title: Accessibility & Menu Catalog Core
+        scope:
+            - Kaname/Core/AX/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    core_engine:
+        dir_name: Kaname Shortcut Engine
+        title: Kaname Shortcut Engine
+        scope:
+            - Kaname/Core/Engine/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: tests
+              reason: Engine-level tests drive MainActor orchestration paths and panel/search logic via isolated fixtures without live system state.
+            - path: core_ax
+              reason: Menu-bar scanning via AX feeds catalog entries consumed by Engine's chord resolution and panel search.
+            - path: core_pure
+              reason: Pure keystroke/event models and panel state types are consumed by the Engine's orchestrator for chord matching.
+    core_input:
+        dir_name: Global Keyboard Input & Shortcut Injection
+        title: Global Keyboard Input & Shortcut Injection
+        scope:
+            - Kaname/Core/Input/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: core_engine
+              reason: Global keyboard capture resolves typed chords and dispatches them back to the Engine for hotkey matching and panel show logic.
+    core_pure:
+        dir_name: Pure Engine State & Keyboard Data Model
+        title: Pure Engine State & Keyboard Data Model
+        scope:
+            - Kaname/Core/Pure/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    core_services:
+        dir_name: Core Services, Storage & Presentation Ports
+        title: Core Services, Storage & Presentation Ports
+        scope:
+            - Kaname/Core/Services/
+            - Kaname/Core/Storage/
+            - Kaname/Core/Ports/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: app_entry
+              reason: App startup initializes Logging/Diagnostics/Localization/Karabiner bridge services before handing control to the engine.
+            - path: core_pure
+              reason: Pure value types (PanelState, Keypress, Policy) are persisted/read via the Services storage subsystem.
+            - path: ui
+              reason: UI layer consumes Services ports (Storage, Localization, Settings, KarabinerBridge) through the Ports protocol boundary rather than compile dependencies.
+    docs:
+        dir_name: Project Documentation & Visuals
+        title: Project Documentation & Visuals
+        scope:
+            - docs/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    root:
+        dir_name: Kaname macOS Menu Shortcut Engine (Swift Package)
+        title: Kaname macOS Menu Shortcut Engine (Swift Package)
+        scope:
+            - README.md
+            - Package.swift
+            - .gitignore
+            - .freebuff/
+        source_files: []
+        children:
+            - app_entry
+            - core_ax
+            - core_engine
+            - core_input
+            - core_pure
+            - core_services
+            - docs
+            - scripts_and_distro
+            - tests
+            - ui
+        depends_on: []
+        related_to: []
+    scripts_and_distro:
+        dir_name: Distribution, Build & Release Scripts
+        title: Distribution, Build & Release Scripts
+        scope:
+            - scripts/
+            - Distribution/
+            - assets/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    tests:
+        dir_name: Kaname Core Unit Tests
+        title: Kaname Core Unit Tests
+        scope:
+            - Tests/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: core_pure
+              reason: XCTest fixtures exercise the pure keystroke event stream, panel geometry, policy rules, and config parsing defined here.
+    ui:
+        dir_name: Kaname macOS Panel UI Layer
+        title: Kaname macOS Panel UI Layer
+        scope:
+            - Kaname/UI/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []

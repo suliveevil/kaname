@@ -45,77 +45,83 @@ Kaname/
 │   └── Main.swift                 # AppKit entry point (no SwiftUI App/scene creating a launch window)
 ├── Core/
 │   ├── Pure/                      # SwiftPM target KanameCore (Foundation only)
-│   │   ├── KeyChord.swift         # keys, modifiers, normalization, parsing
-│   │   ├── RowKeys.swift          # key codes, Enter alias, RowKeyRouter
-│   │   ├── BindingItem.swift      # one shortcut/action binding
-│   │   ├── PrefixResolver.swift   # prefix → child bindings, chord traversal
-│   │   ├── ChordComposition.swift # one pure decision: build a stroke, classify it, swallow?
-│   │   ├── UsageSorting.swift     # shortcut / app / description order for the statistics list
-│   │   ├── NumericSettingInput.swift # typed whole numbers: full-width folding, range check
-│   │   ├── KeyFormatter.swift     # ⌘⇧C formatting, glyphs, localization
-│   │   ├── KeyMapper.swift        # virtual key codes ↔ characters
-│   │   ├── NavigationKey.swift    # arrows, ⌃F/⌃B/⌃N/⌃P
-│   │   ├── PagingKeyPlan.swift    # four optional paging pairs, character-first decision
-│   │   ├── DescriptionCleaner.swift # whitespace, trailing chord hints, the "—" placeholder
-│   │   ├── SearchIndex.swift      # SearchCorpus + Pinyin + tokenized scoring
-│   │   ├── ConflictDetector.swift # same chord claimed by multiple bindings, typed findings
-│   │   ├── ShortcutLayer.swift    # driver → eventTap → system → global → menu
-│   │   ├── ConfigTool.swift       # the six config sources, their paths and layers
-│   │   ├── ConfigFileScanner.swift# one scan over every tool + shared file guards
-│   │   ├── KarabinerScanner.swift # karabiner.json complex modifications
-│   │   ├── SkhdScanner.swift       # skhdrc
-│   │   ├── KeyboardMaestroScanner.swift # macro library hot key triggers
-│   │   ├── HammerspoonScanner.swift # hs.hotkey.bind calls in init.lua
-│   │   ├── AlfredScanner.swift    # workflow hotkey triggers
-│   │   ├── BetterTouchToolScanner.swift # btt_data_store (SQLite, read-only)
-│   │   ├── ComboLookup.swift      # "who owns this combo?" for a combo query
-│   │   ├── LiveTestVerdict.swift  # what one real keypress proved
-│   │   ├── HotkeyMatcher.swift    # global hotkey matching, Hyper superset rule
-│   │   ├── PanelPlacement.swift   # cover / fixed / fill / beside the front window
-│   │   ├── PanelSections.swift    # app / system / tool sections, folding and heading budget
-│   │   ├── PanelState.swift       # immutable panel snapshot (menu items, groups, prefix)
-│   │   ├── PanelRowBuilder.swift  # one menu item/group builder for both rebuild paths
-│   │   ├── PanelHighlighter.swift # which menu items belong to the shortcut in progress
-│   │   ├── PanelOrdering.swift    # the panel's chord order and modifier filter rule
-│   │   ├── PanelSortOrder.swift   # which order the panel uses: by modifier or by menu group
-│   │   ├── PendingModifiers.swift # held (transient) vs latched (ticked) modifiers
-│   │   ├── ModifierTapTracker.swift # a press-and-release of a modifier becomes a tick
-│   │   ├── LatchedTicks.swift     # tick/untick, and which one ⌫ undoes
-│   │   ├── PanelKeyIntake.swift   # keys the panel consumes as itself, read by the tap too
-│   │   ├── PanelSelection.swift   # the only menu item is selected; a stale index is dropped
-│   │   ├── PanelEmptyKind.swift   # which "nothing here": permission, scanning, no favourites, no match
-│   │   ├── PanelFilter.swift      # the panel's ordered modifier and letter token queue
-│   │   ├── PanelFilterPlan.swift  # which rows a filter keeps, and what a key-down does to the queue
-│   │   ├── DisabledNoticeGate.swift # one explanation per disabled row per 3 s
-│   │   ├── RowLayout.swift        # the row's three column widths, as arithmetic
-│   │   ├── PanelTheme.swift       # panel palettes
-│   │   ├── HeaderLayout.swift     # responsive title-bar thresholds
-│   │   ├── SystemHotkeyNames.swift# names for the system hotkeys macOS leaves unnamed
-│   │   ├── IgnoredCommands.swift  # a title ignored globally or for one app
-│   │   ├── MenuCachePolicy.swift  # when a cached menu scan is still valid
-│   │   ├── L10n.swift             # English / Simplified Chinese strings
-│   │   ├── AppSettingsModel.swift # settings values, defaults, normalization
-│   │   ├── SettingsPayload.swift  # schema envelope + versioned migration hook
-│   │   ├── UsageStatistics.swift  # pure usage model, 800-entry LRU, per-app rollup
-│   │   ├── UsageBreakdown.swift   # per-app press and shortcut counts
-│   │   ├── MarkdownExporter.swift # shortcut sheet rendered as Markdown
-│   │   ├── SemanticVersion.swift  # tag parsing/comparison for the update check
-│   │   ├── LogLevelFilter.swift   # diagnostic log levels
-│   │   ├── LogRotationPolicy.swift# when the daily log file is rotated
-│   │   ├── CrashLogFormatter.swift# crash report text
-│   │   ├── SentinelState.swift    # clean-exit sentinel, so a crash is not mistaken for a quit
-│   │   ├── Sanitizer.swift        # strips identifiers from exported diagnostics
-│   │   ├── DiagModel.swift        # DiagLevel, DiagTag, ActionRecord
-│   │   ├── DiagnosticsReportBuilder.swift # fields of the JSON report and the zip archive
-│   │   ├── ComposedSwallow.swift  # the tap's swallow decision, read from a published snapshot
-│   │   ├── InputMailbox.swift     # bounded (32) hand-over from the tap thread to the main actor
-│   │   ├── KeySwallowRules.swift  # one value, three channels: identifiers, key codes, characters
-│   │   ├── TapHealth.swift        # backoff for a tap the system keeps disabling
-│   │   ├── InjectionPlan.swift    # complete chord preflight, including alternate key spellings
-│   │   ├── SessionOwnership.swift # opaque tokens for the newest surface/injection session
-│   │   ├── InjectionTargetPolicy.swift # which process a replayed chord is posted to
-│   │   ├── CatalogQuery.swift     # when a query spells a combo instead of text
-│   │   └── BuiltInCatalog.swift   # 100 fallback shortcuts
+│   │   ├── Keys/              # chords, key events, tap and injection decisions
+│   │   │   ├── KeyChord.swift        # keys, modifiers, normalization, parsing
+│   │   │   ├── RowKeys.swift         # key codes, Enter alias, RowKeyRouter
+│   │   │   ├── ChordComposition.swift# one pure decision: build a stroke, classify it, swallow?
+│   │   │   ├── KeyFormatter.swift    # ⌘⇧C formatting, glyphs, localization
+│   │   │   ├── KeyMapper.swift       # virtual key codes ↔ characters
+│   │   │   ├── NavigationKey.swift   # arrows, ⌃F/⌃B/⌃N/⌃P
+│   │   │   ├── PagingKeyPlan.swift   # four optional paging pairs, character-first decision
+│   │   │   ├── ShortcutLayer.swift   # driver → eventTap → system → global → menu
+│   │   │   ├── LiveTestVerdict.swift # what one real keypress proved
+│   │   │   ├── HotkeyMatcher.swift   # global hotkey matching, Hyper superset rule
+│   │   │   ├── PendingModifiers.swift# held (transient) vs latched (ticked) modifiers
+│   │   │   ├── ModifierTapTracker.swift# a press-and-release of a modifier becomes a tick
+│   │   │   ├── LatchedTicks.swift    # tick/untick, and which one ⌫ undoes
+│   │   │   ├── ComposedSwallow.swift # the tap's swallow decision, read from a published snapshot
+│   │   │   ├── InputMailbox.swift    # bounded (32) hand-over from the tap thread to the main actor
+│   │   │   ├── KeySwallowRules.swift # one value, three channels: identifiers, key codes, characters
+│   │   │   ├── TapHealth.swift       # backoff for a tap the system keeps disabling
+│   │   │   ├── InjectionPlan.swift   # complete chord preflight, including alternate key spellings
+│   │   │   └── InjectionTargetPolicy.swift# which process a replayed chord is posted to
+│   │   ├── Panel/             # panel and overlay layout, rows, filters, session state
+│   │   │   ├── PrefixResolver.swift  # prefix → child bindings, chord traversal
+│   │   │   ├── PanelPlacement.swift  # cover / fixed / fill / beside the front window
+│   │   │   ├── PanelSections.swift   # app / system / tool sections, folding and heading budget
+│   │   │   ├── PanelState.swift      # immutable panel snapshot (menu items, groups, prefix)
+│   │   │   ├── PanelRowBuilder.swift # one menu item/group builder for both rebuild paths
+│   │   │   ├── PanelHighlighter.swift# which menu items belong to the shortcut in progress
+│   │   │   ├── PanelOrdering.swift   # the panel's chord order and modifier filter rule
+│   │   │   ├── PanelSortOrder.swift  # which order the panel uses: by modifier or by menu group
+│   │   │   ├── PanelKeyIntake.swift  # keys the panel consumes as itself, read by the tap too
+│   │   │   ├── PanelSelection.swift  # the only menu item is selected; a stale index is dropped
+│   │   │   ├── PanelEmptyKind.swift  # which "nothing here": permission, scanning, no favourites, no match
+│   │   │   ├── PanelFilter.swift     # the panel's ordered modifier and letter token queue
+│   │   │   ├── PanelFilterPlan.swift # which rows a filter keeps, and what a key-down does to the queue
+│   │   │   ├── DisabledNoticeGate.swift# one explanation per disabled row per 3 s
+│   │   │   ├── RowLayout.swift       # the row's three column widths, as arithmetic
+│   │   │   ├── PanelTheme.swift      # panel palettes
+│   │   │   └── HeaderLayout.swift    # responsive title-bar thresholds
+│   │   ├── Search/            # index, query, palette layout, Markdown export
+│   │   │   ├── SearchIndex.swift     # SearchCorpus + Pinyin + tokenized scoring
+│   │   │   ├── ComboLookup.swift     # "who owns this combo?" for a combo query
+│   │   │   └── MarkdownExporter.swift# shortcut sheet rendered as Markdown
+│   │   ├── Config/            # settings model, config-file scanners, catalogs
+│   │   │   ├── BindingItem.swift     # one shortcut/action binding
+│   │   │   ├── NumericSettingInput.swift# typed whole numbers: full-width folding, range check
+│   │   │   ├── DescriptionCleaner.swift# whitespace, trailing chord hints, the "—" placeholder
+│   │   │   ├── ConflictDetector.swift# same chord claimed by multiple bindings, typed findings
+│   │   │   ├── ConfigTool.swift      # the six config sources, their paths and layers
+│   │   │   ├── ConfigFileScanner.swift# one scan over every tool + shared file guards
+│   │   │   ├── KarabinerScanner.swift# karabiner.json complex modifications
+│   │   │   ├── SkhdScanner.swift     # skhdrc
+│   │   │   ├── KeyboardMaestroScanner.swift# macro library hot key triggers
+│   │   │   ├── HammerspoonScanner.swift# hs.hotkey.bind calls in init.lua
+│   │   │   ├── AlfredScanner.swift   # workflow hotkey triggers
+│   │   │   ├── BetterTouchToolScanner.swift# btt_data_store (SQLite, read-only)
+│   │   │   ├── SystemHotkeyNames.swift# names for the system hotkeys macOS leaves unnamed
+│   │   │   ├── IgnoredCommands.swift # a title ignored globally or for one app
+│   │   │   ├── MenuCachePolicy.swift # when a cached menu scan is still valid
+│   │   │   ├── AppSettingsModel.swift# settings values, defaults, normalization
+│   │   │   ├── SettingsPayload.swift # schema envelope + versioned migration hook
+│   │   │   ├── CatalogQuery.swift    # when a query spells a combo instead of text
+│   │   │   └── BuiltInCatalog.swift  # 100 fallback shortcuts
+│   │   ├── Support/           # diagnostics, logging, versions, session plumbing
+│   │   │   ├── UsageSorting.swift    # shortcut / app / description order for the statistics list
+│   │   │   ├── L10n.swift            # key list + lookup into Resources/Localizable.xcstrings
+│   │   │   ├── UsageStatistics.swift # pure usage model, 800-entry LRU, per-app rollup
+│   │   │   ├── UsageBreakdown.swift  # per-app press and shortcut counts
+│   │   │   ├── SemanticVersion.swift # tag parsing/comparison for the update check
+│   │   │   ├── LogLevelFilter.swift  # diagnostic log levels
+│   │   │   ├── LogRotationPolicy.swift# when the daily log file is rotated
+│   │   │   ├── CrashLogFormatter.swift# crash report text
+│   │   │   ├── SentinelState.swift   # clean-exit sentinel, so a crash is not mistaken for a quit
+│   │   │   ├── Sanitizer.swift       # strips identifiers from exported diagnostics
+│   │   │   ├── DiagModel.swift       # DiagLevel, DiagTag, ActionRecord
+│   │   │   ├── DiagnosticsReportBuilder.swift# fields of the JSON report and the zip archive
+│   │   │   └── SessionOwnership.swift# opaque tokens for the newest surface/injection session
+│   │   └── Resources/         # Localizable.xcstrings (en, zh-Hans)
 │   ├── AX/
 │   │   ├── MenuScanner.swift      # AXMenuBar recursion, key equivalents, axPath
 │   │   ├── MenuTrigger.swift      # AXPress on a menu item (primary trigger)
@@ -144,6 +150,7 @@ Kaname/
 │   │   ├── CrashReporter.swift    # signal handlers, crash/, clean-exit sentinel
 │   │   ├── DiagnosticsExporter.swift # one JSON/zip report for a bug report
 │   │   ├── ConflictCache.swift    # conflicts-cache.json, read at launch
+│   │   ├── MainActorDelivery.swift # the one main-queue -> main-actor bridge for observers
 │   │   └── UpdateChecker.swift    # manual GitHub release check
 │   └── Engine/
 │       ├── ShortcutEngine.swift   # input router + lifecycle + collaborator wiring
@@ -515,7 +522,7 @@ App 之外有两个入口：`kaname://` URL 和 AppleScript 命令。它们在�
 
 **注册。** `scripts/Info.plist` 是两条构建路径唯一的 plist 源。`CFBundleURLTypes` 注册 scheme，`NSAppleScriptEnabled` 与 `OSAScriptingDefinition` 指向 `Contents/Resources/Kaname.sdef`。Xcode target 用 `INFOPLIST_FILE` 指向该文件并保留 `GENERATE_INFOPLIST_FILE = YES`，由 Xcode 把文件内容并入生成的 plist——`INFOPLIST_KEY_*` 只承载标量，写不进 `CFBundleURLTypes` 这种字典数组。该文件放在 `scripts/` 而不是 `Kaname/`：后者是同步组，会把 plist 当资源复制，触发 *Multiple commands produce Info.plist*。swiftc 回退路径直接 `cp` 同一份模板，并单独把 `.sdef` 复制进 `Contents/Resources/`；两个版本键由 PlistBuddy 从 `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` 写入，模板不再自带版本号。
 
-**解析。** `Core/Pure/AutomationAction.swift` 定义九个无参动作，并用一个封闭白名单解析 URL：scheme、userinfo、port、host 与多余路径段都要匹配，超长字符串直接拒绝，query 一律忽略。`Core/Pure` 只许 Foundation，因此这部分进 SwiftPM 测试目标。AppleScript 命令名通过 `scriptCommandName` 映射到同一个枚举，两个入口不会漂移。
+**解析。** `Core/Pure/Support/AutomationAction.swift` 定义九个无参动作，并用一个封闭白名单解析 URL：scheme、userinfo、port、host 与多余路径段都要匹配，超长字符串直接拒绝，query 一律忽略。`Core/Pure` 只许 Foundation，因此这部分进 SwiftPM 测试目标。AppleScript 命令名通过 `scriptCommandName` 映射到同一个枚举，两个入口不会漂移。
 
 **路由。** `AppDelegate` 在 `applicationWillFinishLaunching` 用 `NSAppleEventManager` 注册 GURL handler——`application(_:open:)` 对自定义 `@main` 的 `LSUIElement` app 不可靠。事件早于 `engine.start()` 到达时进 `pendingAutomation`，启动完成后补跑。`Kaname.sdef` 的九个动词都指向 `KanameAutomationCommand`：该类读 `commandDescription.commandName`，再走同一个 `AppDelegate.handleAutomation`。`NSScriptCommand` 的两个钩子在 SDK 里是 `nonisolated`，本 target 默认 MainActor 隔离，所以类与两个 override 都显式 `nonisolated`，方法体内用 `MainActor.assumeIsolated` 回主线程。词典 `xi:include` 系统的 `CocoaStandard.sdef`，为没有直接参数的动词提供 `application` 类作为 subject。
 
@@ -651,7 +658,7 @@ P0-2 这一步把它一分为二，行为零变化：
 实时测试的编排过去私藏在 `ShortcutTester`（AppKit）里：嵌套的 `State` 枚举、待定按下/早到尾部字段、配对窗口与观察构建，都紧挨着 `CGEvent` tap 而无法测试。
 P1-3 用与引擎切分同样的方式把它拆开：
 
-- **`Core/Pure/ShortcutTestSession.swift`** 是一台纯事件机：`begin(chord:permissionGranted:)`、`abortTapsUnavailable()`、`tick(remaining:)`、
+- **`Core/Pure/Keys/ShortcutTestSession.swift`** 是一台纯事件机：`begin(chord:permissionGranted:)`、`abortTapsUnavailable()`、`tick(remaining:)`、
   `keyAtHead(...)`、`keyAtTail(...)`、`appActivated(...)`、`settle()` 与 `verdict(for:items:ownerNameForBundleID:)`。它拥有 `ShortcutTestState` 枚举
   （idle / unavailable(reason) / listening(secondsRemaining) / finished(observation)）与计时常量（`listenWindow`、`settleNanoseconds`、`tailPairingNanoseconds`），
   所以首/尾配对窗口与激活归属被单元测试钉住，不需要键盘。
@@ -983,7 +990,9 @@ Esc 无论有无修饰键都关闭。按下一个没有匹配的键会让面板�
 - 这个 App 是一个 `LSUIElement` 代理：默认没有程序坞图标和 App 切换器条目。已经授予辅助功能时，启动不会打开 App 窗口，只显示菜单栏图标；缺少该权限时会自动打开权限向导。`Main.swift` 把 App 建成纯 AppKit 而不是带场景的 SwiftUI `App`，
   因为 `Settings` 场景会在启动时开一个空窗口，而 `MenuBarExtra` 让状态项没法被自己拥有。`showDockIcon` 把激活策略切成 `.regular`，
   然后 `applicationShouldHandleReopen` 打开设置；⌘, 随时打开设置。
-- 界面语言跟随系统，并可在设置里覆盖。`L10n`、`KeyFormatter` 与 `BuiltInCatalog` 提供英文与简体中文字符串；实时菜单标题来自被扫描的 App，已由那个 App 本地化。
+- 界面语言跟随系统，并可在设置里覆盖。`L10n` 按语言从 `Core/Pure/Resources/Localizable.xcstrings` 取英文与简体中文字符串
+  （`L10nKey` 仍是编译期的键清单，拼错 key 直接编译失败）；`KeyFormatter` 与 `BuiltInCatalog` 同样提供双语字符串；
+  实时菜单标题来自被扫描的 App，已由那个 App 本地化。
 
 ## 权限
 
@@ -1012,15 +1021,25 @@ Kaname 会打开系统设置，并引导用户把 App 图标拖进列表或用 *
 ~/Library/Application Support/Kaname/
   settings.json                  # { schemaVersion, settings } — user data
   usage.json                     # { schemaVersion, statistics, favorites } — user data
+
+~/Library/Caches/com.suliveevil.kaname/
   conflicts-cache.json           # the last cross-app conflict scan, read at launch
   menu-cache/
     control.json                 # schema + settings fingerprint every entry was written under
     menus-<identity>.json        # one cached menu scan per app identity
-  logs/                          # kaname-<date>.log, last-actions.json, session.active
+
+~/Library/Logs/com.suliveevil.kaname/
+  kaname-<date>.log, last-actions.json, session.active
   crash/                         # crash reports, one JSON file each
 ```
 
-`DataDirectory` 解析这个文件夹（`FileManager.applicationSupportDirectory` + `Kaname`）并按需创建。`JsonFileStore` 是两个存储器共用的小库：
+`DataDirectory` 解析这三处（`FileManager` 的 `applicationSupportDirectory` / `cachesDirectory` / `libraryDirectory` + `Logs`）并按需创建。
+可再生的数据不进 Application Support：那里的内容会被 Time Machine 备份，而缓存该待在系统磁盘紧张时会自己回收的地方，日志该待在 Console 与 `log collect` 会去找的地方。
+目录名分两种拼法：Application Support 用产品名 `Kaname`，因为它要活过一次换签名或换 bundle id；缓存与日志用 bundle id，因为丢了不损失什么，而那是 macOS 自己在那里写的拼法。
+升级到这一版时 `DataDirectory.migrateLegacyLayout()` 把旧的 `logs/`、`crash/`、`conflicts-cache.json` 搬进新位置，并删掉 10 分钟就过期的 `menu-cache/`；
+它在任何日志、崩溃或缓存路径被解析之前跑（`AppDelegate.init` 第一行），搬失败就下次启动再试。
+
+`JsonFileStore` 是两个存储器共用的小库：
 
 - **原子写。** 载荷用 `JSONEncoder` 编码并以 `.atomic` 写入，所以写一半崩溃不会留下截断的文件。
 - **损坏文件被保留，不被丢弃。** 若 `JSONDecoder` 失败，文件被改名为 `<name>.corrupt-<unix 时间戳>.json`（例如 `settings.corrupt-1761112345.json`）并留在原文件旁边；

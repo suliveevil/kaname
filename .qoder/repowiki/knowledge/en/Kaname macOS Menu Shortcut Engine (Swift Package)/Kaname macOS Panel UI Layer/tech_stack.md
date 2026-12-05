@@ -1,0 +1,1 @@
+AppKit NSPanel + SwiftUI hybrid; a custom `SurfacePanel` subclass replaces `Material` with `NSVisualEffectView` popover/HUD materials and overlays a solid tint because SwiftUI Material does not match AppKit material names.

@@ -24,14 +24,23 @@ for authorization:
 | Item | Path | Mode |
 | --- | --- | --- |
 | Keychain | `~/Library/Keychains/kaname-signing.keychain-db` | `600` |
-| Keychain passphrase | `~/Library/Application Support/Kaname/signing/keychain-pass` | `600` |
-| `.p12` backup | `~/Library/Application Support/Kaname/signing/Kaname-Local.p12` | `600` |
-| `.p12` passphrase | `~/Library/Application Support/Kaname/signing/p12-pass` | `600` |
+| Keychain passphrase | `~/.config/kaname/signing/keychain-pass` | `600` |
+| `.p12` backup | `~/.config/kaname/signing/Kaname-Local.p12` | `600` |
+| `.p12` passphrase | `~/.config/kaname/signing/p12-pass` | `600` |
 
-The `signing/` directory is `700`. Nothing here is in the repository. `scripts/build_swiftc.sh`
+The `signing/` directory is `700` (the whole path follows `$XDG_CONFIG_HOME` when it is set).
+Nothing here is in the repository. `scripts/build_swiftc.sh`
 reads the passphrase, runs `security unlock-keychain`, and passes `--keychain` to `codesign`;
 the passphrase is never echoed. The keychain auto-locks after 12 hours (`-t 43200`) so an
 unattended build day never hits a lock, while the file stays encrypted at rest.
+
+**Why not Application Support.** The credentials used to live in
+`~/Library/Application Support/Kaname/signing/`, which `brew uninstall --cask --zap kaname`
+deletes: the keychain survives, the passphrase does not, and the only way back is a new
+certificate — which changes the designated requirement and voids every Accessibility and Input
+Monitoring grant. They now live in `~/.config/kaname/signing/`, which the cask's zap list does
+not touch. `scripts/setup_signing.sh` moves the credentials out of the old location; until it
+has run, both build scripts still read the passphrase from there.
 
 **Why not the login keychain.** The key there is visible to `codesign`, but macOS still shows
 the "wants to use your key" dialog. Clicking **Always Allow** does not stick for CLI signing:

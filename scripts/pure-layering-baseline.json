@@ -1,0 +1,20 @@
+{
+  "Config->Keys": 20,
+  "Config->Panel": 3,
+  "Config->Search": 2,
+  "Config->Support": 6,
+  "Keys->Config": 9,
+  "Keys->Panel": 5,
+  "Keys->Support": 5,
+  "Panel->Config": 21,
+  "Panel->Keys": 32,
+  "Panel->Search": 2,
+  "Panel->Support": 6,
+  "Search->Config": 7,
+  "Search->Keys": 8,
+  "Search->Panel": 4,
+  "Search->Support": 3,
+  "Support->Config": 3,
+  "Support->Keys": 1,
+  "Support->Panel": 1
+}

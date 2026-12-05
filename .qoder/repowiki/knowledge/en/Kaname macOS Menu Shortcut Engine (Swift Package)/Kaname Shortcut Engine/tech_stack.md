@@ -1,0 +1,1 @@
+Swift Concurrency with `@MainActor` isolation, `@Observable` from the Observation framework, `Task` for background coordination, AppKit accessibility APIs (via `AXUIElement` through `CatalogLoader`), and Karabiner bridge integration via `KarabinerBridge`.

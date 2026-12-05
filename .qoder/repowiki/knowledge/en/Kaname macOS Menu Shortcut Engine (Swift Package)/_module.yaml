@@ -1,0 +1,44 @@
+schema_version: 1
+module_path: root
+title: Kaname macOS Menu Shortcut Engine (Swift Package)
+scope:
+    - README.md
+    - Package.swift
+    - .gitignore
+    - .freebuff/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 843a242b-c566-4530-aac3-c918fd8857b1
+kk_cards:
+    architecture_design:
+        id: d0efafb0-2001-40b6-93d5-b3389dfe79c5
+        title: Kaname macOS Menu Shortcut Engine (Swift Package)
+    overview:
+        id: d49a7b19-75d9-4661-82f8-be5140fb698c
+        title: Kaname macOS Menu Shortcut Engine (Swift Package)
+    build_system:
+        id: 9ccd21f5-69c2-43ff-8660-ddce3cf39c45
+        title: Xcode/Swift Package Build, Codesigning & Release Pipeline
+    configuration_system:
+        id: ad85814f-a902-4bbb-895d-c1ff70a15ac8
+        title: "Kaname Configuration System: settings.json + Schema Migration + Third-Party Config Scanning"
+    dependency_management:
+        id: eb18c166-eb33-4e3e-8d9d-d76c3169a6e8
+        title: Swift Package Manager Dependencies for KanameCore
+    error_handling:
+        id: f70d7fc7-474d-4f3b-9d9f-921f8cf65741
+        title: "Error Handling in Kaname: LocalizedErrors, throws propagation, crash reporting, and guarded fallbacks"
+    frontend_style:
+        id: c15c651a-fe80-43cd-9c5e-13418e87925d
+        title: SwiftUI + Custom Theme Tokens (No CSS)
+    logging_system:
+        id: c8f053a7-e765-4b7e-98dc-9564c0678227
+        title: "Kaname Diagnostics: `Diag` Facade over Unified Log + Daily-Rotating File Store"
+kk_repo_cards:
+    - build_system
+    - configuration_system
+    - dependency_management
+    - error_handling
+    - frontend_style
+    - logging_system

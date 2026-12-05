@@ -16,7 +16,7 @@ macOS 权限、签名与运行环境的事实说明。写于 2026-11-04，2026-1
 | 输入监控（Input Monitoring） | **可选兜底** | [PermissionCenter.swift](../../Kaname/Core/AX/PermissionCenter.swift) 用 `CGPreflightListenEventAccess()` 检查；只在辅助功能之外作为第二道判定 | 系统设置 → 隐私与安全性 → 输入监控 → 勾选 Kaname | 没有它 App 仍能工作（辅助功能已覆盖会话级 tap）；只影响少数按「输入监控」而非「辅助功能」判定的系统版本 |
 | 屏幕录制（Screen Recording） | **不需要** | 全仓库没有 `CGWindowListCreateImage`、`SCShareableContent` 或任何截图 API；面板定位只用 AX 窗口 frame（[WindowGeometry.swift](../../Kaname/Core/AX/WindowGeometry.swift)） | — | 与本 App 无关。截图/窗口捕获属于外部工具（见 STATUS 的环境坑） |
 | 自动化 / Apple Events | **不需要** | 没有 `NSAppleEventsUsageDescription`，没有 `AEDeterminePermissionToAutomateTarget`；跨 App 动作全部走 AX | — | — |
-| 完全磁盘访问 | **不需要** | 只读 `~/Library/Application Support/Kaname` 与用户显式选择的导出路径 | — | — |
+| 完全磁盘访问 | **不需要** | 只读 `~/Library/Application Support/Kaname`、`~/Library/Caches/com.suliveevil.kaname`、`~/Library/Logs/com.suliveevil.kaname` 与用户显式选择的导出路径 | — | — |
 
 补充事实：
 
@@ -101,12 +101,12 @@ Apple 公证，不是本地信任设置），却把一个自签 CA 放进了用�
 ## 4. 一行自查
 
 ```
-codesign -dv --verbose=4 /Applications/Kaname.app && ls "$HOME/Library/Application Support/Kaname/logs"
+codesign -dv --verbose=4 /Applications/Kaname.app && ls "$HOME/Library/Logs/com.suliveevil.kaname"
 ```
 
 - `Authority=Kaname Local`、`flags=0x10000(runtime)`、`TeamIdentifier=not set` 是本轮安装
   的预期值；若变成 `Signature=adhoc`，说明用了兜底签名，TCC 授权可能已失效。
-- 日志在 `~/Library/Application Support/Kaname/logs/kaname-YYYY-MM-DD.log`；在设置 → 通用 → 诊断
+- 日志在 `~/Library/Logs/com.suliveevil.kaname/kaname-YYYY-MM-DD.log`；在设置 → 通用 → 诊断
   里打开「将诊断写入本地」后，辅助功能/tap 的判定会写进 `input` 与 `ui` 分类。
 - 辅助功能是否通过的权威来源是 App 自己在 **设置 → 权限** 里显示的状态，以及系统设置 →
   隐私与安全性 → 辅助功能里的开关；不要只看 `AXIsProcessTrusted()` 的一次性返回值（它有缓存）。

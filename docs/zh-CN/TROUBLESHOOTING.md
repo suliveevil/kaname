@@ -13,15 +13,15 @@ Kaname 记录的一切都留在本机，不上传。
 
 | 内容 | 路径 |
 |------|------|
-| 每日日志（保留 7 天，合计 20 MB） | `~/Library/Application Support/Kaname/logs/kaname-YYYY-MM-DD.log` |
-| 崩溃报告 | `~/Library/Application Support/Kaname/crash/kaname-crash-<date>-<kind>.json` |
-| 最近 30 条用户动作（用于崩溃上下文） | `~/Library/Application Support/Kaname/logs/last-actions.json` |
-| 会话哨兵（区分崩溃与正常退出） | `~/Library/Application Support/Kaname/logs/session.active` |
+| 每日日志（保留 7 天，合计 20 MB） | `~/Library/Logs/com.suliveevil.kaname/kaname-YYYY-MM-DD.log` |
+| 崩溃报告 | `~/Library/Logs/com.suliveevil.kaname/crash/kaname-crash-<date>-<kind>.json` |
+| 最近 30 条用户动作（用于崩溃上下文） | `~/Library/Logs/com.suliveevil.kaname/last-actions.json` |
+| 会话哨兵（区分崩溃与正常退出） | `~/Library/Logs/com.suliveevil.kaname/session.active` |
 
 可以从 **设置 → 通用 → 诊断 → 打开日志目录** 打开该目录，或运行
 
 ```sh
-open "$HOME/Library/Application Support/Kaname/logs"
+open "$HOME/Library/Logs/com.suliveevil.kaname"
 ```
 
 不依赖窗口也能生成同一份诊断包，这在"坏掉的正是那个窗口"时很有用：

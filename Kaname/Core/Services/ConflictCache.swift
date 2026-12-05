@@ -22,7 +22,10 @@ struct ConflictCachePayload: Codable, Equatable, Sendable {
 /// once, is written here, and afterwards only when the user asks for it.
 enum ConflictCache {
     static let currentVersion = 1
-    private static let store = JsonFileStore(fileName: "conflicts-cache.json")
+    private static let store = JsonFileStore(
+        fileName: "conflicts-cache.json",
+        directory: DataDirectory.cachesURL
+    )
 
     static func load() -> ConflictCachePayload? {
         guard let payload = store.load(ConflictCachePayload.self) else { return nil }

@@ -1,0 +1,44 @@
+# Every `try?` left under Kaname/, with the reason it is allowed to be one.
+#
+# `scripts/check_try_optional.py` fails when a file exceeds its count, when a file with a
+# `try?` is missing from this list, and when an entry has gone stale — so the list can only
+# shrink. `try? await Task.sleep(...)` needs no entry: discarding a cancelled sleep is the
+# point of the expression.
+#
+# Format: path | allowed | reason
+
+# An entry whose modification date cannot be read is deliberately left alone rather than
+# deleted: "we do not know how old this is" is not "it is ancient", and the next save sees
+# it again.
+Kaname/Core/AX/MenuScanCache.swift | 1 | undatable cache entry is kept, not deleted
+
+# The size of the log file that was just opened. Zero understates the daily cap's starting
+# point, which only makes the cap stricter.
+Kaname/Core/Services/FileLogStore.swift | 2 | size probes feeding a cap and a date-based retention
+
+# The failure is already reported as `reason=parse` in the same function; the nil only
+# selects the UI state.
+Kaname/Core/Services/UpdateChecker.swift | 1 | parse failure is logged at the call site
+
+# Two undatable crash artifacts are kept rather than deleted (same reasoning as the menu
+# cache), and `cleanupPartial` is reached from the uncaught-exception path, where writing a
+# log line is not safe.
+Kaname/Core/Services/CrashReporter.swift | 3 | undatable evidence kept; exception-path cleanup cannot log
+
+# The last-resort fallback inside `unrenderable`: if even this encoding fails, a hardcoded
+# string is returned instead, so nothing is lost.
+Kaname/Core/Pure/Support/CrashLogFormatter.swift | 1 | fallback of a fallback, with a constant behind it
+
+# Pure cannot log — the SwiftPM target is Foundation-only — and the scanners' contract is
+# that a config file which cannot be read yields no bindings.
+Kaname/Core/Pure/Config/ConfigFileScanner.swift | 3 | scanner contract: unreadable config yields no bindings
+Kaname/Core/Pure/Config/BetterTouchToolScanner.swift | 3 | scanner contract: unreadable store yields no bindings
+Kaname/Core/Pure/Config/AlfredScanner.swift | 1 | scanner contract: unreadable workflow folder yields no bindings
+
+# Legacy keys probed during decoding: the absence of the key is the answer, and a decode
+# failure means "this file predates the key".
+Kaname/Core/Pure/Config/AppSettingsModel.swift | 3 | legacy key probes during settings decoding
+
+# A pattern that does not compile is collected into `failedPatterns`, which names it in
+# diagnostics, and `SanitizerTests.everyRuleCompiles` fails the suite if one ever does.
+Kaname/Core/Pure/Support/Sanitizer.swift | 1 | failed patterns are surfaced and pinned by a test

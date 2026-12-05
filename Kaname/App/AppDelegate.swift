@@ -35,6 +35,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var automationReady = false
 
     override init() {
+        // Before anything resolves a log, crash or cache path: those are captured at launch,
+        // so a move that ran later would leave them writing into the folders being emptied.
+        DataDirectory.migrateLegacyLayout()
         // The crash handler is installed before the first store touches disk: reading
         // settings.json is the earliest point at which this process can die, and a crash
         // there would otherwise leave nothing behind at all.

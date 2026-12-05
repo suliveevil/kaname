@@ -1,0 +1,28 @@
+schema_version: 1
+module_path: scripts_and_distro
+title: Distribution, Build & Release Scripts
+scope:
+    - scripts/
+    - Distribution/
+    - assets/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: fae12d3c-68fb-4a84-b9f6-a4e7d706c397
+kk_ordinal: 9
+kk_cards:
+    architecture_design:
+        id: 3ee5a187-70d7-430a-a039-f986ce66beaf
+        title: Distribution, Build & Release Scripts
+    coding_conventions:
+        id: 4bf3bfd1-995e-4ce7-b099-7c547ac4c661
+        title: Distribution, Build & Release Scripts
+    overview:
+        id: 85d6616b-adf2-41f2-aefc-06f7755aad13
+        title: Distribution, Build & Release Scripts
+    tech_stack:
+        id: 4b4e23c4-4cfb-4254-b6e1-7946c69acae3
+        title: Distribution, Build & Release Scripts
+    unique_setup_and_commands:
+        id: 76c8bdbc-4c37-4928-be41-97f725166137
+        title: Distribution, Build & Release Scripts

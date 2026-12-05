@@ -5,10 +5,10 @@
     "progress_status": "completed",
     "wiki_present_status": "COMPLETED",
     "recovery_checkpoint": "wiki_generation_completed",
-    "last_commit_id": "cb99cf5c878eda925f01450f9b0222050a647b56",
-    "last_commit_update": "2026-12-05T02:25:54Z",
-    "gmt_create": "2026-12-05T02:25:54Z",
-    "gmt_modified": "2026-12-05T02:25:54Z",
+    "last_commit_id": "44795445315bddec758480b67cdb9bd701493f62",
+    "last_commit_update": "2026-12-05T03:53:36Z",
+    "gmt_create": "2026-12-05T03:53:36Z",
+    "gmt_modified": "2026-12-05T03:53:36Z",
     "extend_info": "{\"language\":\"zh\",\"active\":true,\"branch\":\"main\"}"
   },
   "wiki_catalogs": [
@@ -20,8 +20,8 @@
       "prompt": "",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/Pure/AutomationAction.swift,Kaname/App/AutomationSupport.swift,Kaname/App/AppDelegate.swift,Kaname/Kaname.sdef,Tests/KanameCoreTests/AutomationActionTests.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "parent_id": "45115018-485e-42de-9765-82854be9c20b",
       "layer_level": 1,
       "kk_dependent_files": [
@@ -40,8 +40,8 @@
       "prompt": "为 Kaname macOS 菜单栏快捷键扫描与面板应用创建全面的概览文档。解释项目的核心价值——无需配置文件即可实时读取前台应用的菜单栏、以浮动面板展示快捷键、支持修饰符渐进过滤与连击下钻、跨源冲突检测，以及本地优先的隐私设计。描述目标用户（macOS 开发者、Power User）、系统要求（macOS 14+、Swift 6）、安装方式（Homebrew Cask / DMG）和快速上手步骤。说明整体架构分层（App → Core → Pure）以及与其他组件的关系，使用代码库中的术语（菜单扫描、面板、搜索调色板、冲突检测、AX 可访问性）。提供实际使用示例：按住修饰键打开面板、输入字母过滤、连击如 ⌘K ⌘C 逐级下钻、通过设置窗口查看冲突。面向初学者给出概念性介绍，同时为有经验的开发者提供架构总览和技术决策背景。",
       "progress_status": "completed",
       "dependent_files": "README.md,Kaname/App/Main.swift,Kaname/App/AppDelegate.swift,Package.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "kk_dependent_files": [
         "README.md",
         "Kaname/App/Main.swift",
@@ -57,8 +57,8 @@
       "prompt": "为 ShortcutEngine 协调器创建详细文档。解释它作为核心引擎中央控制器的职责：装配 PanelSession、SearchSession、ConflictCenter、CatalogCoordinator、RowRunner、SettingsStore、UsageStore 等协作者，管理 EngineState 的集中状态发布与订阅，处理设置变更、扫描请求、面板打开关闭、搜索启动与退出等生命周期事件。说明 EngineState 如何作为单一状态源暴露给 UI 层，以及 @MainActor 隔离下的并发安全保证。提供代码示例展示初始化流程、apply(settings) 的设置应用路径、触发重扫的流程、以及如何通过 PresentationPorts 向 UI 层推送更新。面向初学者说明协调器为何需要存在，面向高级开发者说明组件依赖注入、状态流转、防抖策略和扩展点。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/Engine/ShortcutEngine.swift,Kaname/Core/Pure/EngineState.swift,Kaname/Core/Storage/SettingsStore.swift,Kaname/Core/Storage/UsageStore.swift,Kaname/Core/Engine/SearchSession.swift,Kaname/Core/Engine/RowRunner.swift,Kaname/Core/Engine/EngineState.swift,Kaname/Core/Engine/CatalogCoordinator.swift,Kaname/Core/Pure/SessionOwnership.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "parent_id": "01493319-b55a-4549-abd1-357d6a6514ef",
       "layer_level": 1,
       "kk_dependent_files": [
@@ -81,8 +81,8 @@
       "prompt": "",
       "progress_status": "completed",
       "dependent_files": "docs/qgraphflow/kaname-architecture/graph.json,docs/qgraphflow/kaname-architecture/index.html",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "parent_id": "63abea5c-fa5d-465a-9d80-b0a16111e039",
       "layer_level": 1,
       "kk_dependent_files": [
@@ -98,8 +98,8 @@
       "prompt": "为应用入口与菜单栏创建详细文档，说明 Main.swift 的非场景化菜单栏代理模式、AppDelegate 的启动序列（存储初始化、引擎启动、菜单栏状态项注册）以及 PreviewScenarios 的预览用途。重点解释 StatusItemController 如何管理菜单栏图标、点击行为、面板打开时机以及与 ShortcutEngine 的协作方式。描述应用生命周期中 UI 组件的装配顺序，环境变量 KANAME_PREVIEW 对预览模式的影响，以及菜单栏事件如何进入全局输入处理链。提供首次启动流程示例，说明非场景化代理与传统 AppDelegate 的区别，并给出排查菜单栏不显示、点击无响应等问题的方法。面向初学者说明菜单栏图标的作用；面向高级开发者说明代理模式选择、状态注入与性能注意事项。",
       "progress_status": "completed",
       "dependent_files": "Kaname/App/Main.swift,Kaname/App/AppDelegate.swift,Kaname/App/PreviewScenarios.swift,Kaname/UI/MenuBar/StatusItemController.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "parent_id": "d11b0588-7f0e-4148-8a47-f4cf38de6914",
       "layer_level": 1,
       "kk_dependent_files": [
@@ -117,8 +117,8 @@
       "prompt": "",
       "progress_status": "completed",
       "dependent_files": "AGENTS.md,Kaname/Core/Pure/HeaderLayout.swift,Kaname/Core/Pure/PanelPageFlow.swift,Tests/KanameCoreTests/HeaderLayoutTests.swift,Tests/KanameCoreTests/PanelPageFlowTests.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "parent_id": "4e716bac-0945-44a3-b3e1-b859d79ef449",
       "layer_level": 1,
       "kk_dependent_files": [
@@ -137,8 +137,8 @@
       "prompt": "为全局键盘监听组件创建详细文档，重点说明 KeyboardMonitor 如何基于 CGEvent 注册系统级键盘事件监视器、如何过滤不需要的键码与修饰符组合、如何在输入吞吐规则下避免风暴式事件处理，以及如何将原始 CGEvent 转换为内部 KeyEvent 模型。详细说明 ModifierFlags 对 Control、Option、Command、Shift、Function 等修饰符的表示与归一化方式。解释该组件与 macOS Input Monitoring 权限的关系，包括权限缺失时的降级行为。提供示例：启动监听器、订阅按键事件、过滤掉纯修饰符按下、在面板打开时暂停或节流事件。面向初学者解释「为什么应用能收到其他窗口中的按键」；面向高级开发者说明事件拦截竞态、与系统快捷键及第三方工具的优先级关系，以及在高频率场景下的性能注意事项。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/Input/KeyboardMonitor.swift,Kaname/Core/Pure/ModifierFlags.swift,Kaname/Core/Pure/KeySwallowRules.swift,Kaname/Core/Engine/EngineState.swift,Kaname/Core/Input/ShortcutInjector.swift,Tests/KanameCoreTests/KeySwallowRulesTests.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "parent_id": "347c04bc-2e7b-45a7-9792-76cc0c29b594",
       "layer_level": 1,
       "kk_dependent_files": [
@@ -158,8 +158,8 @@
       "prompt": "为 AX 菜单扫描子功能编写详细文档，解释 Kaname 如何通过 macOS Accessibility API 递归遍历前台应用的 AX 菜单树。说明 MenuScanner 如何发现应用、读取 NSApplication 或 AXUIElement 菜单、解析菜单项标题、键等价（keyEquivalent）、修饰符、启用状态与层级路径；说明 CatalogLoader 如何将扫描结果聚合为目录数据模型；说明 AppDirectory 如何维护应用标识、Bundle ID、窗口与菜单的映射关系。详细描述内置目录回退机制：当 AX 权限缺失或应用未暴露标准菜单时，如何降级到内置菜单目录。提供代码示例展示如何启动一次菜单扫描、如何遍历菜单节点、如何处理禁用菜单项、如何提取 keyEquivalent 和修饰符组合。解释 AX 对象失效、应用切换、菜单栏隐藏时的行为与错误恢复策略。面向初学者解释什么是 AX UIElement、NSAccessibilityMenu 与菜单树结构；面向高级开发者说明扫描协议、失败重试、AX 会话生命周期以及与 CatalogCoordinator 的协作方式。包含性能与稳定性建议：避免在高频回调中重复创建 AXUIElement、注意主线程调用限制、处理权限弹窗阻塞场景。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/AX/MenuScanner.swift,Kaname/Core/AX/CatalogLoader.swift,Kaname/Core/AX/AppDirectory.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "parent_id": "71f8ec2d-f736-4a12-b912-0120382e8506",
       "layer_level": 1,
       "kk_dependent_files": [
@@ -176,8 +176,8 @@
       "prompt": "为悬浮面板与 HUD 提示创建详细文档，说明 SurfacePanelController 如何承载 SwiftUI 面板、维护面板生命周期、窗口层级与 Space 定位，并与 PanelSession 的状态变化保持同步。解释 HUDPanelController 用于执行反馈的场景、显示时机与关闭策略。覆盖面板的定位算法（覆盖、固定、整屏、旁侧）、尺寸稳定性、外部点击关闭、Space 切换时面板位置调整等行为。说明面板与 Core 层通过 PresentationPorts 解耦的方式，UI 如何订阅 EngineState / PanelState 的变化，以及如何避免频繁重绘。提供面板打开、过滤、分页、运行行操作的交互流程图，并包含常见问题的排障建议，如面板无法显示、被其他窗口遮挡、跨 Space 位置异常等。面向初学者解释面板和 HUD 的用户体验目标；面向高级开发者说明窗口控制器装配、渲染预算与动画性能优化。",
       "progress_status": "completed",
       "dependent_files": "Kaname/UI/Surface/SurfacePanelController.swift,Kaname/UI/HUD/HUDPanelController.swift,Kaname/Core/Engine/PanelSession.swift,Kaname/Core/Pure/PanelState.swift,Kaname/Core/Pure/PanelPlacement.swift,Kaname/Core/Pure/OverlayMetrics.swift,Kaname/Core/Pure/HeaderLayout.swift,Kaname/Core/Pure/OverlayPlacement.swift,Kaname/Core/Pure/PanelPageFlow.swift,Kaname/UI/Overlay/OverlayView.swift,Kaname/Core/Pure/SearchPaletteWidth.swift,Kaname/UI/Overlay/SearchRowMetrics.swift,Tests/KanameCoreTests/HeaderLayoutTests.swift,Tests/KanameCoreTests/OverlayPlacementTests.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "parent_id": "d11b0588-7f0e-4148-8a47-f4cf38de6914",
       "layer_level": 1,
       "order": 1,
@@ -206,8 +206,8 @@
       "prompt": "编写 Kaname 的快速开始指南，覆盖从安装到首次运行的完整流程。包括系统要求（macOS 14+、Xcode/Swift 工具链用于开发）、通过 Homebrew Cask 或 DMG 安装包的安装方法、首次启动后的权限引导流程（Accessibility 与 Input Monitoring），以及如何通过菜单栏图标或全局快捷键打开面板与搜索调色板。提供常见安装失败的处理方式：权限未授权、签名问题、TCC 权限被重置等；说明如何验证安装是否成功，例如菜单栏图标可见、按住修饰键能弹出面板。包含环境变量 `KANAME_SELFTEST`、`KANAME_PREVIEW` 的基础用途。语言应简洁，适合新手，同时附带排障链接。",
       "progress_status": "completed",
       "dependent_files": "README.md,scripts/install.sh,scripts/setup_signing.sh,docs/zh-CN/PERMISSIONS.md,docs/zh-CN/TROUBLESHOOTING.md",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "order": 1,
       "kk_dependent_files": [
         "README.md",
@@ -225,8 +225,8 @@
       "prompt": "为事件路由与热键匹配子系统创建详细文档，说明 KeyEventRouter 如何将 KeyEvent 分发到三个通道：全局热键通道、面板通道和搜索通道。解释路由决策依据，包括当前引擎阶段（EnginePhase）、面板是否打开、修饰符状态、连击前缀以及是否存在活动搜索会话。详细说明 HotkeyMatcher 如何比较用户定义的快捷键与当前事件，包括修饰符集合匹配、主键匹配、组合键与连击键的识别方式。文档应包含实际示例：定义一个全局快捷键、在面板打开时阻止其触发、让某些热键仅在特定应用或作用域内生效。说明与系统快捷键、Karabiner 或其他快捷键工具之间的冲突来源，并给出排查建议。面向初学者展示从按键到热键触发的完整路径；面向高级开发者说明路由顺序、短路逻辑与可测试性设计。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/Pure/KeyEventRouter.swift,Kaname/Core/Pure/HotkeyMatcher.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "parent_id": "347c04bc-2e7b-45a7-9792-76cc0c29b594",
       "layer_level": 1,
       "order": 1,
@@ -243,8 +243,8 @@
       "prompt": "为面板系统创建详细文档，聚焦 PanelSession 的面板生命周期、行构建、过滤、排序、分页、选择与交互。解释面板与全局搜索的区别：面板用于当前前台应用的菜单树浏览，支持修饰符渐进过滤与连击逐级下钻；搜索调色板用于跨应用文本查询。详细说明 ModifierTapTracker 与 PendingModifiers 如何跟踪修饰键按下，PanelFilter 如何处理字母组合与拼音匹配，PanelOrdering 如何按使用频率或名称排序，PaginationPlan 如何计算每页行数与跳转，PanelSelection 如何维护选中行与滚动位置，PanelKeyIntake 如何将键盘输入分发给过滤、连击与导航。提供实际代码示例：按住修饰键打开面板、输入字母缩小结果、⌘K ⌘C 连击下钻、PageUp/PageDown 翻页、Esc 退出。说明与 RowRunner、PresentationPorts、UI 面板控制器的集成方式，并讨论性能考虑：增量过滤、分页渲染、避免全量重建。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/Engine/PanelSession.swift,Kaname/Core/Pure/PanelFilter.swift,Kaname/Core/Pure/PanelOrdering.swift,Kaname/Core/Pure/PanelPlacement.swift,Kaname/Core/Pure/PaginationPlan.swift,Kaname/Core/Pure/PanelSelection.swift,Kaname/Core/Pure/PanelKeyIntake.swift,Kaname/Core/Pure/ModifierTapTracker.swift,Kaname/Core/Pure/PendingModifiers.swift,Kaname/Core/Pure/ShiftHintLayer.swift,Kaname/Core/Engine/EngineState.swift,Kaname/Core/Pure/PanelState.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "parent_id": "01493319-b55a-4549-abd1-357d6a6514ef",
       "layer_level": 1,
       "order": 1,
@@ -271,8 +271,8 @@
       "prompt": "为系统快捷键读取子功能编写详细文档，解释 Kaname 如何使用 Carbon API（例如 CopySymbolicHotKeys）读取 macOS 系统级快捷键，并将其与菜单项键等价进行对比以参与冲突检测。说明 SystemHotkeyReader 的初始化流程、枚举系统快捷键的方法、对符号名称到实际按键组合的转换过程；说明 SystemHotkeyNames 中预定义的系统快捷键名称常量与本地化语义。详细描述返回的数据模型：快捷键表达式、修饰符、按键码、来源类型（系统 vs 应用菜单），以及它与 ConflictDetector 的对接方式。提供代码示例展示如何读取当前系统快捷键列表、如何判断某个组合是否已被系统占用、如何在设置变更时触发重新读取。解释 Carbon API 的限制：部分新系统快捷键可能不可枚举、权限要求、后台进程访问限制。面向初学者解释 macOS 系统快捷键与应用快捷键的区别；面向高级开发者说明读取失败时的降级策略、缓存策略以及与 EngineState 中全局热键集合的关系。包含排障建议：当系统快捷键列表为空或读取失败时，如何检查权限、日志输出与兼容性版本。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/AX/SystemHotkeyReader.swift,Kaname/Core/Pure/SystemHotkeyNames.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "parent_id": "71f8ec2d-f736-4a12-b912-0120382e8506",
       "layer_level": 1,
       "order": 1,
@@ -289,8 +289,8 @@
       "prompt": "为权限与可访问性许可子功能编写详细文档，解释 Kaname 如何管理 macOS TCC 权限中的 Accessibility 与 Input Monitoring 权限，并说明这些权限对菜单扫描、键盘监听与快捷键注入的影响。说明 PermissionCenter 如何查询当前权限状态、引导用户打开系统隐私设置、检测权限变更后刷新引擎状态；说明 AppPermissions 如何封装底层权限判断逻辑，并提供统一的布尔状态与变化通知。详细描述权限缺失时的行为：菜单扫描失败、面板无法打开、快捷键测试不可用等；说明权限授权后的恢复流程，包括是否需要重启引擎、是否需要重新扫描菜单。提供代码示例展示如何检查 Accessibility 权限、如何弹出权限引导、如何在权限变更后重新初始化扫描器。解释权限弹窗与后台进程之间的交互限制，以及为什么某些操作必须在主线程或由用户主动触发。面向初学者解释什么是 TCC、为什么 macOS 需要手动授权 Accessibility；面向高级开发者说明权限状态机、事件通知、与 PermissionGuidePanelController 及 SettingsWindowController 的集成方式。包含常见问题排查：权限已授权但仍提示缺失、权限弹窗被阻止、沙盒与非沙盒行为的差异。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/AX/PermissionCenter.swift,Kaname/Core/AX/AppPermissions.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "parent_id": "71f8ec2d-f736-4a12-b912-0120382e8506",
       "layer_level": 1,
       "order": 2,
@@ -307,8 +307,8 @@
       "prompt": "为面板与搜索输入子系统创建详细文档，重点说明 PanelKeyIntake 如何接收面板焦点下的按键，实现修饰符渐进过滤、字母组合过滤、连击（chord）逐级下钻、导航键处理、回车执行与退出逻辑。说明 SearchKeyRouter 如何在搜索模式下切换作用域（所有应用、当前应用、指定应用）、如何处理搜索词输入、分页与选择。解释 ShortcutLayer 如何维护当前激活的快捷键层，防止面板或搜索输入被误判为全局热键。提供实际示例：在面板中输入 ⌘K 再输入 C 以进入二级菜单；使用字母过滤快速定位菜单项；在搜索模式中使用空格切换作用域。说明面板打开时 PopupGate 与输入吞没的关系，以及当面板关闭后如何恢复系统默认行为。面向初学者演示常见面板交互流程；面向高级开发者说明连击状态机、输入吞没策略与多输入源竞争的处理方式。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/Pure/PanelKeyIntake.swift,Kaname/Core/Pure/SearchKeyRouter.swift,Kaname/Core/Pure/ShortcutLayer.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "parent_id": "347c04bc-2e7b-45a7-9792-76cc0c29b594",
       "layer_level": 1,
       "order": 2,
@@ -326,8 +326,8 @@
       "prompt": "为权限引导界面创建详细文档，说明 PermissionGuidePanelController、PermissionsView 与 PermissionsWindowController 的职责分工，以及它们如何通过 PermissionCenter 和 AppPermissions 检查 Accessibility 与 Input Monitoring 权限。解释权限引导的触发条件、飞行次数控制 PermissionGuideFlight、窗口放置 PermissionGuidePlacement 与权限引导状态 PermissionGuideState。说明用户在系统设置中授权后，UI 如何感知权限变化并继续启动引擎。提供首次启动时的权限引导流程图，包括弹窗出现、跳转系统设置、返回后刷新状态等步骤。列出常见问题：权限已授予但未生效、权限窗口未出现在当前 Space、重复弹出引导等，并给出诊断与修复建议。面向初学者说明为什么需要这些权限；面向高级开发者说明权限状态同步、窗口定位策略与隐私边界。",
       "progress_status": "completed",
       "dependent_files": "Kaname/UI/Permissions/PermissionGuidePanelController.swift,Kaname/UI/Permissions/PermissionsView.swift,Kaname/UI/Permissions/PermissionsWindowController.swift,Kaname/Core/AX/PermissionCenter.swift,Kaname/Core/AX/AppPermissions.swift,Kaname/Core/Pure/PermissionGuideFlight.swift,Kaname/Core/Pure/PermissionGuidePlacement.swift,Kaname/Core/Pure/PermissionGuideState.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "parent_id": "d11b0588-7f0e-4148-8a47-f4cf38de6914",
       "layer_level": 1,
       "order": 2,
@@ -350,8 +350,8 @@
       "prompt": "为 Kaname 创建架构总览文档，重点说明 App → Core → Pure 的分层架构及其边界。解释 ShortcutEngine 作为中央协调器如何装配 EngineState、PanelSession、SearchSession、ConflictCenter、RowRunner、SettingsStore、UsageStore、CatalogLoader 和 KeyboardMonitor；说明 PresentationPorts 协议如何打破 UI 与 Core 之间的编译期循环依赖；描述纯逻辑层限定只使用 Foundation 的设计约束。绘制组件关系图和数据流图，涵盖菜单扫描流、键盘输入流、行执行流、设置变更流与冲突检测流。解释 Swift 6 strict concurrency、MainActor 隔离、Combine 状态订阅、防抖与原子写入等关键技术决策。面向初学者解释分层、协议注入和状态集中管理；面向高级开发者补充并发模型、依赖方向与扩展点。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/Engine/ShortcutEngine.swift,Kaname/Core/Ports/PresentationPorts.swift,docs/zh-CN/ARCHITECTURE.md,docs/en/ARCHITECTURE.md",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "order": 2,
       "kk_dependent_files": [
         "Kaname/Core/Engine/ShortcutEngine.swift",
@@ -368,8 +368,8 @@
       "prompt": "为搜索系统创建详细文档，聚焦 SearchSession 的查询解析、作用域切换、结果分组与渲染、Combo Lookup 与 Markdown 导出。解释 CatalogQuery 如何表达搜索表达式，SearchScopePlan 如何限定当前应用、所有应用或特定范围，SearchIndex 如何维护可搜索的菜单项索引，SearchKeyRouter 如何将键盘输入路由到搜索通道而非面板通道。说明 Combo Lookup 如何通过多个关键字的组合快速定位菜单项，SearchSnapshot 如何保存搜索结果快照以便导出 Markdown。提供代码示例：打开搜索面板、输入英文单词首字母与中文拼音、切换作用域、查看 Combo Lookup 建议、导出搜索结果。说明与 PanelSession 的区别：搜索不依赖当前修饰键上下文，而是基于全文匹配与组合查询。讨论性能优化：增量索引、模糊匹配、结果截断与延迟渲染。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/Engine/SearchSession.swift,Kaname/Core/Pure/SearchIndex.swift,Kaname/Core/Pure/CatalogQuery.swift,Kaname/Core/Pure/ComboLookup.swift,Kaname/Core/Pure/SearchKeyRouter.swift,Kaname/Core/Pure/SearchScopePlan.swift,Kaname/Core/Pure/SearchSnapshot.swift,Kaname/Core/Pure/MarkdownExporter.swift,Kaname/Core/Engine/EngineState.swift,Kaname/Core/Pure/SessionOwnership.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "parent_id": "01493319-b55a-4549-abd1-357d6a6514ef",
       "layer_level": 1,
       "order": 2,
@@ -394,8 +394,8 @@
       "prompt": "为核心引擎模块创建综合性文档，聚焦 ShortcutEngine 协调器与其主要协作者：PanelSession（面板生命周期、行构建、分页、选择与交互）、SearchSession（查询解析、作用域切换、结果渲染、Combo Lookup）、ConflictCenter（冲突列表、类型分类、第三方配置扫描）、CatalogCoordinator（扫描调度、缓存策略、冲突重算）、RowRunner（菜单项触发优先级、AX 点击回退、使用统计记录）和 EngineState（集中状态发布）。解释各组件的职责边界、调用顺序、数据传递方式以及与 UI 层的协作关系。提供实际代码示例，展示如何通过 SettingsStore 更新设置、如何触发重扫、如何在面板中选择并运行一行。说明性能考虑：扫描缓存、防抖写入、后台异步任务。面向初学者解释面板与搜索的区别，面向高级开发者说明状态流转、并发安全与扩展点。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/Engine/ShortcutEngine.swift,Kaname/Core/Engine/PanelSession.swift,Kaname/Core/Engine/SearchSession.swift,Kaname/Core/Engine/ConflictCenter.swift,Kaname/Core/Engine/CatalogCoordinator.swift,Kaname/Core/Engine/RowRunner.swift,Kaname/Core/Pure/EngineState.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "order": 3,
       "kk_dependent_files": [
         "Kaname/Core/Engine/ShortcutEngine.swift",
@@ -415,8 +415,8 @@
       "prompt": "为设置窗口创建详细文档，说明 SettingsWindowController 如何管理窗口生命周期、加载与保存 settings.json，SettingsView 如何呈现 AppSettingsModel 的配置项，以及 ConflictRowView 如何渲染冲突检测结果。解释设置变更如何通过 SettingsStore 防抖写入，并通知 ShortcutEngine 重新计算目录、排序与冲突。覆盖快捷键配置、面板行为、搜索行为、第三方工具开关等典型设置项，说明预览会话隔离与 schema 迁移对用户可见行为的影响。提供从修改设置到引擎重新扫描的数据流图，并包含常见问题：设置未保存、冲突列表不更新、预览模式下的配置差异等。面向初学者说明如何在设置窗口中调整常用选项；面向高级开发者说明 ObservableObject 状态绑定、防抖写入与冲突数据绑定。",
       "progress_status": "completed",
       "dependent_files": "Kaname/UI/Settings/SettingsWindowController.swift,Kaname/UI/Settings/SettingsView.swift,Kaname/UI/Settings/ConflictRowView.swift,Kaname/Core/Storage/SettingsStore.swift,Kaname/Core/Pure/AppSettingsModel.swift,Kaname/Core/Engine/ConflictCenter.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "parent_id": "d11b0588-7f0e-4148-8a47-f4cf38de6914",
       "layer_level": 1,
       "order": 3,
@@ -437,8 +437,8 @@
       "prompt": "为菜单扫描缓存子功能编写详细文档，解释 Kaname 如何通过内存缓存与磁盘缓存减少频繁 AX 扫描带来的性能开销。说明 MenuScanCache 的缓存结构：缓存条目、过期时间、应用标识键、有效性与一致性保证；说明内存缓存默认约 20 秒、磁盘缓存默认约 10 分钟的设计依据与配置方式。详细描述 CatalogCoordinator 如何协调扫描请求、何时使用缓存、何时强制重扫、如何处理应用切换与工作区变化。提供代码示例展示如何读取缓存命中结果、如何触发一次性重扫、如何在设置更改后清除相关缓存。解释缓存失效条件：应用切换、菜单栏可见性变化、权限变更、设置更新、手动重扫请求。说明缓存不一致风险：AX 菜单临时不可用、应用快速退出、后台进程菜单树变化。面向初学者解释为什么不能每次打开面板都重新扫描所有应用；面向高级开发者说明缓存版本控制、并发安全、清理策略以及与 UsageStore、ConflictCenter 的数据一致性要求。包含性能优化建议：批量扫描、延迟加载、避免在主线程执行长时间 AX 遍历。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/AX/MenuScanCache.swift,Kaname/Core/Engine/CatalogCoordinator.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "parent_id": "71f8ec2d-f736-4a12-b912-0120382e8506",
       "layer_level": 1,
       "order": 3,
@@ -455,8 +455,8 @@
       "prompt": "为快捷键注入子系统创建详细文档，说明 ShortcutInjector 如何通过 CGEvent HID 注入模拟按键序列，用于回放无法通过 AX 直接点击的菜单项。详细解释注入流程：将 KeyChord 或快捷键序列转换为底层 HID 事件，按顺序触发 keyDown/keyUp，并处理失败回退。说明 InjectionTargetPolicy 如何决定注入目标，例如前台应用、菜单栏上下文、无响应应用或需要回退到其他注入策略的场景。结合 ShortcutLayer 说明注入期间如何暂时禁用全局热键匹配，避免自身注入的按键再次被 Kaname 或系统热键捕获。提供实际示例：对一个没有键等价、AX 点击失败的菜单项执行连击回放；配置注入目标策略；诊断注入失败的原因。说明与 Accessibility 权限、CGEvent 权限、系统快捷键优先级之间的关系。面向初学者解释「为什么有时 Kaname 不能直接点击菜单项」；面向高级开发者说明事件时序、竞态条件、注入失败的可观测性与调试方法。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/Input/ShortcutInjector.swift,Kaname/Core/Pure/ShortcutLayer.swift,Kaname/Core/Pure/InjectionTargetPolicy.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "parent_id": "347c04bc-2e7b-45a7-9792-76cc0c29b594",
       "layer_level": 1,
       "order": 3,
@@ -474,8 +474,8 @@
       "prompt": "为冲突检测子系统创建详细文档，聚焦 ConflictCenter 如何聚合来自应用菜单、系统快捷键与第三方配置文件的冲突信息，并交给 ConflictDetector 进行分类。解释冲突类型：菜单顺序重叠、系统快捷键遮蔽、工具 vs 工具、外部工具拦截等，以及 ConflictAnalysis 如何判断可能赢家。说明 SystemHotkeyReader 与 SystemHotkeyNames 如何读取 Carbon 系统热键并与菜单项对比，LiveTestCoordinator 如何启动实时按键测试，TapDiagnostics、TapHealth 与 TapRecoveryGate 如何诊断连击回放健康状态并恢复异常。提供代码示例：打开设置中的冲突标签、查看冲突类型与赢家、运行实时测试确认某快捷键是否被 Karabiner 或系统接管。说明与 SettingsWindowController、UI ConflictRowView 的集成方式，以及缓存策略与重新扫描触发机制。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/Engine/ConflictCenter.swift,Kaname/Core/Pure/ConflictDetector.swift,Kaname/Core/Pure/ConflictAnalysis.swift,Kaname/Core/Pure/LiveTestCoordinator.swift,Kaname/Core/Pure/TapDiagnostics.swift,Kaname/Core/Pure/TapHealth.swift,Kaname/Core/Pure/TapRecoveryGate.swift,Kaname/Core/Pure/SystemHotkeyNames.swift,Kaname/Core/AX/SystemHotkeyReader.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "parent_id": "01493319-b55a-4549-abd1-357d6a6514ef",
       "layer_level": 1,
       "order": 3,
@@ -499,8 +499,8 @@
       "prompt": "为可访问性与菜单扫描子系统编写详细文档，解释 Kaname 如何通过 macOS Accessibility API 递归遍历前台应用的 AX 菜单树，提取菜单标题、键等价、启用状态、层级位置与应用标识。说明 MenuScanner、CatalogLoader、AppDirectory、SystemHotkeyReader、PermissionCenter、AppPermissions 和 MenuScanCache 的职责分工，以及 AX 权限与 TCC 权限对扫描的影响。详细描述内置目录回退机制、禁用菜单项处理、系统快捷键对比与扫描缓存策略（内存 20s、磁盘 10min）。提供代码示例展示如何手动触发重扫、如何处理权限缺失、如何读取系统快捷键。解释性能与稳定性考量：AX 对象失效、应用切换、菜单隐藏时的行为。面向初学者解释什么是 AX 菜单树与权限模型，面向高级开发者说明扫描协议、缓存一致性与错误恢复路径。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/AX/MenuScanner.swift,Kaname/Core/AX/CatalogLoader.swift,Kaname/Core/AX/AppDirectory.swift,Kaname/Core/AX/SystemHotkeyReader.swift,Kaname/Core/AX/PermissionCenter.swift,Kaname/Core/AX/AppPermissions.swift,Kaname/Core/AX/MenuScanCache.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "order": 4,
       "kk_dependent_files": [
         "Kaname/Core/AX/MenuScanner.swift",
@@ -520,8 +520,8 @@
       "prompt": "为目录协调与扫描调度创建详细文档，聚焦 CatalogCoordinator 如何协调 MenuScanner、CatalogLoader、AppDirectory 与 MenuScanCache，完成前台应用菜单树的发现、加载、缓存与失效。解释扫描入口：应用启动、焦点变化、Space 切换、菜单栏隐藏/显示、用户手动重扫等场景如何触发 ScanRequestGate、SpaceRescanGate 与 TriggerNarrowGate。说明 MenuScanCache 的内存缓存（20s）与磁盘缓存（10min）策略，MenuContentPolicy 与 MenuCachePolicy 如何过滤禁用项、标题清理与内容裁剪。提供代码示例：手动触发重扫、观察扫描请求去重、查看缓存命中行为。说明与 ShortcutEngine、ConflictCenter 的关系：目录变更后需重新计算冲突列表与面板结果。讨论性能与安全：AX API 调用成本、后台扫描、权限检查与错误回退到内置目录。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/Engine/CatalogCoordinator.swift,Kaname/Core/AX/MenuScanner.swift,Kaname/Core/AX/CatalogLoader.swift,Kaname/Core/AX/AppDirectory.swift,Kaname/Core/AX/MenuScanCache.swift,Kaname/Core/Pure/ScanRequestGate.swift,Kaname/Core/Pure/SpaceRescanGate.swift,Kaname/Core/Pure/TriggerNarrowGate.swift,Kaname/Core/Pure/MenuContentPolicy.swift,Kaname/Core/Pure/MenuCachePolicy.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "parent_id": "01493319-b55a-4549-abd1-357d6a6514ef",
       "layer_level": 1,
       "order": 4,
@@ -546,8 +546,8 @@
       "prompt": "为 UI 设计系统创建详细文档，说明 Theme 如何集中定义颜色、字体、间距与主题样式，Interaction 如何封装鼠标、键盘与触摸交互行为，TextComposition 如何处理文本输入、输入法组合与字符处理，以及 AppIconDragSource 如何支持拖拽应用图标等自定义行为。解释这些设计原语如何被面板、HUD、权限引导、设置窗口复用，并提供扩展新主题或新增交互行为的示例代码。说明在 SwiftUI 视图中引用 Theme 与 Interaction 的最佳实践，以及如何保证不同 macOS 版本、深色模式与高 DPI 下的视觉一致性。涵盖无障碍标签、可访问性语义、文本输入回退路径与拖拽性能注意事项。面向初学者说明设计系统的目的与基本用法；面向高级开发者说明主题扩展点、交互抽象与跨组件共享状态。",
       "progress_status": "completed",
       "dependent_files": "Kaname/UI/Design/Theme.swift,Kaname/UI/Design/Interaction.swift,Kaname/UI/Design/TextComposition.swift,Kaname/UI/Design/AppIconDragSource.swift,Kaname/UI/Overlay/OverlayView.swift,Kaname/UI/Settings/SettingsView.swift,Kaname/UI/Permissions/PermissionsView.swift,Kaname/UI/Design/MarqueeText.swift,Kaname/Core/Pure/HeaderLayout.swift,Kaname/Core/Pure/OverlayMetrics.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "parent_id": "d11b0588-7f0e-4148-8a47-f4cf38de6914",
       "layer_level": 1,
       "order": 4,
@@ -572,8 +572,8 @@
       "prompt": "为行执行与回退机制创建详细文档，聚焦 RowRunner 如何选择并执行一行菜单项。解释执行优先级：优先尝试 AX 直接点击菜单项，若无键等价或不可点击则回退到 ShortcutInjector 通过 CGEvent HID 注入模拟快捷键；对于连击（KeyChord / ChordComposition），按顺序回放多段按键。说明 InjectionTargetPolicy 如何决定注入目标应用，KeySwallowRules 如何决定是否吞掉原始事件，UsageStore 如何记录使用统计与收藏夹。提供代码示例：点击面板中的一行、复制命令、连击触发多级菜单、查看 usage.json 中的统计更新。说明与 PanelSession、SearchSession 的关系：两者最终都委托 RowRunner 执行选中项。讨论可靠性问题：AX 权限不足、目标应用未响应、CGEvent 注入失败时的降级与日志记录。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/Engine/RowRunner.swift,Kaname/Core/AX/MenuTrigger.swift,Kaname/Core/Input/ShortcutInjector.swift,Kaname/Core/Pure/InjectionTargetPolicy.swift,Kaname/Core/Pure/KeyChord.swift,Kaname/Core/Pure/ChordComposition.swift,Kaname/Core/Pure/KeySwallowRules.swift,Kaname/Core/Storage/UsageStore.swift,Kaname/Core/Engine/EngineState.swift,Kaname/Core/Pure/InjectionPlan.swift,Kaname/Core/Pure/SessionOwnership.swift,Kaname/Core/Engine/PanelSession.swift,Kaname/Core/Engine/SearchSession.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "parent_id": "01493319-b55a-4549-abd1-357d6a6514ef",
       "layer_level": 1,
       "order": 5,
@@ -601,8 +601,8 @@
       "prompt": "为输入处理子系统创建全面文档，涵盖全局键盘监听、事件路由、热键匹配、面板按键接收、搜索路由与快捷键注入。详细说明 KeyboardMonitor 如何捕获 CGEvent、如何应用吞吐规则与修饰符跟踪；KeyEventRouter 如何将事件分发到热键通道、面板通道或搜索通道；HotkeyMatcher 如何匹配全局快捷键；PanelKeyIntake 如何实现修饰符渐进过滤与连击输入；SearchKeyRouter 如何切换搜索作用域；ShortcutInjector 如何通过 CGEvent HID 注入回放连击；ShortcutLayer 与 InjectionTargetPolicy 如何决定注入目标。提供实际示例：注册全局快捷键、在面板中输入连击、将无法直接触发的菜单项回退为快捷键回放。说明与系统输入监控权限、其他快捷键工具之间的关系。面向初学者解释事件从键盘到面板的路径，面向高级开发者说明事件模型、注入策略与竞态处理。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/Input/KeyboardMonitor.swift,Kaname/Core/Input/ModifierFlags.swift,Kaname/Core/Input/PopupGate.swift,Kaname/Core/Input/ShortcutInjector.swift,Kaname/Core/Pure/KeyEventRouter.swift,Kaname/Core/Pure/HotkeyMatcher.swift,Kaname/Core/Pure/PanelKeyIntake.swift,Kaname/Core/Pure/SearchKeyRouter.swift,Kaname/Core/Pure/ShortcutLayer.swift,Kaname/Core/Pure/InjectionTargetPolicy.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "order": 5,
       "kk_dependent_files": [
         "Kaname/Core/Input/KeyboardMonitor.swift",
@@ -625,8 +625,8 @@
       "prompt": "为第三方配置扫描器模块创建详细文档，说明 Kaname 如何发现 Karabiner-Elements、skhd、Keyboard Maestro、BetterTouchTool、Hammerspoon、Alfred 等工具中的快捷键配置，并将它们纳入冲突检测。解释 ConfigFileScanner 协议抽象、统一扫描结果模型与各 Scanner 实现的文件格式解析方式。提供新增扫描器的扩展指南：如何实现协议、定位配置文件、解析绑定、输出标准化结果。说明扫描结果如何进入 ConflictDetector 与 ConflictCenter，并与应用菜单项、系统快捷键进行对比。包含常见文件格式示例、解析失败时的容错策略、性能优化建议（按需扫描、缓存结果）。面向初学者解释为什么需要第三方扫描器，面向高级开发者说明协议设计、解析器实现与测试模式。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/Pure/ConfigFileScanner.swift,Kaname/Core/Pure/KarabinerScanner.swift,Kaname/Core/Pure/SkhdScanner.swift,Kaname/Core/Pure/KeyboardMaestroScanner.swift,Kaname/Core/Pure/BetterTouchToolScanner.swift,Kaname/Core/Pure/HammerspoonScanner.swift,Kaname/Core/Pure/AlfredScanner.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "order": 6,
       "kk_dependent_files": [
         "Kaname/Core/Pure/ConfigFileScanner.swift",
@@ -646,8 +646,8 @@
       "prompt": "为配置与持久化子系统编写全面文档，聚焦 SettingsStore 与 UsageStore 的职责、schema 定义、版本迁移、防抖写入与数据安全。详细说明 settings.json 的结构字段、预览会话隔离、0.35s 合并写入、原子保存策略；说明 usage.json 的使用统计结构、800 条上限、1.2s 后台异步写入、收藏排序与 UsageSorting 算法。解释 DataDirectory 如何组织 Application Support 下的数据文件。提供配置示例、迁移脚本思路、数据损坏时的恢复策略。说明隐私设计：本地优先、无原始按键文本、仅保留统计摘要。面向初学者解释 Kaname 把哪些状态保存到磁盘，面向高级开发者说明并发写入、schema 演进、序列化兼容性与存储安全。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/Storage/SettingsStore.swift,Kaname/Core/Storage/UsageStore.swift,Kaname/Core/Storage/DataDirectory.swift,Kaname/Core/Pure/AppSettingsModel.swift,Kaname/Core/Pure/UsageStatistics.swift,Kaname/Core/Pure/UsageSorting.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "order": 7,
       "kk_dependent_files": [
         "Kaname/Core/Storage/SettingsStore.swift",
@@ -665,9 +665,9 @@
       "description": "user-interface",
       "prompt": "为用户界面层创建综合文档，说明 SwiftUI + AppKit 混合 UI 的组织方式与控制器职责。覆盖菜单栏状态项 StatusItemController、悬浮面板 SurfacePanelController、HUD 提示 HUDPanelController、权限引导 PermissionGuidePanelController 与 PermissionsView、设置窗口 SettingsWindowController 与 SettingsView、冲突行视图 ConflictRowView，以及设计系统 Theme、Interaction、TextComposition、AppIconDragSource。解释 UI 如何通过 PresentationPorts 与 Core 解耦，状态如何由 ObservableObject 驱动，面板生命周期、窗口定位、主题与交互行为如何实现。提供组件使用示例与自定义主题的思路，说明无障碍、多 Space 显示、点击外部关闭等行为。面向初学者说明各个窗口与面板的作用，面向高级开发者说明控制器装配、状态同步、响应式更新与性能优化。",
       "progress_status": "completed",
-      "dependent_files": "Kaname/UI/MenuBar/StatusItemController.swift,Kaname/UI/Surface/SurfacePanelController.swift,Kaname/UI/HUD/HUDPanelController.swift,Kaname/UI/Permissions/PermissionGuidePanelController.swift,Kaname/UI/Permissions/PermissionsView.swift,Kaname/UI/Permissions/PermissionsWindowController.swift,Kaname/UI/Settings/SettingsWindowController.swift,Kaname/UI/Settings/SettingsView.swift,Kaname/UI/Settings/ConflictRowView.swift,Kaname/UI/Design/Theme.swift,Kaname/UI/Design/Interaction.swift,Kaname/UI/Design/TextComposition.swift,Kaname/UI/Design/AppIconDragSource.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "dependent_files": "Kaname/UI/MenuBar/StatusItemController.swift,Kaname/UI/Surface/SurfacePanelController.swift,Kaname/UI/HUD/HUDPanelController.swift,Kaname/UI/Permissions/PermissionGuidePanelController.swift,Kaname/UI/Permissions/PermissionsView.swift,Kaname/UI/Permissions/PermissionsWindowController.swift,Kaname/UI/Settings/SettingsWindowController.swift,Kaname/UI/Settings/SettingsView.swift,Kaname/UI/Settings/ConflictRowView.swift,Kaname/UI/Design/Theme.swift,Kaname/UI/Design/Interaction.swift,Kaname/UI/Design/TextComposition.swift,Kaname/UI/Design/AppIconDragSource.swift,Kaname/Core/Pure/SettingsSidebarMetrics.swift,Kaname/UI/Settings/SettingsSidebar.swift",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "order": 8,
       "kk_dependent_files": [
         "Kaname/UI/MenuBar/StatusItemController.swift",
@@ -682,7 +682,9 @@
         "Kaname/UI/Design/Theme.swift",
         "Kaname/UI/Design/Interaction.swift",
         "Kaname/UI/Design/TextComposition.swift",
-        "Kaname/UI/Design/AppIconDragSource.swift"
+        "Kaname/UI/Design/AppIconDragSource.swift",
+        "Kaname/Core/Pure/SettingsSidebarMetrics.swift",
+        "Kaname/UI/Settings/SettingsSidebar.swift"
       ]
     },
     {
@@ -693,8 +695,8 @@
       "prompt": "为权限与安全模块创建详细文档，解释 Kaname 所需的 Accessibility 与 Input Monitoring 权限、TCC 权限模型、权限检查与引导流程。说明 PermissionCenter 与 AppPermissions 如何判断当前权限状态、如何引导用户打开系统设置授权。结合 docs/zh-CN/PERMISSIONS.md 与 PRIVACY.md，阐述本地优先原则、数据最小化、无原始按键或文本上传、仅手动更新检查访问网络的隐私承诺。提供常见问题排查：权限已授予但仍不可用、权限被重置后如何重新授权、为何某些菜单项无法点击。说明权限对菜单扫描、全局键盘监听与快捷键注入的影响。面向初学者解释为什么 Kaname 需要这些权限，面向高级开发者说明权限探测 API、权限变化观察与安全边界。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/AX/PermissionCenter.swift,Kaname/Core/AX/AppPermissions.swift,docs/zh-CN/PERMISSIONS.md,docs/zh-CN/PRIVACY.md,docs/en/PERMISSIONS.md,docs/en/PRIVACY.md",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "order": 9,
       "kk_dependent_files": [
         "Kaname/Core/AX/PermissionCenter.swift",
@@ -713,8 +715,8 @@
       "prompt": "为外部服务与集成模块创建全面文档，涵盖 Karabiner 变量桥接、GitHub Releases 更新检查、崩溃报告、诊断导出与日志存储。解释 KarabinerBridge 如何通知面板开闭状态、KarabinerPanelSignal 的数据模型；UpdateChecker 如何检查新版本；CrashReporter 如何捕获与上报崩溃；DiagnosticsExporter 如何打包诊断信息；FileLogStore 与 Diag 如何管理日志级别、轮转与归档。提供集成示例：启用更新检查、导出诊断包、调整日志级别、理解崩溃日志结构。说明网络请求、文件 I/O、错误重试与隐私保护策略。面向初学者说明这些外部集成的作用，面向高级开发者说明协议、回调、错误处理与调试技巧。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/Services/KarabinerBridge.swift,Kaname/Core/Pure/KarabinerPanelSignal.swift,Kaname/Core/Services/UpdateChecker.swift,Kaname/Core/Services/CrashReporter.swift,Kaname/Core/Services/DiagnosticsExporter.swift,Kaname/Core/Services/FileLogStore.swift,Kaname/Core/Services/Diag.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "order": 10,
       "kk_dependent_files": [
         "Kaname/Core/Services/KarabinerBridge.swift",
@@ -734,8 +736,8 @@
       "prompt": "为国际化与本地化模块创建详细文档，解释 L10n 系统与 Localization 服务如何管理英语与简体中文资源、如何在运行时切换语言、如何将字符串引用到 UI 与诊断输出。说明本地化键命名约定、新语言添加步骤、占位符与复数形式处理方式。提供代码示例：在 Swift 代码中获取本地化字符串、在设置或面板中显示动态文案。说明与 SwiftUI 字符串插值、Apple 本地化工具的集成方式。面向初学者说明如何修改现有文案，面向高级开发者说明本地化加载流程、缺失键的回退策略与性能影响。",
       "progress_status": "completed",
       "dependent_files": "Kaname/Core/Pure/L10n.swift,Kaname/Core/Services/Localization.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "order": 11,
       "kk_dependent_files": [
         "Kaname/Core/Pure/L10n.swift",
@@ -750,8 +752,8 @@
       "prompt": "为 Kaname 的测试策略创建综合文档，说明 SwiftPM 纯逻辑测试目标、70% 覆盖率门禁、Swift 6 strict concurrency 下的并发安全测试。解释测试覆盖范围：热键匹配、面板过滤、冲突检测、设置与使用统计存储、面板布局、组合查询、连击解析等。提供测试编写指南：如何构造纯逻辑输入、如何断言输出、如何模拟时间与时钟、如何避免依赖 AppKit。以 HotkeyMatcherTests、PanelFilterTests、ConflictDetectorTests、StorageSafetyTests 为例，展示测试结构与常用断言模式。说明 CI 中如何运行 `swift test`，以及如何在本地扩展测试。面向初学者解释单元测试的价值与基本写法，面向高级开发者说明并发测试、确定性测试与覆盖率分析。",
       "progress_status": "completed",
       "dependent_files": "Package.swift,Tests/KanameCoreTests/HotkeyMatcherTests.swift,Tests/KanameCoreTests/PanelFilterTests.swift,Tests/KanameCoreTests/ConflictDetectorTests.swift,Tests/KanameCoreTests/StorageSafetyTests.swift,Tests/KanameCoreTests/MenuItemPressTests.swift,Tests/KanameCoreTests/OverlayPlacementTests.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "order": 12,
       "kk_dependent_files": [
         "Package.swift",
@@ -771,8 +773,8 @@
       "prompt": "为构建与部署创建完整指南，涵盖开发环境搭建、本地构建、签名与发布流程。说明 Swift 6 工具链、Xcode 配置、依赖安装与 AGENTS.md 中的协作约束；解释 install.sh、build_release.sh、build_swiftc.sh、setup_signing.sh 的作用与使用方式；说明 .github/workflows/ci.yml 的双 toolchain 构建、测试与 DMG 打包流程；说明 Distribution/kaname.rb 与 Homebrew Cask 的关系。提供本地构建命令、签名证书准备、DMG 生成与发布前的验证清单。说明版本标记、提交信息与发布分支策略。面向初学者提供逐步操作，面向高级开发者说明 CI 流水线、签名公证与自动化发布。",
       "progress_status": "completed",
       "dependent_files": "AGENTS.md,docs/zh-CN/CONTRIBUTING.md,scripts/install.sh,scripts/build_release.sh,scripts/build_swiftc.sh,scripts/setup_signing.sh,scripts/stamp_commit.sh,.github/workflows/ci.yml,Distribution/kaname.rb",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "order": 13,
       "kk_dependent_files": [
         "AGENTS.md",
@@ -794,8 +796,8 @@
       "prompt": "为运维与排障创建实用文档，汇总常见问题、权限问题、构建失败、性能问题与诊断方法。结合 TROUBLESHOOTING.md 与 FAQ.md，提供菜单扫描失败、面板不显示、快捷键冲突、权限被重置、日志过多等问题的定位步骤。说明如何使用 Diag 日志系统、LogLevelFilter 控制日志级别、LogRotationPolicy 管理日志大小、DiagnosticsRedactor 脱敏敏感信息、DiagnosticsExporter 导出诊断包。提供崩溃日志分析方法、Karabiner/skhd 等第三方工具冲突排查流程，以及向社区报告问题时应包含的信息。面向初学者提供逐步修复指引，面向高级开发者说明日志采样、诊断数据结构和性能瓶颈定位。",
       "progress_status": "completed",
       "dependent_files": "docs/zh-CN/TROUBLESHOOTING.md,docs/en/TROUBLESHOOTING.md,docs/zh-CN/FAQ.md,docs/en/FAQ.md,Kaname/Core/Pure/LogLevelFilter.swift,Kaname/Core/Pure/LogRotationPolicy.swift,Kaname/Core/Pure/DiagnosticsRedactor.swift,Kaname/Core/Services/CrashReporter.swift,Kaname/Core/Services/DiagnosticsExporter.swift",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "order": 14,
       "kk_dependent_files": [
         "docs/zh-CN/TROUBLESHOOTING.md",
@@ -817,8 +819,8 @@
       "prompt": "为开发者指南创建权威文档，说明贡献流程、代码规范、提交信息规范、worktree 协作与 Agent 协作约束。解释仓库根目录结构、SwiftPM 与 Xcode 混合工程、Core/Pure 纯逻辑边界、禁止在纯逻辑层引入 AppKit 的规则。提供新功能开发流程：需求确认、分支命名、代码实现、单元测试、提交信息、Pull Request 描述与审查要点。说明 AGENTS.md 中对 Agent 行为的约束，包括不得随意修改架构、必须遵循命名约定、必须在测试中覆盖关键逻辑。提供代码示例展示如何添加新的纯逻辑类、如何扩展扫描器、如何增加 UI 文案。面向新手开发者提供入门路径，面向资深贡献者提供架构约束与协作规范。",
       "progress_status": "completed",
       "dependent_files": "AGENTS.md,docs/zh-CN/CONTRIBUTING.md,docs/en/CONTRIBUTING.md",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "order": 15,
       "kk_dependent_files": [
         "AGENTS.md",
@@ -834,8 +836,8 @@
       "prompt": "为版本历史与变更日志创建索引型文档，汇总 Kaname 的主要版本、重大功能变更、破坏性变更与升级注意事项。引用 releases/v2.2.0.md、v2.3.2.md 等版本说明，说明每个版本的发布时间、核心改进、已知问题与迁移建议。解释 RELEASING.md 中的发布流程，包括版本号规则、变更记录维护、签名与发布产物。提供面向用户的升级指南：如何从旧版本升级、settings.json 与 usage.json 的兼容性、何时需要重新授权。面向维护者说明如何撰写变更日志条目、如何关联 PR 与 issue。",
       "progress_status": "completed",
       "dependent_files": "docs/en/RELEASES.md,docs/en/releases/v2.2.0.md,docs/en/releases/v2.3.2.md,docs/zh-CN/RELEASING.md,docs/en/releases/v2.3.3.md,docs/zh-CN/releases/v2.3.3.md",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z",
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z",
       "order": 16,
       "kk_dependent_files": [
         "docs/en/RELEASES.md",
@@ -857,8 +859,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "26f527e6-a039-4caf-be99-0f84c88d79f9",
@@ -869,8 +871,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "330d776d-ea2a-4eee-b0b2-84e09b5d25c0",
@@ -881,8 +883,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "39b0e353-b654-4475-a513-eacfeb566a0d",
@@ -893,8 +895,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "4645b20d-2449-42f5-b575-3e85e15f22d7",
@@ -905,8 +907,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "4a4dae39-5558-4a08-9e36-d92df3265d3c",
@@ -917,8 +919,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "50aed647-b8b2-4760-8c95-ce8b12d7ca8d",
@@ -929,8 +931,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "f3f1d0ad-9369-46ad-9834-db7c750fcb9f",
@@ -941,8 +943,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "0080eadc-48d4-4afe-9c87-dac592844b6c",
@@ -953,8 +955,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "00f00201-2417-4c8d-ba1d-69f885b805a6",
@@ -965,8 +967,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "146e96bb-3f13-4186-b1ef-03ec844063e0",
@@ -977,8 +979,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "9680c3c6-3c0c-4d4c-aa4f-d5cc0755f5bd",
@@ -989,8 +991,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "a29fdc1d-9ddf-4961-89c5-322ced5214e4",
@@ -1001,8 +1003,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "1c2247ce-188c-4813-8d32-a164f53ad8fb",
@@ -1013,8 +1015,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "284ad473-baba-43f4-96be-968c158c4535",
@@ -1025,8 +1027,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "401b9498-bd2a-404c-9496-c42ab46ee83d",
@@ -1037,8 +1039,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "63abea5c-fa5d-465a-9d80-b0a16111e039",
@@ -1049,8 +1051,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "c3bc0122-dc5f-472e-bea6-a6b0885569a5",
@@ -1061,8 +1063,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "01493319-b55a-4549-abd1-357d6a6514ef",
@@ -1073,8 +1075,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "2f34b488-7ecc-4f57-87c0-88c7594f249a",
@@ -1085,8 +1087,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "86b77e87-a3d1-46d4-9af3-ced6bcea98b1",
@@ -1097,8 +1099,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "ead6cc94-5b64-4a20-98b1-51f830b397af",
@@ -1109,8 +1111,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "fcee47b8-c27e-4006-bb0a-c591beef2591",
@@ -1121,8 +1123,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "71f8ec2d-f736-4a12-b912-0120382e8506",
@@ -1133,8 +1135,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "efabf32e-3894-4bff-b9f6-d89d0eb2f9db",
@@ -1145,8 +1147,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "f1258c56-0863-4de5-b583-7f96c0e1c8ea",
@@ -1157,8 +1159,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "1b60611b-c383-4d86-83c1-5c0984555c35",
@@ -1169,8 +1171,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "347c04bc-2e7b-45a7-9792-76cc0c29b594",
@@ -1181,8 +1183,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "bab9f790-bac3-452a-a640-9d7aca7cc132",
@@ -1193,8 +1195,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "8e790bdf-e523-42ea-8797-742d1150787c",
@@ -1205,8 +1207,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "d11b0588-7f0e-4148-8a47-f4cf38de6914",
@@ -1217,8 +1219,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "0f101653-45e4-46ad-bd79-e3da02f03336",
@@ -1229,8 +1231,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "45115018-485e-42de-9765-82854be9c20b",
@@ -1241,8 +1243,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "cfd671da-5cd4-4448-9e31-d1c90570e3e2",
@@ -1253,8 +1255,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "1a6cfd2d-a57e-4bb8-88cf-8e2c8ed730d9",
@@ -1265,8 +1267,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "7905a031-c7bb-43d6-aece-f02349f3eb37",
@@ -1277,8 +1279,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "896a6d62-ca26-4ccd-a2fb-bdf554e51e73",
@@ -1289,8 +1291,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "4e716bac-0945-44a3-b3e1-b859d79ef449",
@@ -1301,8 +1303,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": "6ac40a52-f19f-436a-8622-ee43179e0d7f",
@@ -1313,8 +1315,8 @@
       "progress_status": "completed",
       "repo_id": "437c25d1-c239-b6b3-1e50-1294220be5e8",
       "reference_count": 0,
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     }
   ],
   "knowledge_relations": [
@@ -1325,8 +1327,8 @@
       "source_type": "WIKI_ITEM",
       "target_type": "WIKI_ITEM",
       "relationship_type": "PARENT_CHILD",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": 2,
@@ -1335,8 +1337,8 @@
       "source_type": "WIKI_ITEM",
       "target_type": "WIKI_ITEM",
       "relationship_type": "PARENT_CHILD",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": 3,
@@ -1345,8 +1347,8 @@
       "source_type": "WIKI_ITEM",
       "target_type": "WIKI_ITEM",
       "relationship_type": "PARENT_CHILD",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": 4,
@@ -1355,8 +1357,8 @@
       "source_type": "WIKI_ITEM",
       "target_type": "WIKI_ITEM",
       "relationship_type": "PARENT_CHILD",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": 5,
@@ -1365,8 +1367,8 @@
       "source_type": "WIKI_ITEM",
       "target_type": "WIKI_ITEM",
       "relationship_type": "PARENT_CHILD",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": 6,
@@ -1375,8 +1377,8 @@
       "source_type": "WIKI_ITEM",
       "target_type": "WIKI_ITEM",
       "relationship_type": "PARENT_CHILD",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": 7,
@@ -1385,8 +1387,8 @@
       "source_type": "WIKI_ITEM",
       "target_type": "WIKI_ITEM",
       "relationship_type": "PARENT_CHILD",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": 8,
@@ -1395,8 +1397,8 @@
       "source_type": "WIKI_ITEM",
       "target_type": "WIKI_ITEM",
       "relationship_type": "PARENT_CHILD",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": 9,
@@ -1405,8 +1407,8 @@
       "source_type": "WIKI_ITEM",
       "target_type": "WIKI_ITEM",
       "relationship_type": "PARENT_CHILD",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": 10,
@@ -1415,8 +1417,8 @@
       "source_type": "WIKI_ITEM",
       "target_type": "WIKI_ITEM",
       "relationship_type": "PARENT_CHILD",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": 11,
@@ -1425,8 +1427,8 @@
       "source_type": "WIKI_ITEM",
       "target_type": "WIKI_ITEM",
       "relationship_type": "PARENT_CHILD",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": 12,
@@ -1435,8 +1437,8 @@
       "source_type": "WIKI_ITEM",
       "target_type": "WIKI_ITEM",
       "relationship_type": "PARENT_CHILD",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": 13,
@@ -1445,8 +1447,8 @@
       "source_type": "WIKI_ITEM",
       "target_type": "WIKI_ITEM",
       "relationship_type": "PARENT_CHILD",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": 14,
@@ -1455,8 +1457,8 @@
       "source_type": "WIKI_ITEM",
       "target_type": "WIKI_ITEM",
       "relationship_type": "PARENT_CHILD",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": 15,
@@ -1465,8 +1467,8 @@
       "source_type": "WIKI_ITEM",
       "target_type": "WIKI_ITEM",
       "relationship_type": "PARENT_CHILD",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": 16,
@@ -1475,8 +1477,8 @@
       "source_type": "WIKI_ITEM",
       "target_type": "WIKI_ITEM",
       "relationship_type": "PARENT_CHILD",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": 17,
@@ -1485,8 +1487,8 @@
       "source_type": "WIKI_ITEM",
       "target_type": "WIKI_ITEM",
       "relationship_type": "PARENT_CHILD",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": 18,
@@ -1495,8 +1497,8 @@
       "source_type": "WIKI_ITEM",
       "target_type": "WIKI_ITEM",
       "relationship_type": "PARENT_CHILD",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": 19,
@@ -1505,8 +1507,8 @@
       "source_type": "WIKI_ITEM",
       "target_type": "WIKI_ITEM",
       "relationship_type": "PARENT_CHILD",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": 20,
@@ -1515,8 +1517,8 @@
       "source_type": "WIKI_ITEM",
       "target_type": "WIKI_ITEM",
       "relationship_type": "PARENT_CHILD",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": 21,
@@ -1525,8 +1527,8 @@
       "source_type": "WIKI_ITEM",
       "target_type": "WIKI_ITEM",
       "relationship_type": "PARENT_CHILD",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     },
     {
       "id": 22,
@@ -1535,8 +1537,8 @@
       "source_type": "WIKI_ITEM",
       "target_type": "WIKI_ITEM",
       "relationship_type": "PARENT_CHILD",
-      "gmt_create": "2026-12-05T02:25:54Z",
-      "gmt_modified": "2026-12-05T02:25:54Z"
+      "gmt_create": "2026-12-05T03:53:36Z",
+      "gmt_modified": "2026-12-05T03:53:36Z"
     }
   ]
 }

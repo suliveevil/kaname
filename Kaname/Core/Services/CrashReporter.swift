@@ -34,8 +34,8 @@ import Foundation
 nonisolated enum CrashReporter {
     // MARK: - Paths
 
-    private static var crashDirectory: URL { DataDirectory.url(for: "crash") }
-    private static var sentinelURL: URL { DataDirectory.url(for: "logs").appendingPathComponent("session.active") }
+    private static var crashDirectory: URL { DataDirectory.crashURL }
+    private static var sentinelURL: URL { DataDirectory.logsURL.appendingPathComponent("session.active") }
 
     private static let logs = FileLogStore.shared
     private static let actions = ActionRecorder.shared
@@ -143,7 +143,16 @@ nonisolated enum CrashReporter {
     static func install() {
         appActiveReader = { NSApplication.shared.isActive }
         DataDirectory.ensureExists()
-        try? FileManager.default.createDirectory(at: crashDirectory, withIntermediateDirectories: true)
+        do {
+            try FileManager.default.createDirectory(at: crashDirectory, withIntermediateDirectories: true)
+        } catch {
+            // Everything below assumes the folder exists. Without it no crash is ever
+            // recorded, and the app looks healthy while it is blind.
+            Diag.error(.crash, """
+                could not create the crash report folder \(crashDirectory.path): \
+                \(error.localizedDescription) — crashes will leave no report
+                """)
+        }
 
         prepareSignalTexts()
         for signalNumber in reportedSignals {
@@ -248,10 +257,26 @@ nonisolated enum CrashReporter {
             return
         }
 
-        let content = (try? String(contentsOf: sentinelURL, encoding: .utf8)) ?? ""
+        let content: String
+        do {
+            content = try String(contentsOf: sentinelURL, encoding: .utf8)
+        } catch {
+            // An unreadable sentinel reads as "no owner recorded", which is a different
+            // launch verdict from the one the file was written to produce.
+            Diag.warning(.crash, "could not read the session sentinel: \(error.localizedDescription)")
+            content = ""
+        }
         let owner = SentinelState.ownerPID(in: content)
-        let attributes = try? FileManager.default.attributesOfItem(atPath: sentinelURL.path)
-        let sentinelDate = attributes?[.modificationDate] as? Date
+        let sentinelDate: Date?
+        do {
+            sentinelDate = try FileManager.default
+                .attributesOfItem(atPath: sentinelURL.path)[.modificationDate] as? Date
+        } catch {
+            // With no date the report search drops its lower bound and can name a crash that
+            // belongs to an older session.
+            Diag.warning(.crash, "could not date the session sentinel: \(error.localizedDescription)")
+            sentinelDate = nil
+        }
         let report = latestCrashReport(after: sentinelDate)
 
         switch SentinelState.launchDecision(
@@ -318,10 +343,21 @@ nonisolated enum CrashReporter {
     }
 
     private static func latestCrashReport(after date: Date?) -> String? {
-        let contents = (try? FileManager.default.contentsOfDirectory(
-            at: crashDirectory,
-            includingPropertiesForKeys: [.contentModificationDateKey]
-        )) ?? []
+        let contents: [URL]
+        do {
+            contents = try FileManager.default.contentsOfDirectory(
+                at: crashDirectory,
+                includingPropertiesForKeys: [.contentModificationDateKey]
+            )
+        } catch {
+            // The caller turns "no report" into "ended unexpectedly, no crash report: killed,
+            // force quit or power loss", so a folder that cannot be listed must not read as
+            // an empty one.
+            Diag.warning(.crash, """
+                could not list the crash report folder: \(error.localizedDescription)
+                """)
+            return nil
+        }
         let reports = contents.filter { $0.lastPathComponent.hasSuffix(".json") }.compactMap { url -> (URL, Date)? in
             guard let modified = try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate else {
                 return nil
@@ -559,7 +595,15 @@ nonisolated enum CrashReporter {
                 // was not.
                 status.discarded.append(.init(name: name, detail: "the fragment did not contain the expected fields"))
                 Diag.debug(.crash, "discarding unparseable crash fragment \(name)")
-                try? FileManager.default.removeItem(at: url)
+                do {
+                    try FileManager.default.removeItem(at: url)
+                } catch {
+                    // Left in place it is read and discarded again on every launch.
+                    Diag.debug(.crash, """
+                        could not delete the unparseable crash fragment \(name): \
+                        \(error.localizedDescription)
+                        """)
+                }
                 continue
             }
             let occurredAt = Date(timeIntervalSince1970: info.timestamp)

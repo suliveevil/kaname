@@ -194,25 +194,20 @@ final class ShortcutTester {
     }
 
     private func watchForActivation() {
-        activationObserver = NSWorkspace.shared.notificationCenter.addObserver(
-            forName: NSWorkspace.didActivateApplicationNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] notification in
-            // `queue: .main` is a queue guarantee; the main queue is the main actor's
-            // executor, so the assertion below holds. It is asserted rather than hopped
-            // because this runs once per app activation and the hop would reorder it behind
-            // whatever else is queued. (The previous comment here said "hop explicitly",
-            // which is the opposite of what the line does.)
-            //
-            // Only the two Sendable strings cross into the `assumeIsolated` closure. Under
-            // Swift 6.2 that closure is `sending`, and a whole `Notification` is not
-            // `Sendable` — passing it in is a region-isolation error. The values the state
-            // machine actually needs are extracted here, on the delivering thread.
-            guard let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else { return }
-            let bundleID = app.bundleIdentifier
-            let name = app.localizedName
-            MainActor.assumeIsolated { self?.appActivated(bundleID: bundleID, name: name) }
+        activationObserver = MainActorDelivery.observe(
+            NSWorkspace.didActivateApplicationNotification,
+            center: NSWorkspace.shared.notificationCenter,
+            // Only the two Sendable strings cross onto the main actor: a whole `Notification`
+            // is not `Sendable`, so the app is read here, in the centre's own delivery
+            // context, and `extract` hands over nothing else.
+            extract: { notification in
+                (notification.userInfo?[NSWorkspace.applicationUserInfoKey]
+                    as? NSRunningApplication)
+                    .map { (bundleID: $0.bundleIdentifier, name: $0.localizedName) }
+            }
+        ) { [weak self] app in
+            guard let app else { return }
+            self?.appActivated(bundleID: app.bundleID, name: app.name)
         }
     }
 

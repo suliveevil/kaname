@@ -59,12 +59,22 @@ final class SettingsStore: ObservableObject {
                     """)
             }
             settings = SettingsMigrator.migrate(payload)
-        } else if let data = defaults.data(forKey: Self.storageKey),
-                  let decoded = try? JSONDecoder().decode(AppSettingsSnapshot.self, from: data) {
-            Diag.info(.settings, "importing settings from the 2.0 UserDefaults blob")
-            // The 2.0 blob has no schema envelope, so it goes through the same migration
-            // steps as an old file: `triggerMode` must not survive into the v5 payload.
-            settings = SettingsMigrator.migrate(SettingsPayload(schemaVersion: 1, settings: decoded))
+        } else if let data = defaults.data(forKey: Self.storageKey) {
+            // A blob that exists but does not decode is a migration that failed, not a first
+            // launch: silently starting from defaults is how a 2.0 user's settings vanish.
+            do {
+                let decoded = try JSONDecoder().decode(AppSettingsSnapshot.self, from: data)
+                Diag.info(.settings, "importing settings from the 2.0 UserDefaults blob")
+                // The 2.0 blob has no schema envelope, so it goes through the same migration
+                // steps as an old file: `triggerMode` must not survive into the v5 payload.
+                settings = SettingsMigrator.migrate(SettingsPayload(schemaVersion: 1, settings: decoded))
+            } catch {
+                Diag.error(.settings, """
+                    the 2.0 UserDefaults settings blob could not be decoded \
+                    (\(error.localizedDescription)); starting from defaults
+                    """)
+                settings = AppSettingsSnapshot()
+            }
         } else {
             settings = AppSettingsSnapshot()
         }

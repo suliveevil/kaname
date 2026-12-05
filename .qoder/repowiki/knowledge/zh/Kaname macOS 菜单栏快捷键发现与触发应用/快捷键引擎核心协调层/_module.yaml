@@ -6,24 +6,24 @@ scope:
 source_files: []
 depends_on: []
 related_to:
-    - path: core_storage
-      reason: AppDelegate 构建 ShortcutEngine(settingsStore:usageStore:)，引擎读写持久化的设置与使用统计 JSON
     - path: core_pure/catalog_scanning
-      reason: core_engine 的 SearchSession/PanelSession 从目录扫描结果构建 BindingItem 列表并注入到面板与搜索的 SearchCorpus 中
-    - path: core_services
-      reason: core_services 为引擎和界面提供日志/崩溃报告导出能力，是跨模块的横切基础设施层
+      reason: DirectoryCatalogue 组合 BuiltInCatalog、AlfredScanner、BetterTouchToolScanner 构建 BindingItem 集合供引擎使用。
+    - path: app_entry
+      reason: AppEntry 的 AppDelegate/ShellBridge 在应用启动时构造 ShortcutEngine，负责初始化菜单目录扫描、权限检查与面板生命周期。
     - path: core_ax
-      reason: core_engine 协调菜单目录扫描并调用 Accessibility API 读取前台应用的菜单栏与快捷键缓存
+      reason: ShortcutEngine 通过 MenuBarSearcher 依赖 AXScanner 扫描前台应用菜单栏元素，并将 AXElement 快照缓存用于行执行与冲突检测。
     - path: core_pure/scan_gates_state
-      reason: ScanGates 冲突检测对 Catalog 产出的 BindingItem 去重比较，构成绑定项集合→冲突报告的流水线环节
+      reason: MenuBarSearcher 内部维护 BindingItem、ConflictDetector、ScanGate 等纯值类型完成分页门控与冲突检测。
     - path: core_input
-      reason: core_input 的 KeyboardMonitor 通过 KeyEvent 回调向上投递，core_engine 消费该事件流作为按键输入源
+      reason: ShortcutEngine 持有 InputMonitor，通过其 hotKeyTap/global event tap 监听按键事件并驱动 PanelSession 的快捷键匹配。
     - path: ui_panel
-      reason: AppDelegate 使用 SurfacePanelController(engine:) 将 ShortcutEngine 桥接给面板视图，引擎驱动面板生命周期与呈现
-    - path: ui_settings_permissions
-      reason: ui_settings_permissions 使用 ShortcutEngine 控制 Accessibility 权限引导窗口的呈现状态与设置同步
+      reason: ShortcutEngine 通过 PanelPresentation 协议将 HotkeyPanelState、HotkeyTableRow 推给 ui_panel 的 HUD/Surface 视图层进行绘制。
+    - path: core_pure/shortcut_chord_matching
+      reason: RowRunner / RowSequence 使用 ChordComposer、CommandDoubleTap 解析用户输入的按键序列以匹配面板行项。
     - path: core_pure/settings_policies
-      reason: core_engine 持有 AppSettings / EnginePolicy 快照（如 panelPlacement、keyStyle）作为无副作用决策依据
+      reason: ShortcutEngine 以 EnginePolicy/AppSettingsModel 作为不可变配置快照进行菜单扫描、面板渲染与搜索策略决策。
+    - path: core_pure/key_event_routing
+      reason: KeyEventRouter 为引擎提供去 AppKit 化的 KeyEvent 解析，按 panel/search/toggle 三种路由分发到对应处理分支。
 kk_module_id: 0d57ee75-4706-420b-b371-491596f3cd80
 kk_ordinal: 2
 kk_cards:

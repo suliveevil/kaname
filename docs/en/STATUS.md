@@ -2,95 +2,45 @@
 
 [English](STATUS.md) · [中文](../zh-CN/STATUS.md)
 
-As of **2026-11-11** (Asia/Shanghai).
+As of **2026-12-05** (Asia/Shanghai).
 
 **Stale means void: this file records only what was true when it was written.** Before taking over,
 run `git log -1` and `swift test --disable-sandbox`, then repeat the relevant checks under "Last
 verification". Where current output differs from this file, current output wins; update this file
-before relying on it.
+before relying on it. `scripts/check_status_freshness.py` watches it in CI: the lint job fails when
+the recorded HEAD falls more than 10 commits behind, or the "as of" date is more than 14 days old.
 
 ## Current code state
 
-- Code HEAD: `335211b` (`chore: release v2.3.3`); `origin/main` also points at `335211b`.
-  The Xcode project and both locally built configurations are version **2.3.3 (build 233)**.
-- Local tags: `v2.1.0`, `v2.3.0`, `v2.3.1`, `v2.3.2`, `v2.3.3`.
-- This file's worktree is on `agent/whole-project-audit` and contains the uncommitted source, test
-  and documentation fixes from the whole-project audit. The main worktree separately contains
-  uncommitted shared-contract fixes in `.github/workflows/ci.yml`, `AGENTS.md` and
-  `scripts/{Info.plist,backup_app.sh,build_release.sh,publish_release.sh}`. Together, these two
-  groups are the complete audit result.
-- Settings schema: **12**. v11 added `karabinerPanelSignalEnabled` (default `true`); v12 added
-  `autoAuditUnreachableShortcuts` (default `true`). Older files use those defaults when the keys
-  are absent. The independent `usage.json` schema is **1**, and the menu-cache schema is **6**.
-- The Info.plist in `/Applications/Kaname.app` reports **2.3.3 (232)** with
-  `KanameCommit=335211b`. This round only read that metadata; it did not replace or relaunch the
-  installed app.
-
-## Current audit changes
-
-### Source and test fixes
-
-- Search fallback records usage only when injection returns `.sent`; failure and cancellation no
-  longer inflate statistics.
-- Updated system-hotkey or config-scan results now refresh an open panel and search palette. App
-  launch and termination also refresh the running-app scope and the catalogs used by conflict scans.
-- A second instance that never started returns early from its own `stop()` instead of clearing the
-  running instance's Karabiner variable.
-- Swallowed physical presses are tracked independently by key code. Once panel capture rules go
-  away, repeats of the original swallowed press are still consumed until its matching key-up;
-  releasing one key does not clear another key's state.
-- Panel and search execution capture their target before asynchronous AX work. Injection now
-  requires an explicit target, preflights the complete chord before activation or posting, resolves
-  `KeyStep.alternates` in order, and rejects the whole plan when any step is unmappable.
-- Surface, injection and cursor-return work have session ownership. Replacing or dismissing a
-  surface invalidates older asynchronous completions, and cursor restoration survives panel/search
-  transitions without allowing a stale completion to move the pointer.
-- The project build number advanced from 232 to **233** while the marketing version remains 2.3.3.
-  SwiftPM retains `swift-tools-version: 6.0` and Swift 6.1 CI compatibility; XCTest hosts are
-  explicitly `nonisolated` instead of relying on the Swift 6.2-only default-isolation manifest setting.
-- Concurrent token collection in tests uses a lock. Regression coverage now includes independent
-  swallowed keys, complete injection-plan resolution and session ownership.
-
-### Shared script and CI fixes
-
-- Release CI enables `pipefail` for its `xcodebuild | tail` pipeline, so build failure reaches CI.
-- The publisher rejects an asset when an existing tag points at a different commit from the DMG
-  build. A retry with a matching tag generates notes from the preceding release tag.
-- DMGs signed with `Kaname Local` do not request an Apple timestamp; Developer ID signing retains
-  timestamping.
-- Backup dry runs predict pruning from the post-backup count. The fallback-build plist template
-  now says 2.3.3 / **233**.
-
-### Documentation boundaries
-
-- Current-behaviour descriptions in the README, architecture, FAQ, permissions, troubleshooting,
-  release documentation and STATUS follow the code. English and Chinese pairs were updated together.
-- Text explicitly marked as history, development narrative or notes for an older release keeps its
-  time context. Only links, paths and errors directly established from git history are corrected.
-- User-visible fixes are collected under `[Unreleased]` in the root `CHANGELOG.md`.
+- Code HEAD: `v2.3.7`. This file is inside the commit it describes, so it cannot carry that
+  commit's own hash and records the tag instead; the 23 commits after `v2.3.6` are squashed into
+  this one.
+- The Xcode project version is **2.3.7 (build 237)**. `scripts/Info.plist` deliberately carries no
+  version number; Xcode generates both keys.
+- Local tags: `v2.1.0`, `v2.3.0`–`v2.3.7`.
+- `/Applications/Kaname.app` is **2.3.6 (236)** with `KanameCommit=fbe41b0` until the tag exists;
+  the `v2.3.7` build is installed and smoke-tested by `scripts/install.sh` after publishing.
+- Data directories follow P0-3: caches in `~/Library/Caches/com.suliveevil.kaname/`, logs and crash
+  reports in `~/Library/Logs/com.suliveevil.kaname/`, Application Support keeps only
+  `settings.json`, `usage.json` and `backups/`, and the signing credentials live in
+  `~/.config/kaname/signing/`.
+- Settings schema **13**; `usage.json` schema **1**; menu-cache schema **6**.
 
 ## Last verification
 
-These results come from checks actually run on the current uncommitted source on 2026-11-10 and
-2026-11-11.
+These results come from checks actually run on the `v2.3.7` working tree on 2026-12-05.
 
 | Check | Result |
 | --- | --- |
-| `git rev-parse --short HEAD` / `origin/main` | Both `335211b` |
-| Installed Info.plist | `2.3.3` / `232` / `KanameCommit=335211b` |
-| `swift test --disable-sandbox --enable-code-coverage` | **933 tests, 0 failures**; the pasteboard contract test emitted one `sandbox_extension_consume failed: 1 (Operation not permitted)` environment message and passed with the rest of the suite |
-| `Core/Pure` line coverage, using CI's `llvm-cov report/export` commands | **88.59%**; the CI threshold is 70% |
-| `xcodebuild -project Kaname.xcodeproj -scheme Kaname -configuration Debug -derivedDataPath build/audit-debug CODE_SIGNING_ALLOWED=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=YES build` | `BUILD SUCCEEDED` |
-| The same build with `-configuration Release -derivedDataPath build/audit-release`, through `set -o pipefail` and `tail` | `BUILD SUCCEEDED` |
-| Source, Debug and Release Info.plists | `plutil -lint` passes; all three report 2.3.3 / 233 |
-| Modified shell scripts | `bash -n` passes |
-| Disposable backup dry-run fixture | Predicts no deletion within retention and the correct oldest backups at and above retention; directories remain intact |
-| Disposable publisher fixtures | Commit mismatch exits 1; a matching-tag retry generates `Changes since v9.9.8`, not changes since the current tag itself |
-| Relative Markdown links | Targets checked for existence; examples in fenced and inline code are not treated as links |
-| `git diff --check` | Passes in both the main and audit worktrees |
-
-Destination-selection and AppIntents metadata messages in the Debug/Release logs are not Swift
-compiler warnings. Both configurations completed with `SWIFT_TREAT_WARNINGS_AS_ERRORS=YES`.
+| `swift test --disable-sandbox` | **1084 tests, 0 failures** |
+| `swift test --disable-sandbox --enable-code-coverage` plus `llvm-cov export` (CI's own command, excluding `Tests/`) | `Core/Pure` line coverage **92.94%** (functions 89.03%, regions 86.95%); the CI threshold is 70% |
+| `KANAME_OUT=… ./scripts/build_swiftc.sh Debug` | Succeeded, no `error:` in the log; the bundle reports 2.3.7 (237) and carries `en.lproj` and `zh-Hans.lproj` with 382 keys each |
+| `./scripts/build_release.sh` | Succeeded: xcodebuild Release (universal: x86_64 + arm64), `Kaname-2.3.7.dmg` with its sha256, and `codesign --verify --strict` passes; publishing rebuilds it against `v2.3.7`'s HEAD |
+| `python3 scripts/code-metrics.py . --check` | `no ratcheted metric got worse` |
+| `python3 scripts/check_try_optional.py .` | 19 `try?` sites in 10 files, all allowlisted |
+| `python3 scripts/check_pure_layering.py . --check` | 138 crossing file pairs, none above the baseline |
+| Karabiner panel signal (Karabiner-Elements 17.0.0) | Quitting wrote `kaname_panel: 0` successfully; the `not sent` warning is gone from the log |
+| `python3 scripts/check_status_freshness.py .` | Records `v2.3.7` dated 2026-12-05, both within the thresholds |
 
 ## Remaining validation and design items
 
@@ -98,6 +48,9 @@ compiler warnings. Both configurations completed with `SWIFT_TREAT_WARNINGS_AS_E
    real AX/injection races still require interactive validation on a running installation.
 2. **Event-tap recovery.** The recovery backoff remains configured as `[0]`; changing it is a design
    decision that needs its own runtime verification.
+3. **Main-thread watchdog.** While the main thread is wedged the event tap stays active, keeps
+   swallowing global hotkeys the engine never receives, and the disable notification cannot be
+   delivered either. The fix needs real wedge injection before anything is changed.
 
 ## Environment and operating boundaries
 
@@ -105,7 +58,8 @@ compiler warnings. Both configurations completed with `SWIFT_TREAT_WARNINGS_AS_E
   immediately with `sandbox_apply: Operation not permitted`.
 - `xcodebuild` can hit environmental failures in a nested sandbox. Use `error:` in fallback-build
   output and an outside-sandbox result to distinguish them from source failures.
-- This round performed no commit, merge, push, installation, signing, notarization or publishing,
-  and did not modify `/Applications`, backup directories or signing keychains.
-- Large-scale decomposition and "dead-code candidates" from static reference scans are not verified
-  fixes; no implementation code was deleted on that basis.
+- `swift test` compiles only `Core/Pure`: a green run does not mean the app compiles, and does not
+  mean Engine/AX/UI are verified.
+- Change history and user-visible changes live in `CHANGELOG.md`; per-release notes are
+  `docs/*/releases/vX.Y.Z.md`. `docs/*/RELEASES.md` is the product description and upgrade
+  notes — it holds no per-version entries.

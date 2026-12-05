@@ -1,0 +1,23 @@
+schema_version: 1
+module_path: core_ax
+title: Accessibility & Menu Catalog Core
+scope:
+    - Kaname/Core/AX/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: c8894e72-95da-4471-8cd5-472f76d0fea3
+kk_ordinal: 1
+kk_cards:
+    architecture_design:
+        id: 872384ef-cd8c-4a82-9eb7-0e2b25ab2afb
+        title: Accessibility & Menu Catalog Core
+    coding_conventions:
+        id: 13290a0b-259e-4d03-9e45-d731b3f93912
+        title: Accessibility & Menu Catalog Core
+    overview:
+        id: 5c32dd1b-e089-4acc-bcd1-60beb8ff398c
+        title: Accessibility & Menu Catalog Core
+    tech_stack:
+        id: 4c3e0222-7c00-43d9-b68d-62bb3a1c9508
+        title: Accessibility & Menu Catalog Core

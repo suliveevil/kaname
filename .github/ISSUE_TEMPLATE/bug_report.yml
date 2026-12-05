@@ -1,0 +1,90 @@
+name: Bug report
+description: Something Kaname does wrong on your Mac
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Kaname has no telemetry and no analytics, so a report is the only way a problem
+        reaches the maintainer.
+
+        **Settings → General → Diagnostics** exports a redacted report and a log bundle.
+        Attaching either is the fastest path to a fix — the report already carries the
+        permission state, the listener state and the scan results that are otherwise
+        tedious to ask for.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you expected, and what Kaname did instead.
+      placeholder: |
+        I held ⌘ in Safari and the panel opened, but …
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The shortest sequence that shows the problem, starting from a fresh state.
+      placeholder: |
+        1. Focus Safari
+        2. Hold ⌘
+        3. …
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Kaname version
+      description: Settings → About shows the version and the build number.
+      placeholder: "2.3.6 (236)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: macos
+    attributes:
+      label: macOS version
+      options:
+        - macOS 27
+        - macOS 26
+        - macOS 15
+        - macOS 14
+        - Other (say which in "What happened")
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it
+      options:
+        - Homebrew cask
+        - Downloaded DMG
+        - Built from source
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics report or log excerpt
+      description: >
+        Paste the exported report, or the relevant lines. The report is already redacted;
+        check it before pasting if you would rather not share something in it.
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: permissions
+    attributes:
+      label: Permissions
+      options:
+        - label: Accessibility is granted for Kaname (Settings → Privacy & Security → Accessibility)
+          required: false
+        - label: I re-granted Accessibility after the most recent update
+          required: false

@@ -1,0 +1,25 @@
+schema_version: 1
+module_path: core_input
+title: Global Keyboard Input & Shortcut Injection
+scope:
+    - Kaname/Core/Input/
+source_files: []
+depends_on: []
+related_to:
+    - path: core_engine
+      reason: Global keyboard capture resolves typed chords and dispatches them back to the Engine for hotkey matching and panel show logic.
+kk_module_id: 052968e7-abea-4951-b88c-9d7e90c2c620
+kk_ordinal: 3
+kk_cards:
+    architecture_design:
+        id: 89df6d2f-3ecb-4019-a5f7-c60a75f2c662
+        title: Global Keyboard Input & Shortcut Injection
+    coding_conventions:
+        id: 02e82290-5523-4666-84de-00ac12d8fec9
+        title: Global Keyboard Input & Shortcut Injection
+    overview:
+        id: fa02ac66-0447-4164-a7eb-bee3c65264d6
+        title: Global Keyboard Input & Shortcut Injection
+    tech_stack:
+        id: 30f0e2f0-9392-43d3-abf2-a70490e5bfff
+        title: Global Keyboard Input & Shortcut Injection

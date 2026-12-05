@@ -1,0 +1,30 @@
+schema_version: 1
+module_path: app_entry
+title: AppKit Application Entry & Automation Surface
+scope:
+    - Kaname/App/
+    - Kaname/Kaname.sdef
+source_files: []
+depends_on: []
+related_to:
+    - path: core_engine
+      reason: AppDelegate bootstrap calls into Engine's main-actor API to start the shortcut engine and register global input handlers.
+    - path: ui
+      reason: The AppKit application entry instantiates and presents the panel/search palette UI (Panel, Palette) as the visible surface.
+kk_module_id: b24ffff0-1ca1-4f73-b774-2c60ec0a588b
+kk_cards:
+    architecture_design:
+        id: 5803028f-7777-497f-a289-73ea07110eaf
+        title: AppKit Application Entry & Automation Surface
+    coding_conventions:
+        id: 5d545d57-1f7e-4a9f-9c1d-28985369113f
+        title: AppKit Application Entry & Automation Surface
+    overview:
+        id: 7d27230e-7f53-4517-ae5b-c2df96427f9d
+        title: AppKit Application Entry & Automation Surface
+    tech_stack:
+        id: 3fbdc2b1-7df6-4873-b2d2-83c8c6b78ab6
+        title: AppKit Application Entry & Automation Surface
+    unique_setup_and_commands:
+        id: 51fb1aa0-b136-40d8-81bf-accaeb94b3e2
+        title: AppKit Application Entry & Automation Surface

@@ -13,16 +13,29 @@ import Foundation
 /// failure is logged once; after that the bridge stays silent and keeps retrying on the next
 /// state change.
 nonisolated final class KarabinerBridge: @unchecked Sendable {
-    /// Where the Karabiner-Elements installer puts its CLI. There is no PATH entry for it and
-    /// no preference carries a path, so this is the only address Kaname can know.
+    /// The CLI to run, or nil when none of the places Karabiner-Elements puts it has one.
     ///
-    /// `KANAME_KARABINER_CLI` overrides it. That exists so a fake CLI — one that sleeps
+    /// `KarabinerCLILocator` owns the layout question: 17.0 moved the CLI into the app bundle
+    /// and stopped creating the old `bin/` directory, so a single hard-coded path finds
+    /// nothing on a current install. The path is resolved on every check rather than once at
+    /// launch, so installing or upgrading Karabiner while Kaname runs is picked up without a
+    /// relaunch.
+    ///
+    /// `KANAME_KARABINER_CLI` overrides the search. That exists so a fake CLI — one that sleeps
     /// instead of exiting — can prove the bound in `write` on a machine without Karabiner
     /// installed; it is not a user-facing preference.
-    static var defaultCLIPath: String {
+    static func resolveCLIPath(fileManager: FileManager = .default) -> String? {
         let override = ProcessInfo.processInfo.environment["KANAME_KARABINER_CLI"]
         if let override, !override.isEmpty { return override }
-        return "/Library/Application Support/org.pqrs/Karabiner-Elements/bin/karabiner_cli"
+        return KarabinerCLILocator.resolve(
+            version: KarabinerCLILocator.installedVersion(),
+            isExecutable: { fileManager.isExecutableFile(atPath: $0) }
+        )
+    }
+
+    /// Every path the search looked at, for the one warning the bridge logs when it finds none.
+    static func searchedPaths() -> [String] {
+        KarabinerCLILocator.candidates(version: KarabinerCLILocator.installedVersion())
     }
 
     /// A `karabiner_cli` run that has not exited by then is terminated and reported as a
@@ -36,7 +49,7 @@ nonisolated final class KarabinerBridge: @unchecked Sendable {
     /// waits the same way.
     static let writeTimeout: TimeInterval = 0.8
 
-    private let cliPath: String
+    private let explicitCLIPath: String?
     private let fileManager: FileManager
     private let queue = DispatchQueue(
         label: "com.suliveevil.kaname.karabiner-bridge",
@@ -53,8 +66,8 @@ nonisolated final class KarabinerBridge: @unchecked Sendable {
     private var isDrainScheduled = false
     private var hasReportedFailure = false
 
-    init(cliPath: String = KarabinerBridge.defaultCLIPath, fileManager: FileManager = .default) {
-        self.cliPath = cliPath
+    init(cliPath: String? = nil, fileManager: FileManager = .default) {
+        self.explicitCLIPath = cliPath
         self.fileManager = fileManager
     }
 
@@ -62,7 +75,11 @@ nonisolated final class KarabinerBridge: @unchecked Sendable {
     /// next to the switch; the bridge uses the same check to stay quiet when there is nobody
     /// to talk to.
     static var isInstalled: Bool {
-        FileManager.default.isExecutableFile(atPath: defaultCLIPath)
+        resolveCLIPath() != nil
+    }
+
+    private var cliPath: String? {
+        explicitCLIPath ?? Self.resolveCLIPath(fileManager: fileManager)
     }
 
     /// While the panel is up and the switch is on, the variable reads 1; every other state
@@ -106,19 +123,16 @@ nonisolated final class KarabinerBridge: @unchecked Sendable {
 
         // Nothing to say: the variable already holds what the panel state asks for.
         guard known != value else { return }
-        guard isAvailable else {
-            reportFailureOnce("karabiner_cli not found at \(cliPath)")
+        guard let path = cliPath, fileManager.isExecutableFile(atPath: path) else {
+            let searched = explicitCLIPath.map { [$0] } ?? Self.searchedPaths()
+            reportFailureOnce("karabiner_cli not found; looked in \(searched.joined(separator: ", "))")
             return
         }
-        guard write(value) else { return }
+        guard write(value, path: path) else { return }
 
         lock.lock()
         lastWritten = value
         lock.unlock()
-    }
-
-    private var isAvailable: Bool {
-        fileManager.isExecutableFile(atPath: cliPath)
     }
 
     /// Runs the CLI once. Returns whether it exited cleanly.
@@ -127,9 +141,9 @@ nonisolated final class KarabinerBridge: @unchecked Sendable {
     /// up and blocks the child until the timeout. The wait is bounded by `writeTimeout`: on
     /// timeout the child is asked to terminate and the write is reported as failed, because a
     /// quit must not be held hostage by another process.
-    private func write(_ value: Bool) -> Bool {
+    private func write(_ value: Bool, path: String) -> Bool {
         let process = Process()
-        process.executableURL = URL(fileURLWithPath: cliPath)
+        process.executableURL = URL(fileURLWithPath: path)
         process.arguments = ["--set-variables", KarabinerPanelSignal.payload(panelIsVisible: value)]
         process.standardOutput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice

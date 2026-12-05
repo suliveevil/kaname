@@ -1,0 +1,5 @@
+- Long-lived observers are wrapped in `WorkspaceObservation`, which records every `NSObjectProtocol` token and removes them all in `stop()`; services guard re-starts via `isRunning`.
+- AX/permission state that can change asynchronously is exposed through `@MainActor ObservableObject` properties with `@Published private(set) var` plus an `onChange` closure callback.
+- Cross-process data produced on scanner queues is delivered to the UI as `@unchecked Sendable` value types (`CatalogSnapshot`, `ResolvedAXElement`) rather than actors, with explicit `nonisolated` structs/classes and locks instead of relying on implicit actor isolation.
+- Cached artifacts are paired with a fingerprinted control record and a set of `*Miss` / `*State` enums describing why a read failed, so diagnostics can report `ControlNotFound`, `FingerprintMismatch`, `Expired`, etc.
+- Permission definitions compose two separate structs — `PermissionPresentation` (title icon detail keys) and `PermissionPolicy` (isRequired, settingsURL, promptPreRegisters) — and are assembled in `AppPermissions.init`.

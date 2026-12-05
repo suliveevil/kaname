@@ -1,0 +1,2 @@
+- Per-language copy is kept in parallel file trees (`en/` and `zh-CN/`) where matching files exist side-by-side across locales.
+- Release notes are version-prefixed under each locale's `releases/` folder (e.g. `v2.3.5.md`, `v2.3.6.md`) rather than edited in place.

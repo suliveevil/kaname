@@ -92,6 +92,29 @@ else
     exit 1
 fi
 
+# Same story for the String Catalog: the Xcode path compiles it because Kaname/ is a
+# synchronized group, while this path has no resource phase. Without it `L10n` finds no
+# `en.lproj` / `zh-Hans.lproj` and every label falls back to its own key, so refuse to
+# produce such a bundle rather than shipping an app whose UI shows raw key names.
+# xcstringstool ships with Xcode, which this path already requires for the SDK and toolchain.
+STRINGS="$ROOT/Kaname/Core/Pure/Resources/Localizable.xcstrings"
+if [ -f "$STRINGS" ]; then
+    echo "==> Compiling Localizable.xcstrings"
+    xcrun xcstringstool compile "$STRINGS" --output-directory "$APP/Contents/Resources" || {
+        echo "error: xcstringstool failed; the UI would show raw keys" >&2
+        exit 1
+    }
+    for language in en zh-Hans; do
+        if [ ! -f "$APP/Contents/Resources/$language.lproj/Localizable.strings" ]; then
+            echo "error: $language.lproj/Localizable.strings missing after compiling the catalog" >&2
+            exit 1
+        fi
+    done
+else
+    echo "error: Localizable.xcstrings missing; every label would fall back to its key" >&2
+    exit 1
+fi
+
 # The Xcode path takes the version from `MARKETING_VERSION`; this path took it from whichever
 # Info.plist template it found. A version bump that only touched the project file therefore
 # produced a fallback build that named itself the previous release — the DMG said 2.2.0 and
@@ -150,7 +173,12 @@ printf 'APPL????' > "$APP/Contents/PkgInfo"
 # partition list are managed by macOS, so signing from there asks for authorization over
 # and over. The passphrase is read, never printed, and never stored in the repository.
 SIGN_KEYCHAIN_FILE="${KANAME_SIGNING_KEYCHAIN:-$HOME/Library/Keychains/kaname-signing.keychain-db}"
-SIGN_PASS_FILE="${KANAME_SIGNING_PASS_FILE:-$HOME/Library/Application Support/Kaname/signing/keychain-pass}"
+SIGN_PASS_FILE="${KANAME_SIGNING_PASS_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/kaname/signing/keychain-pass}"
+# The passphrase used to live in the app's data folder; scripts/setup_signing.sh moves it, and
+# until that has run the old location is still read here.
+if [ -z "${KANAME_SIGNING_PASS_FILE:-}" ] && [ ! -r "$SIGN_PASS_FILE" ]; then
+    SIGN_PASS_FILE="$HOME/Library/Application Support/Kaname/signing/keychain-pass"
+fi
 
 IDENTITY=""
 SIGN_KEYCHAIN=""

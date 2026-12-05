@@ -1,0 +1,1 @@
+XCTest-based unit tests for KanameCore, exercising key handling, panel geometry, search/placement logic, policy rules, config parsing, and diagnostics via isolated fixtures rather than live system state.

@@ -14,15 +14,15 @@ Everything Kaname records stays on this Mac. Nothing is uploaded.
 
 | What | Path |
 |------|------|
-| Daily logs (kept 7 days, 20 MB total) | `~/Library/Application Support/Kaname/logs/kaname-YYYY-MM-DD.log` |
-| Crash reports | `~/Library/Application Support/Kaname/crash/kaname-crash-<date>-<kind>.json` |
-| Last 30 user actions (for crash context) | `~/Library/Application Support/Kaname/logs/last-actions.json` |
-| Session sentinel (crash vs. clean exit) | `~/Library/Application Support/Kaname/logs/session.active` |
+| Daily logs (kept 7 days, 20 MB total) | `~/Library/Logs/com.suliveevil.kaname/kaname-YYYY-MM-DD.log` |
+| Crash reports | `~/Library/Logs/com.suliveevil.kaname/crash/kaname-crash-<date>-<kind>.json` |
+| Last 30 user actions (for crash context) | `~/Library/Logs/com.suliveevil.kaname/last-actions.json` |
+| Session sentinel (crash vs. clean exit) | `~/Library/Logs/com.suliveevil.kaname/session.active` |
 
 Open the folder from **Settings → General → Diagnostics → Open log folder**, or run
 
 ```sh
-open "$HOME/Library/Application Support/Kaname/logs"
+open "$HOME/Library/Logs/com.suliveevil.kaname"
 ```
 
 The same archive can be produced without the window, which is useful when the window is the

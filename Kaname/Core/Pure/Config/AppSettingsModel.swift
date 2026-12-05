@@ -248,7 +248,7 @@ nonisolated struct AppSettingsSnapshot: Codable, Equatable, Sendable {
     /// answer keep reading `configBindings` either way. Also governs the search palette's
     /// unscoped list, which is the same third source.
     var showConfigToolsInPanel: Bool = false
-    /// Whether diagnostics are written to `Application Support/Kaname/logs`. On by default:
+    /// Whether diagnostics are written to `~/Library/Logs/com.suliveevil.kaname`. On by default:
     /// a bug report without logs is a guess, and the data never leaves the machine.
     var diagnosticsEnabled: Bool = true
     /// Include verbose/debug lines in the file log. Off by default: those levels cover

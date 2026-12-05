@@ -5,9 +5,10 @@ import os
 /// Disk cache for menu scans, modelled on Menu-Bar-Search's: one JSON entry per app plus
 /// a control file recording the settings every entry was written under.
 ///
-/// The cache lives in `Application Support/Kaname/menu-cache`. Unlike settings and
+/// The cache lives in `~/Library/Caches/com.suliveevil.kaname/menu-cache`. Unlike settings and
 /// statistics it is derived data — every entry can be reproduced by a scan — so an
-/// unreadable file is dropped instead of preserved.
+/// unreadable file is dropped instead of preserved, and macOS may clear the whole folder
+/// when the disk gets tight.
 nonisolated struct MenuScanCache {
     struct Entry: Codable {
         var items: [BindingItem]
@@ -24,7 +25,7 @@ nonisolated struct MenuScanCache {
     private static let folderName = "menu-cache"
 
     private static var folderURL: URL {
-        DataDirectory.url.appendingPathComponent(folderName, isDirectory: true)
+        DataDirectory.cachesURL.appendingPathComponent(folderName, isDirectory: true)
     }
 
     /// Why a cache read did not answer. Carried out of `load` because "the panel was slow
@@ -119,12 +120,34 @@ nonisolated struct MenuScanCache {
     /// Drops every entry. Used when the whole cache must go — a reset to defaults writes
     /// settings the fingerprints alone cannot be trusted to catch.
     static func invalidateAll() {
-        guard let contents = try? FileManager.default.contentsOfDirectory(
-            at: folderURL,
-            includingPropertiesForKeys: nil
-        ) else { return }
+        let contents: [URL]
+        do {
+            contents = try FileManager.default.contentsOfDirectory(
+                at: folderURL,
+                includingPropertiesForKeys: nil
+            )
+        } catch CocoaError.fileReadNoSuchFile {
+            // Nothing cached yet: the folder appears with the first save.
+            return
+        } catch {
+            Diag.error(.settings, """
+                could not list the menu cache to invalidate it: \(error.localizedDescription)
+                """)
+            return
+        }
         for file in contents where file.pathExtension == "json" {
-            try? FileManager.default.removeItem(at: file)
+            do {
+                try FileManager.default.removeItem(at: file)
+            } catch CocoaError.fileNoSuchFile {
+                // Already gone.
+            } catch {
+                // The caller asked for a clean slate; an entry that survives it keeps being
+                // read, so the reset has to say that it did not fully happen.
+                Diag.error(.settings, """
+                    could not delete the menu cache entry \(file.lastPathComponent): \
+                    \(error.localizedDescription)
+                    """)
+            }
         }
     }
 
@@ -194,8 +217,26 @@ nonisolated struct MenuScanCache {
     }
 
     private static func read<T: Decodable>(_ type: T.Type, at url: URL) -> T? {
-        guard let data = try? Data(contentsOf: url) else { return nil }
-        return try? JSONDecoder().decode(type, from: data)
+        let data: Data
+        do {
+            data = try Data(contentsOf: url)
+        } catch CocoaError.fileReadNoSuchFile {
+            return nil
+        } catch {
+            Diag.debug(.settings, "could not read \(url.lastPathComponent): \(error.localizedDescription)")
+            return nil
+        }
+        do {
+            return try JSONDecoder().decode(type, from: data)
+        } catch {
+            // A cache miss costs one rescan either way, so this is debug and not a warning —
+            // but the reason is the only thing that tells a schema drift apart from a write
+            // that was truncated.
+            Diag.debug(.settings, """
+                could not decode \(url.lastPathComponent) as \(type): \(error.localizedDescription)
+                """)
+            return nil
+        }
     }
 
     private static func write<T: Encodable>(_ value: T, at url: URL) {

@@ -1,0 +1,23 @@
+schema_version: 1
+module_path: docs
+title: Project Documentation & Visuals
+scope:
+    - docs/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 1b5ca52b-55ba-4343-8eb2-97fb5f56a5c5
+kk_ordinal: 8
+kk_cards:
+    architecture_design:
+        id: 6e377f84-77a9-40a2-b763-ce405dc3a817
+        title: Project Documentation & Visuals
+    coding_conventions:
+        id: 5eb13e34-da5d-4806-b714-cfda5bb12916
+        title: Project Documentation & Visuals
+    overview:
+        id: 06d148e8-8adc-4f82-aaca-bcb998ee977a
+        title: Project Documentation & Visuals
+    tech_stack:
+        id: 41dba367-addd-447e-a7aa-22b1f51af735
+        title: Project Documentation & Visuals

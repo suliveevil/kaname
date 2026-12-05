@@ -7,7 +7,7 @@ source_files: []
 depends_on: []
 related_to:
     - path: ui_panel
-      reason: ui_design 提供 keycap、滚动文本等组件被 ui_panel/Overlay/Settings 复用，构成面板视觉统一层
+      reason: PanelView / SearchPalette 直接消费 DesignTokens、KeyCapView、ScrollingTextView、Draggable 等视觉原语完成渲染。
 kk_module_id: 1cab48cc-efd2-458f-bd14-34c3cdccf735
 kk_ordinal: 9
 kk_cards:

@@ -2,9 +2,29 @@
 set -euo pipefail
 
 IDENTITY="${KANAME_SIGNING_NAME:-Kaname Local}"
-SIGN_DIR="$HOME/Library/Application Support/Kaname/signing"
+# Build credentials, not app data. They used to live in ~/Library/Application Support/Kaname,
+# which a Homebrew `--zap` deletes: the keychain survives with a passphrase nobody has, and
+# the only way back is a new certificate, which invalidates every TCC grant.
+SIGN_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/kaname/signing"
 KEYCHAIN="$HOME/Library/Keychains/kaname-signing.keychain-db"
 PASS_FILE="$SIGN_DIR/keychain-pass"
+LEGACY_SIGN_DIR="$HOME/Library/Application Support/Kaname/signing"
+
+# An identity already in the keychain says nothing about where its credentials live, so this
+# has to run before the early exit below.
+if [ -d "$LEGACY_SIGN_DIR" ]; then
+    mkdir -p "$SIGN_DIR"
+    chmod 700 "$SIGN_DIR"
+    moved=0
+    for credential in "$LEGACY_SIGN_DIR"/*; do
+        [ -e "$credential" ] || continue
+        [ -e "$SIGN_DIR/$(basename "$credential")" ] && continue
+        mv "$credential" "$SIGN_DIR/"
+        moved=1
+    done
+    rmdir "$LEGACY_SIGN_DIR" 2>/dev/null || true
+    [ "$moved" = "1" ] && echo "Moved the signing credentials to $SIGN_DIR"
+fi
 
 if security find-identity -v -p codesigning "$KEYCHAIN" 2>/dev/null | grep -F -- "$IDENTITY" >/dev/null; then
     echo "Code-signing identity already available in $KEYCHAIN: $IDENTITY"

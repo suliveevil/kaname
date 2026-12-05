@@ -1274,6 +1274,13 @@ struct SettingsView: View {
         Text(localization.text(.aboutDiagnosticsHint))
             .font(.footnote)
             .foregroundStyle(.secondary)
+        // The report above is what makes an issue actionable, so the two sit together: export
+        // first, then open the tracker. Issues used to be disabled, which left this button
+        // writing a file with nowhere to send it.
+        Link(localization.text(.aboutReportIssue), destination: URL(string: "https://github.com/suliveevil/kaname/issues/new")!)
+        Text(localization.text(.aboutReportIssueHint))
+            .font(.footnote)
+            .foregroundStyle(.secondary)
 
         Divider()
 
@@ -1283,7 +1290,7 @@ struct SettingsView: View {
     }
 
     private var logFolderURL: URL {
-        DataDirectory.url(for: "logs")
+        DataDirectory.logsURL
     }
 
     /// A permission state drawn as a bare glyph.

@@ -1,0 +1,1 @@
+Thread-safe Swift value types and lightweight utilities that model Kaname's keyboard event stream, panel/search state, and engine policy decisions, with no AppKit/OS integration.

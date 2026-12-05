@@ -281,17 +281,36 @@ extension ShortcutEngine {
     }
 
     private func writePreviewArtifacts(mode: String) {
-        let directory = URL(fileURLWithPath: "/tmp/kaname-shots", isDirectory: true)
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let directory = ShortcutEngine.previewShotsDirectory
+        do {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        } catch {
+            Diag.error(.ui, """
+                preview: could not create \(directory.path): \(error.localizedDescription)
+                """)
+            return
+        }
 
         var index = 0
         for window in NSApp.windows where window.isVisible {
-            guard let view = window.contentView, view.bounds.width > 50, view.bounds.height > 50 else { continue }
             let name = mode + "-" + String(index)
-            guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { continue }
+            index += 1
+            guard let view = window.contentView, view.bounds.width > 50, view.bounds.height > 50 else { continue }
+            guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
+                Diag.error(.ui, "preview: could not cache a bitmap for \(name)")
+                continue
+            }
             view.cacheDisplay(in: view.bounds, to: rep)
-            if let data = rep.representation(using: .png, properties: [:]) {
-                try? data.write(to: directory.appendingPathComponent(name + ".png"))
+            guard let data = rep.representation(using: .png, properties: [:]) else {
+                Diag.error(.ui, "preview: \(name) has no PNG representation")
+                continue
+            }
+            do {
+                try data.write(to: directory.appendingPathComponent(name + ".png"))
+            } catch {
+                // A screenshot run that quietly writes nothing is worse than one that fails:
+                // the README then shows the previous release's panel.
+                Diag.error(.ui, "preview: could not write \(name).png: \(error.localizedDescription)")
             }
             let meta = [
                 "name": name,
@@ -300,12 +319,32 @@ extension ShortcutEngine {
                 "height": Int(view.bounds.height),
                 "level": Int(window.level.rawValue)
             ] as [String: Any]
-            if let data = try? JSONSerialization.data(withJSONObject: meta, options: [.prettyPrinted]) {
-                try? data.write(to: directory.appendingPathComponent(name + ".json"))
+            do {
+                let data = try JSONSerialization.data(withJSONObject: meta, options: [.prettyPrinted])
+                try data.write(to: directory.appendingPathComponent(name + ".json"))
+            } catch {
+                Diag.error(.ui, "preview: could not write \(name).json: \(error.localizedDescription)")
             }
-            index += 1
         }
         writePreviewWindowFrames()
+    }
+
+    /// Where the PNGs go. `KANAME_PREVIEW_OUT` redirects the whole run into one folder, which
+    /// is what lets CI collect it as an artifact; unset, the fixture keeps writing where the
+    /// local screenshot workflow has always read from.
+    private static var previewShotsDirectory: URL {
+        if let root = ProcessInfo.processInfo.environment["KANAME_PREVIEW_OUT"], !root.isEmpty {
+            return URL(fileURLWithPath: root, isDirectory: true).appendingPathComponent("shots", isDirectory: true)
+        }
+        return URL(fileURLWithPath: "/tmp/kaname-shots", isDirectory: true)
+    }
+
+    private static var previewFramesURL: URL {
+        if let root = ProcessInfo.processInfo.environment["KANAME_PREVIEW_OUT"], !root.isEmpty {
+            return URL(fileURLWithPath: root, isDirectory: true)
+                .appendingPathComponent("kaname-preview.json")
+        }
+        return URL(fileURLWithPath: "/tmp/kaname-preview.json")
     }
 
     private func writePreviewWindowFrames() {
@@ -319,7 +358,13 @@ extension ShortcutEngine {
             "screenWidth": screen?.frame.width ?? 0,
             "scale": screen?.backingScaleFactor ?? 1
         ]
-        guard let data = try? JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted]) else { return }
-        try? data.write(to: URL(fileURLWithPath: "/tmp/kaname-preview.json"))
+        do {
+            let data = try JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted])
+            try data.write(to: ShortcutEngine.previewFramesURL)
+        } catch {
+            Diag.error(.ui, """
+                preview: could not write the window frames: \(error.localizedDescription)
+                """)
+        }
     }
 }

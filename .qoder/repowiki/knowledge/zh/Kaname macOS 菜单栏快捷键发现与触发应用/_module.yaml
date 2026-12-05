@@ -42,13 +42,13 @@ kk_cards:
         title: Swift Package Manager + Xcode 双构建依赖管理
     error_handling:
         id: f65a6007-8127-435a-ab7e-a2f8a8aa7742
-        title: Swift `Error`/`LocalizedError` + Result 与自动化入口白名单错误处理
+        title: Swift `Error`/`LocalizedError` + Result 与自动化入口白名单错误处理（含 engine split 风格传播）
     frontend_style:
         id: b346fc19-a793-44eb-bb35-9f8e88b4cf46
         title: SwiftUI 面板主题、设计令牌与流式卡片布局（含滚动文本原语）
     logging_system:
         id: 7dd6138d-084b-479c-8da3-d3d99b181e02
-        title: Kaname 诊断日志系统：Diag 门面、文件滚动与统一日志双通道
+        title: Kaname 诊断日志系统：Diag 门面、文件滚动与表面风格一致的日志/剪贴板
 kk_repo_cards:
     - build_system
     - configuration_system

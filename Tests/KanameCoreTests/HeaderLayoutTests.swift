@@ -74,4 +74,38 @@ nonisolated final class HeaderLayoutTests: XCTestCase {
         XCTAssertEqual(HeaderLayout(width: HeaderLayout.searchMinimumWidth), .full)
         XCTAssertEqual(HeaderLayout(width: HeaderLayout.searchMaximumWidth), .full)
     }
+
+    /// 再宽的面板也不会把查询框撑过 60 个字符：上限是字数，不是「有多少给多少」。
+    func testTheFieldNeverGrowsPastSixtyCharacters() {
+        XCTAssertEqual(HeaderLayout.searchFieldWidth(forPaletteWidth: 4000), HeaderLayout.searchFieldWidth)
+        XCTAssertEqual(
+            HeaderLayout.searchFieldWidth(forPaletteWidth: HeaderLayout.searchMaximumWidth + 500),
+            HeaderLayout.searchFieldWidth
+        )
+    }
+
+    /// 三档布局的分界是 600 与 460 pt。窄到 460 以下时面板是单列，宽度要留给行，
+    /// 所以只剩设置与关闭按钮。
+    func testTheTwoNarrowerLayoutsDropTheirControlsInOrder() {
+        XCTAssertEqual(HeaderLayout(width: 600), .full)
+        XCTAssertEqual(HeaderLayout(width: 599), .tight)
+        XCTAssertEqual(HeaderLayout(width: 460), .tight)
+        XCTAssertEqual(HeaderLayout(width: 459), .minimal)
+        XCTAssertEqual(HeaderLayout(width: 300), .minimal)
+
+        XCTAssertTrue(HeaderLayout.full.showsCount)
+        XCTAssertFalse(HeaderLayout.tight.showsCount)
+        XCTAssertFalse(HeaderLayout.minimal.showsCount)
+
+        for layout in [HeaderLayout.full, .tight] {
+            XCTAssertTrue(layout.showsFavoritesToggle)
+            XCTAssertTrue(layout.showsModifierFilter)
+            XCTAssertTrue(layout.showsAppName)
+            XCTAssertTrue(layout.showsSubtitle)
+        }
+        XCTAssertFalse(HeaderLayout.minimal.showsFavoritesToggle)
+        XCTAssertFalse(HeaderLayout.minimal.showsModifierFilter)
+        XCTAssertFalse(HeaderLayout.minimal.showsAppName)
+        XCTAssertFalse(HeaderLayout.minimal.showsSubtitle)
+    }
 }

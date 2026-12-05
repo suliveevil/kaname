@@ -43,7 +43,11 @@ enum KeyboardMonitorError: LocalizedError {
 nonisolated final class KeyboardMonitor: @unchecked Sendable {
     /// Called on the **main** thread (via an async hop) for every event; the engine owns
     /// the panel behaviour that follows.
-    var onEvent: (@Sendable (KeyEvent) -> Void)?
+    ///
+    /// `@MainActor` rather than merely `@Sendable`: the hop below is `DispatchQueue.main`,
+    /// so the isolation is a fact this type can state and the compiler can check in the
+    /// handler's body — the engine used to assert it at every call site instead.
+    var onEvent: (@MainActor @Sendable (KeyEvent) -> Void)?
 
     /// Why a tap that the system disabled is being taken down instead of put back.
     enum TeardownReason: String {
@@ -54,7 +58,7 @@ nonisolated final class KeyboardMonitor: @unchecked Sendable {
     }
 
     /// Fired after `stop()` was called from inside the tap callback, so the owner can say so.
-    var onTeardown: (@Sendable (TeardownReason) -> Void)?
+    var onTeardown: (@MainActor @Sendable (TeardownReason) -> Void)?
 
     /// Whether the process still holds Accessibility. Injected so the trust branch can be
     /// driven without touching TCC.
@@ -214,7 +218,7 @@ nonisolated final class KeyboardMonitor: @unchecked Sendable {
 
     /// Called on the tap thread for a press the tap swallowed; the monitor hops it to the
     /// main thread before invoking, so the owner never sees a foreign queue.
-    var onOutsideMousePress: (@Sendable () -> Void)?
+    var onOutsideMousePress: (@MainActor @Sendable () -> Void)?
 
     func start() throws {
         guard withLock({ tap == nil }) else { return }
@@ -725,6 +729,11 @@ nonisolated final class KeyboardMonitor: @unchecked Sendable {
 
     /// Runs on the main thread: delivers everything queued, in order, then releases the debt a
     /// drop left behind (a single `.interruption`, appended last by the mailbox).
+    ///
+    /// `@MainActor` because `onEvent` is: the hop in `emit` is what makes that true, and
+    /// saying it here is what lets the compiler check the delivery instead of the handler
+    /// asserting it.
+    @MainActor
     private func drainMailbox() {
         let (batch, dropped) = withLock { () -> ([KeyEvent], Int) in
             let result = mailbox.drain()

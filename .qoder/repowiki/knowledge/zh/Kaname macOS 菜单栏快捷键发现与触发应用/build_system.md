@@ -66,3 +66,4 @@
 - **工具链兼容性**: CI 明确覆盖 oldest/newest 两端，以捕获 Swift 6.1 与更新工具链各自的回归。
 - **xcodebuild 限制**: 不支持 Command Line Tools 单独运行，必须安装完整 Xcode；CI 中通过 `set +e` 捕获错误并打印摘要。
 - **Swift 6 严格模式**: Package.swift 对 KanameCore 目标显式启用 `.swiftLanguageMode(.v6)` 与 `StrictConcurrency` 实验特性，确保核心库在 Swift 6 模式下编译。
+- **xcodebuild 失败自动降级**: 当 `xcodebuild` 因 macOS 27.3 下 `sandbox-exec` 报 "Operation not permitted" 失败时，脚本自动切换至 `scripts/build_swiftc.sh`（arm64-only，不走 plugin server），并将结果复制回 `$DERIVED/Build/Products/Release/Kaname.app`，使下游签名与打包步骤逻辑不变。

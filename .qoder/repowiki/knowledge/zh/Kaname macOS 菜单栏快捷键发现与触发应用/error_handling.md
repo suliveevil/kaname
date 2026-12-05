@@ -25,6 +25,10 @@
 | `Kaname/Core/Pure/AutomationAction.swift` | 九个无参数自动化动作的白名单枚举 `AutomationAction` 与 URL 解析器 `AutomationURL`，所有非法输入返回 `nil`；明确声明“URL 方案无认证、无回复通道，任何执行菜单项/写设置/导出的操作都不能成为 case” |
 | `Kaname/App/AppDelegate.swift` | URL 入口 `handleGetURL` 与统一 funnel `handleAutomation`，引擎未就绪时排队等待；headless 诊断导出路径用 `do/catch` 写 stderr 后退出 |
 | `Kaname/UI/Design/MarqueeText.swift` | 滚动文本视图设计原语，其 `accessibilityHidden(true)` 让 VoiceOver 忽略滚动动画自身，名称仍由外层 row 暴露 |
+| `Kaname/Core/Engine/ShortcutEngine.swift` | 引擎协调层；`displayName(of:item:style:)` 新增可选 `KeyFormatter.Style` 参数并把默认分支退化为传 `state.settings.keyStyle` 的包装，使 hint panel 与 palette 各自持有自己的样式 |
+| `Kaname/Core/Engine/SearchSession.swift` | 搜索调色板会话；调用 `RowRunner.refuseRestricted(item, style:)`、`run(..., style: searchKeyStyle, ...)`，并在结果收敛后通过 `scheduleSearchResize()` 异步 resize |
+| `Kaname/Core/Engine/PanelSession.swift` | 面板会话；在 `.noticeRestricted` 分支与 `execute(row:...)` 中向 `refuseRestricted`、`RowRunner.run` 传入面板自身的 `state.settings.keyStyle` |
+| `Kaname/Core/Engine/RowRunner.swift` | 行执行者；`refuseRestricted(_ item:, style:)` 与 `run(..., style:)` 均从调用方取得表面样式，保证剪贴板内容与行显示一致 | |
 
 ## 3. 架构与约定
 
@@ -57,6 +61,17 @@
 - **引擎未就绪 = 排队**：`handleAutomation` 在 `automationReady == false` 时将动作追加到 `pendingAutomation`，引擎启动后再 `flushPendingAutomation` 重放，避免 URL 在 `engine.start()` 之前到达时被丢弃。
 - **单一分发点**：AppleScript 与 URL 两条通道最终都进入 `AppDelegate.handleAutomation` → `performAutomation` → `AutomationRouter.perform`，确保“某个动词对应哪个引擎方法”只有一份实现。
 
-### 3.6 设计原语的交互副作用边界（MarqueeText 协作约定）
+### 3.6 引擎拆分后的键渲染样式一致性约束
+
+引擎拆分为 PanelSession / RowRunner / SearchSession 三个会话后，面板和搜索调色板各自持有一组独立的 `KeyFormatter.Style`（`settings.keyStyle` 与 `settings.searchKeyStyle`），错误展示与复制内容必须与**产生错误的表面**自身所展示的样式严格一致，否则会出现“行显示 symbols、剪贴板粘贴 words”的不一致。为此建立如下约定：
+
+- **`ShortcutEngine.displayName(of:item:style:)`** 新增显式的 `KeyFormatter.Style` 入参，并把原签名退化为 `displayName(of:item:) -> String` 包装，把 `state.settings.keyStyle` 作为 hint panel 的默认样式向下透传；注释说明 “a palette set to `words` must not name a hotkey with glyphs just because the hint panel uses glyphs”。
+- **`RowRunner.refuseRestricted(_ item:, style:)`**：调用面把自己的 `KeyFormatter.Style` 带进来，用于生成 pasteboard 内容与 notice 的 chord；注释强调 “What gets copied to the pasteboard has to match what the row showed”。
+- **`RowRunner.run(_, rowID: element: origin: target: style: searchTarget:)`**：同样接收 origin surface 的 style，toast 与剪贴板均按此渲染；debug 行刻意保留 `symbols` 样式，因为“日志行会被人工交叉比对，Settings 中的样式不应改变诊断结论”。
+- **`PanelSession.execute(row:)`** 在 `.noticeRestricted` 分支与 `execute(row:rowID:element:origin:target:)` 中分别传入 `state.settings.keyStyle`。
+- **`SearchSession.refreshSearch`** 在 `corpusKey` 中改用 `searchKeyStyle.rawValue` 而非 `keyStyle.rawValue`，注释指出“palette 的索引建立在渲染后的 chord 上，样式变化必须重建 corpus”，同时 `MarkdownExporter.render` 也切换为 `searchKeyStyle`。
+- **`SearchSession.scheduleSearchResize()`**：结果列表变更后调度一次 `MainActor` 任务，`await Task.sleep(nanoseconds: 280_000_000)` 让列表收敛，再 `presenters.panel.resizeSearch()`；每次调度先 cancel 旧任务，`hideSearch()` 中一并清空 `searchResizeTask`，避免隐藏期间残留任务继续移动窗口。注释解释为什么不逐次按键都重排：“窗口在用户打字过程中跳动比稍宽一些更糟”。
+
+### 3.7 设计原语的交互副作用边界（MarqueeText 协作约定）
 
 滚动文本视图 `MarqueeText` 位于 `Kaname/UI/Design/`，与 `Theme.swift`、`Interaction.swift`、`AppIconDragSource.swift`、`TextComposition.swift` 共同构成 design 层。它并不承载错误，但其行为体现了同一套“失败可预期且不应污染布局”的原则：内容宽度通过 `preference` (`ContentSizeKey`) 由内部的 `GeometryReader` 上报；超出列宽的部分才计算 `travel`，未截断的名称 `travel = 0`，动画恒为 `.linear(duration: 0)`；离开 hover 时通过 `transaction.disablesAnimations = true` 立即撤销；`accessibilityHidden(true)` 使滚动动画本身不参与 VoiceOver。设计原语的视觉反馈都是可预测的“非错误态”表现，真正的错误仍然通过 `LocalizedError` / `Result`（或等价的可判定状态）沿上述分层向上冒泡。

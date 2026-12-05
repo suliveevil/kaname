@@ -1,9 +1,9 @@
 # 知识卡导出索引文件
 schema_version: 1
 locale: zh-CN
-commit: cb99cf5c878eda925f01450f9b0222050a647b56
+commit: 44795445315bddec758480b67cdb9bd701493f62
 branch: main
-exported_at: "2026-12-05T02:22:49Z"
+exported_at: "2026-12-05T03:55:59Z"
 modules:
     app_entry:
         dir_name: Kaname macOS 应用入口与自动化层
@@ -13,7 +13,11 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: ui_panel
+              reason: AppKit @main 入口负责注册并展示 HUD / 搜索调色板窗口，调用 ui_panel 中的 OverlayWindow 宿主来呈现面板视图。
+            - path: ui_settings_permissions
+              reason: AppEntry 通过 SettingsPanel 和 AccessibilityPermissionViewController 暴露设置与辅助功能权限引导的 AppKit 宿主窗口。
     core_ax:
         dir_name: Accessibility 菜单扫描与权限中心
         title: Accessibility 菜单扫描与权限中心
@@ -32,24 +36,24 @@ modules:
         children: []
         depends_on: []
         related_to:
-            - path: core_storage
-              reason: AppDelegate 构建 ShortcutEngine(settingsStore:usageStore:)，引擎读写持久化的设置与使用统计 JSON
             - path: core_pure/catalog_scanning
-              reason: core_engine 的 SearchSession/PanelSession 从目录扫描结果构建 BindingItem 列表并注入到面板与搜索的 SearchCorpus 中
-            - path: core_services
-              reason: core_services 为引擎和界面提供日志/崩溃报告导出能力，是跨模块的横切基础设施层
+              reason: DirectoryCatalogue 组合 BuiltInCatalog、AlfredScanner、BetterTouchToolScanner 构建 BindingItem 集合供引擎使用。
+            - path: app_entry
+              reason: AppEntry 的 AppDelegate/ShellBridge 在应用启动时构造 ShortcutEngine，负责初始化菜单目录扫描、权限检查与面板生命周期。
             - path: core_ax
-              reason: core_engine 协调菜单目录扫描并调用 Accessibility API 读取前台应用的菜单栏与快捷键缓存
+              reason: ShortcutEngine 通过 MenuBarSearcher 依赖 AXScanner 扫描前台应用菜单栏元素，并将 AXElement 快照缓存用于行执行与冲突检测。
             - path: core_pure/scan_gates_state
-              reason: ScanGates 冲突检测对 Catalog 产出的 BindingItem 去重比较，构成绑定项集合→冲突报告的流水线环节
+              reason: MenuBarSearcher 内部维护 BindingItem、ConflictDetector、ScanGate 等纯值类型完成分页门控与冲突检测。
             - path: core_input
-              reason: core_input 的 KeyboardMonitor 通过 KeyEvent 回调向上投递，core_engine 消费该事件流作为按键输入源
+              reason: ShortcutEngine 持有 InputMonitor，通过其 hotKeyTap/global event tap 监听按键事件并驱动 PanelSession 的快捷键匹配。
             - path: ui_panel
-              reason: AppDelegate 使用 SurfacePanelController(engine:) 将 ShortcutEngine 桥接给面板视图，引擎驱动面板生命周期与呈现
-            - path: ui_settings_permissions
-              reason: ui_settings_permissions 使用 ShortcutEngine 控制 Accessibility 权限引导窗口的呈现状态与设置同步
+              reason: ShortcutEngine 通过 PanelPresentation 协议将 HotkeyPanelState、HotkeyTableRow 推给 ui_panel 的 HUD/Surface 视图层进行绘制。
+            - path: core_pure/shortcut_chord_matching
+              reason: RowRunner / RowSequence 使用 ChordComposer、CommandDoubleTap 解析用户输入的按键序列以匹配面板行项。
             - path: core_pure/settings_policies
-              reason: core_engine 持有 AppSettings / EnginePolicy 快照（如 panelPlacement、keyStyle）作为无副作用决策依据
+              reason: ShortcutEngine 以 EnginePolicy/AppSettingsModel 作为不可变配置快照进行菜单扫描、面板渲染与搜索策略决策。
+            - path: core_pure/key_event_routing
+              reason: KeyEventRouter 为引擎提供去 AppKit 化的 KeyEvent 解析，按 panel/search/toggle 三种路由分发到对应处理分支。
     core_input:
         dir_name: 全局键盘输入与快捷键注入
         title: 全局键盘输入与快捷键注入
@@ -95,7 +99,9 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: core_pure/scan_gates_state
+              reason: 目录扫描器产出 BindingItem 列表，再由 ConflictDetector、ScanGate 在同一批次内做冲突检测与请求门控。
     core_pure/diagnostics_logging:
         dir_name: 诊断日志与使用统计纯函数库
         title: 诊断日志与使用统计纯函数库
@@ -206,7 +212,9 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: core_pure/panel_rendering
+              reason: PanelBudget / PanelColumnFill / PanelAnchorCache 以 BindingItem 为输入计算卡片流式布局，二者同属面板渲染流水线。
     core_pure/settings_policies:
         dir_name: 设置模型与纯策略枚举
         title: 设置模型与纯策略枚举
@@ -263,8 +271,12 @@ modules:
         children: []
         depends_on: []
         related_to:
-            - path: core_ax
-              reason: core_services 桥接 Karabiner-Elements CLI，与 core_ax 管理的辅助功能/输入监控权限共同完成快捷键拦截的环境准备
+            - path: app_entry
+              reason: 应用进程启动后由 ShellBridge 向 Karabiner-Elements CLI（karabiner_cli --set-variables）写入 KanamePanelSignal，建立跨进程桥接。
+            - path: core_pure/diagnostics_logging
+              reason: 核心日志模块 (DiagnosticsRedactor/CrashLogFormatter) 输出至 core_services 提供的统一 Diagnostics API 与崩溃报告组装流程。
+            - path: ui_settings_permissions
+              reason: AccessibilityPermissionViewController 读取 Diag 日志并触发 openAccessibilitySettings() 跳转系统偏好设置界面。
     core_storage:
         dir_name: 应用数据与设置持久化
         title: 应用数据与设置持久化
@@ -274,8 +286,10 @@ modules:
         children: []
         depends_on: []
         related_to:
-            - path: core_ax
-              reason: core_ax 将 Accessibility 扫描结果持久化为设置快照，与 core_storage 的 SettingsModel/AppSettings 同属数据落盘环节
+            - path: app_entry
+              reason: AppEntry 在 init() 中调用 StorageManager 加载 SettingsJSON / UsageHistory 等 JSON 文件到内存状态机。
+            - path: ui_settings_permissions
+              reason: SettingsPanel 通过 SettingsJSON / UsageHistory 读写用户的设置快照与快捷键命中统计。
     root:
         dir_name: Kaname macOS 菜单栏快捷键发现与触发应用
         title: Kaname macOS 菜单栏快捷键发现与触发应用
@@ -314,9 +328,9 @@ modules:
         depends_on: []
         related_to:
             - path: core_pure/scan_gates_state
-              reason: tests 校验菜单扫描管线中的门控、分页与 ConflictDetector 逻辑，直接依赖 ScanGates 值类型
-            - path: core_pure/key_event_routing
-              reason: tests 通过 XCTest 覆盖 KeyEvent、PanelState、BindingItem 等纯子模块的行为契约
+              reason: 测试用例断言 BindingItem 序列化、ConflictDetector 判定、ArtifactRetentionPolicy 清理等无 I/O 状态机的正确性。
+            - path: core_pure/hotkey_panel_signals
+              reason: XCTest 套件覆盖 HotkeyMatcher、ConfigTool、AppVersion 等工具类的快捷键匹配与版本比较逻辑。
     ui_design:
         dir_name: 面板视觉主题与交互原语
         title: 面板视觉主题与交互原语
@@ -327,7 +341,7 @@ modules:
         depends_on: []
         related_to:
             - path: ui_panel
-              reason: ui_design 提供 keycap、滚动文本等组件被 ui_panel/Overlay/Settings 复用，构成面板视觉统一层
+              reason: PanelView / SearchPalette 直接消费 DesignTokens、KeyCapView、ScrollingTextView、Draggable 等视觉原语完成渲染。
     ui_panel:
         dir_name: 面板与 HUD 界面层
         title: 面板与 HUD 界面层
@@ -338,9 +352,7 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to:
-            - path: core_pure/panel_rendering
-              reason: core_engine 将 PanelState 传给 SurfacePanelController，后者用 PanelBudget/ColumnFill 等纯态驱动 SwiftUI 渲染
+        related_to: []
     ui_settings_permissions:
         dir_name: 设置与权限引导窗口
         title: 设置与权限引导窗口

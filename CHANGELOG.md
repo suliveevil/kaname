@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here, in the order the work happened.
 
+## Kaname 2.3.7 (2026-12-05)
+
+### Added
+
+- **The diagnostics section now links to the issue tracker.** Issues were disabled on the repository, so "Export diagnostics report" wrote a file with nowhere to send it. A **Report an issue…** link now sits beside the export button and opens GitHub Issues; its hint says to attach the report, which already carries the permission state, scan result and settings a fix needs. The repository also has issue templates that ask for the rest.
+
+### Fixed
+
+- **The Karabiner panel signal did nothing on Karabiner-Elements 17.0.** 17.0 ships `karabiner_cli` inside `Karabiner-Elements.app/Contents/Helpers/` and no longer creates the old `/Library/Application Support/org.pqrs/Karabiner-Elements/bin/` that Kaname hard-coded, so the variable was never written and every launch logged one warning. The path now follows the installed version, with the old path and Homebrew's link kept as fallbacks; it is resolved on each check, so installing or upgrading Karabiner while Kaname runs needs no relaunch.
+
+### Changed
+
+- **Caches and logs now live where macOS expects them.** The menu-scan cache, the cross-app conflict cache, the diagnostic log and the crash reports all sat in `~/Library/Application Support/Kaname/`, next to `settings.json` and `usage.json`. That folder is backed up by Time Machine and is never cleaned by the system, so derived data accumulated there, and Console and `log collect` never looked at the log because they look in `~/Library/Logs`. Caches now live in `~/Library/Caches/com.suliveevil.kaname/` and logs and crash reports in `~/Library/Logs/com.suliveevil.kaname/`; the first launch moves what is already there (and drops the menu cache, which expires after ten minutes anyway). Settings and statistics stay where they are. The log folder that **Settings → General → Diagnostics** shows and opens is the new one, and the Homebrew cask's `--zap` list covers all three.
+- **The signing passphrase is no longer deleted by `brew uninstall --cask --zap kaname`.** It lived in `~/Library/Application Support/Kaname/signing/`, which the zap list removes, while the keychain in `~/Library/Keychains/` stayed behind — with a passphrase nobody had. The only way back was a new certificate, and a new certificate changes the designated requirement, so Accessibility and Input Monitoring had to be granted again. The credentials now live in `~/.config/kaname/signing/`, which the zap list does not touch; `scripts/setup_signing.sh` moves an existing copy, and both build scripts keep reading the old location until it has run.
+
 ## Kaname 2.3.6 (2026-12-05)
 
 ### Changed

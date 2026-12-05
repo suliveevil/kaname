@@ -44,7 +44,7 @@ nonisolated final class ActionRecorder: @unchecked Sendable {
     }
 
     static var defaultMirrorURL: URL {
-        DataDirectory.url(for: "logs").appendingPathComponent("last-actions.json")
+        DataDirectory.logsURL.appendingPathComponent("last-actions.json")
     }
 
     func record(_ action: String, target: String? = nil) {

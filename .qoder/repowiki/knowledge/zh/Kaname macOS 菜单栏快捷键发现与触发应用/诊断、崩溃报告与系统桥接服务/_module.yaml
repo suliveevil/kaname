@@ -6,8 +6,12 @@ scope:
 source_files: []
 depends_on: []
 related_to:
-    - path: core_ax
-      reason: core_services 桥接 Karabiner-Elements CLI，与 core_ax 管理的辅助功能/输入监控权限共同完成快捷键拦截的环境准备
+    - path: app_entry
+      reason: 应用进程启动后由 ShellBridge 向 Karabiner-Elements CLI（karabiner_cli --set-variables）写入 KanamePanelSignal，建立跨进程桥接。
+    - path: core_pure/diagnostics_logging
+      reason: 核心日志模块 (DiagnosticsRedactor/CrashLogFormatter) 输出至 core_services 提供的统一 Diagnostics API 与崩溃报告组装流程。
+    - path: ui_settings_permissions
+      reason: AccessibilityPermissionViewController 读取 Diag 日志并触发 openAccessibilitySettings() 跳转系统偏好设置界面。
 kk_module_id: 44a8bcdd-83a1-4267-8f9e-bb0fbb58de19
 kk_ordinal: 5
 kk_cards:

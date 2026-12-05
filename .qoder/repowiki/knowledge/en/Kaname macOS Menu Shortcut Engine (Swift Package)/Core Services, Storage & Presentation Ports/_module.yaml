@@ -1,0 +1,34 @@
+schema_version: 1
+module_path: core_services
+title: Core Services, Storage & Presentation Ports
+scope:
+    - Kaname/Core/Services/
+    - Kaname/Core/Storage/
+    - Kaname/Core/Ports/
+source_files: []
+depends_on: []
+related_to:
+    - path: app_entry
+      reason: App startup initializes Logging/Diagnostics/Localization/Karabiner bridge services before handing control to the engine.
+    - path: core_pure
+      reason: Pure value types (PanelState, Keypress, Policy) are persisted/read via the Services storage subsystem.
+    - path: ui
+      reason: UI layer consumes Services ports (Storage, Localization, Settings, KarabinerBridge) through the Ports protocol boundary rather than compile dependencies.
+kk_module_id: 65e63ed8-562a-41f0-bf26-eb1a1c3ad5f9
+kk_ordinal: 5
+kk_cards:
+    architecture_design:
+        id: 81ea2185-7d0a-4a15-beae-c9ce705ab115
+        title: Core Services, Storage & Presentation Ports
+    coding_conventions:
+        id: c8f12ec6-a6c9-46ba-b592-acaa2c8e4738
+        title: Core Services, Storage & Presentation Ports
+    overview:
+        id: 5838277f-1b28-4bfd-9c73-dc4e8b623a69
+        title: Core Services, Storage & Presentation Ports
+    tech_stack:
+        id: d0148f76-4d41-4637-914c-6314bc7bca99
+        title: Core Services, Storage & Presentation Ports
+    unique_setup_and_commands:
+        id: 229ff372-6eb5-40e3-85a3-b221457e05c6
+        title: Core Services, Storage & Presentation Ports

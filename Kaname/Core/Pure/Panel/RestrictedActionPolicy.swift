@@ -61,7 +61,7 @@ nonisolated enum RestrictedActionPolicy {
         }
     }
 
-    /// ANSI Power key. `Kaname/Core/Pure/KeyMapper.swift` maps virtual key 0x7F to the
+    /// ANSI Power key. `Kaname/Core/Pure/Keys/KeyMapper.swift` maps virtual key 0x7F to the
     /// `"power"` token for exactly this whitelist.
     private static let power = KeyToken("power")
 

@@ -107,23 +107,18 @@ final class SurfacePanelController: PanelPresenting {
         // A space or display change moves windows the cached frames were read against, so
         // the snapshot must be read again on the next present instead of placing the panel
         // where the front window used to be.
-        spaceChangeObserver = NSWorkspace.shared.notificationCenter.addObserver(
-            forName: NSWorkspace.activeSpaceDidChangeNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.lastSpaceChangeAt = Date()
-                self?.cancelSettleWork()
-                self?.invalidateAnchorGeometry()
-            }
+        spaceChangeObserver = MainActorDelivery.observe(
+            NSWorkspace.activeSpaceDidChangeNotification,
+            center: NSWorkspace.shared.notificationCenter
+        ) { [weak self] in
+            self?.lastSpaceChangeAt = Date()
+            self?.cancelSettleWork()
+            self?.invalidateAnchorGeometry()
         }
-        screenParametersObserver = NotificationCenter.default.addObserver(
-            forName: NSApplication.didChangeScreenParametersNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.invalidateAnchorGeometry() }
+        screenParametersObserver = MainActorDelivery.observe(
+            NSApplication.didChangeScreenParametersNotification
+        ) { [weak self] in
+            self?.invalidateAnchorGeometry()
         }
     }
 

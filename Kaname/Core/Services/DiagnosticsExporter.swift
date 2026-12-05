@@ -73,10 +73,21 @@ nonisolated enum DiagnosticsExporter {
             .appendingPathComponent("Kaname-diagnostics-\(UUID().uuidString)", isDirectory: true)
         let bundle = staging.appendingPathComponent("Kaname-diagnostics", isDirectory: true)
         try fileManager.createDirectory(at: bundle, withIntermediateDirectories: true)
-        defer { try? fileManager.removeItem(at: staging) }
+        defer {
+            do {
+                try fileManager.removeItem(at: staging)
+            } catch {
+                // The archive is already written, so this is only a leak — but one that grows
+                // by a folder per export and is never looked for.
+                Diag.warning(.export, """
+                    could not remove the diagnostics staging folder \(staging.path): \
+                    \(error.localizedDescription)
+                    """)
+            }
+        }
 
-        let logsFolder = DataDirectory.url(for: "logs")
-        let crashFolder = DataDirectory.url(for: "crash")
+        let logsFolder = DataDirectory.logsURL
+        let crashFolder = DataDirectory.crashURL
         let logCopy = copyContents(of: logsFolder, into: bundle.appendingPathComponent("logs", isDirectory: true))
         let crashCopy = copyContents(of: crashFolder, into: bundle.appendingPathComponent("crash", isDirectory: true))
         let recoveryMessages = CrashReporter.recoveryStatus.messages

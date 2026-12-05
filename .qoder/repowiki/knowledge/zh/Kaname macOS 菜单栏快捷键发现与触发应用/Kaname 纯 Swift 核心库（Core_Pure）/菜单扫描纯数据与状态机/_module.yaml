@@ -23,7 +23,9 @@ scope:
     - Kaname/Core/Pure/TriggerNarrowGate.swift
 source_files: []
 depends_on: []
-related_to: []
+related_to:
+    - path: core_pure/panel_rendering
+      reason: PanelBudget / PanelColumnFill / PanelAnchorCache 以 BindingItem 为输入计算卡片流式布局，二者同属面板渲染流水线。
 kk_module_id: 7c63b6a1-f6bf-4b9e-83e8-cc4c2c4b94fe
 kk_ordinal: 6
 kk_cards:

@@ -1,0 +1,29 @@
+schema_version: 1
+module_path: core_engine
+title: Kaname Shortcut Engine
+scope:
+    - Kaname/Core/Engine/
+source_files: []
+depends_on: []
+related_to:
+    - path: tests
+      reason: Engine-level tests drive MainActor orchestration paths and panel/search logic via isolated fixtures without live system state.
+    - path: core_ax
+      reason: Menu-bar scanning via AX feeds catalog entries consumed by Engine's chord resolution and panel search.
+    - path: core_pure
+      reason: Pure keystroke/event models and panel state types are consumed by the Engine's orchestrator for chord matching.
+kk_module_id: ba17dfa6-67a8-4c82-a15e-2e5f7f405338
+kk_ordinal: 2
+kk_cards:
+    architecture_design:
+        id: 9b019bcd-3af5-436e-b2e8-d619ee3318f6
+        title: Kaname Shortcut Engine
+    coding_conventions:
+        id: 20d398ba-abf4-4d15-802b-114f66451303
+        title: Kaname Shortcut Engine
+    overview:
+        id: 58de84e2-c950-44e3-84c6-23d2d7078f4d
+        title: Kaname Shortcut Engine
+    tech_stack:
+        id: 32230ce6-2540-4dd7-b859-a2c1944e611a
+        title: Kaname Shortcut Engine

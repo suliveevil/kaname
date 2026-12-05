@@ -1,0 +1,4 @@
+- Cross-process entry points (AppleScript verbs and `kaname://` URLs) both resolve to the same `AutomationAction` enum, so the action-to-engine mapping lives once in `AutomationRouter.perform` and cannot diverge between entry points.
+- Launch-time behaviour is selected via `ProcessInfo.processInfo.environment[...]` flags (`KANAME_SELFTEST`, `KANAME_EXPORT_DIAGNOSTICS`, `KANAME_RESCAN_CONFLICTS`, `KANAME_PREVIEW`) rather than command-line parsing, letting external scripts drive specialised modes.
+- UI-holding types are wired into `ShortcutEngine` at the `AppDelegate` layer through a lazy factory and an `EnginePresenters` bundle, keeping concrete `NSWindowController` knowledge out of `Core/`.
+- `AppDelegate` methods and static constants use `@MainActor` / `static let` to keep delegate lifecycle on the main thread and avoid accidental background execution.

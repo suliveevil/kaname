@@ -76,6 +76,19 @@ along the way, and what to do about it when upgrading.
   positioning that avoids the focused element.
 - **Engineering** — AppKit-free core in a Swift Package with unit tests, GitHub Actions, a shared
   scheme, release/install scripts, docs and screenshots.
+- **Layout settings per surface** — key style, key position, order and placement are set for the
+  shortcut panel and the search palette separately; theme, rows per group, description length and
+  "show unavailable menu items" stay shared, because a page of the panel and a card of the palette
+  are the same kind of list. Columns belongs to the panel alone, and the palette's order gains
+  **By relevance**.
+- **A search palette as wide as its results** — the width is the ninetieth percentile of the result
+  rows' widths, clamped between 720 pt and 1000 pt, and the query field takes whatever the title
+  bar has left, so it shows 60 characters at most and 20 at least.
+- **Cards that flow across the panel's columns** — each card takes only the columns its rows need
+  and the next card continues in the column after it; the window's height comes from the same
+  arithmetic, and the columns a band leaves free are split evenly between the two sides.
+- **A settings sidebar that cannot be hidden** — a fixed-width column that cannot be collapsed or
+  dragged, measured from the longest label in the current language.
 
 ## Fixes worth knowing about
 
@@ -91,6 +104,19 @@ along the way, and what to do about it when upgrading.
   by hand wins over both defaults.
 - Dead settings are dropped rather than carried: an existing settings file still decodes, and the
   keys disappear on the next save.
+- **The panel no longer crashes while you type in it.** A `ForEach` child closure runs later than
+  the pass that built the layout, so reading the live group array inside one paired a stale card
+  position with an array that had since shrunk — and a keystroke landing in that window took the
+  index past the end. The groups are now read once, in the pass that solves the layout, and travel
+  down with it.
+- Repainting the panel no longer dirties the window's layout when the frame has not moved:
+  `setContentSize` used to run on every redraw and defeat the identical-frame check below it.
+- **The Karabiner panel signal reaches Karabiner-Elements 17.0 again.** 17.0 ships `karabiner_cli`
+  inside `Karabiner-Elements.app/Contents/Helpers/` and no longer creates the old
+  `/Library/Application Support/org.pqrs/Karabiner-Elements/bin/`, which was the one path Kaname
+  knew, so `kaname_panel` was never written and the trigger-key rule kept firing while the panel
+  was open. The path now follows the installed version, with the old path and Homebrew's link as
+  fallbacks, and is resolved on each check.
 
 ## Install
 
@@ -137,9 +163,12 @@ Security → Accessibility). Input Monitoring is only needed if key events do no
   Each upgrade is quarantined again, so first launch on the new copy is blocked until it is
   approved (or the attribute is removed) once more.
 - **Uninstall removes the app, not its data.** `brew uninstall --cask kaname` leaves
-  `~/Library/Application Support/Kaname` (settings, statistics, logs, local backups), the
-  preferences plist, caches and saved state. `brew uninstall --cask --zap kaname` deletes all of
-  them, including the backups. Neither form clears the Accessibility grant; use
+  `~/Library/Application Support/Kaname` (settings, statistics, local backups),
+  `~/Library/Caches/com.suliveevil.kaname` and `~/Library/Logs/com.suliveevil.kaname`, the
+  preferences plist and saved state. `brew uninstall --cask --zap kaname` deletes all of them,
+  including the backups — but not the signing credentials in `~/.config/kaname/signing/`, which
+  used to be removed with the data and left the keychain behind with a passphrase nobody had.
+  Neither form clears the Accessibility grant; use
   `tccutil reset Accessibility com.suliveevil.kaname`, and remove a leftover login item in
   System Settings → General → Login Items.
 - **Settings and statistics move to Application Support.** The first launch reads the JSON files if
@@ -153,5 +182,14 @@ Security → Accessibility). Input Monitoring is only needed if key events do no
 - **Holding modifiers to summon the panel narrows it**; releasing them widens it again.
 - A third hotkey (⌃⌥⌘S) switches between panel and search.
 - Settings, per-app statistics and the data folder carry over unchanged.
+- **The appearance page has moved its controls.** Layout settings are split between the hint panel
+  and the search palette, the hint panel's rows are shown flat instead of behind a disclosure, and
+  the first section is called **General**. Existing choices carry over and the palette keeps the
+  settings it had.
+- **Caches, logs and crash reports have moved (2.3.7).** They used to sit in
+  `~/Library/Application Support/Kaname/` next to your settings; they are now in
+  `~/Library/Caches/com.suliveevil.kaname/` and `~/Library/Logs/com.suliveevil.kaname/`. The first
+  launch after upgrading moves what is there, so nothing is lost, and the log folder shown in
+  **Settings → General → Diagnostics** is the new one. Settings and statistics did not move.
 
 **Full changelog:** https://github.com/suliveevil/kaname/blob/main/CHANGELOG.md

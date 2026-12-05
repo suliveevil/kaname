@@ -1,0 +1,1 @@
+AppKit + SwiftUI user surface for Kaname: the shortcut panel and search palette windows, shared theme/token layer, permission and settings dialogs, and the App Store / Keycap chrome primitives.

@@ -29,6 +29,10 @@ Kaname 通过辅助功能读取前台 App 的菜单栏，在一个浮层里显�
 - **手动检查更新** —— 关于页可以向 GitHub releases API 询问最新版本。不下载、不安装，也不轮询。
 - **中文 / English 界面**，支持降低透明度与增强对比度，定位会感知前台窗口并避开当前焦点元素。
 - **工程实践** —— 无 AppKit 依赖的核放在带单元测试的 Swift Package 里，GitHub Actions、共享 scheme、发布/安装脚本、文档与截图。
+- **布局设置按显示面分开** —— 键位风格、键位位置、排序与位置由快捷键面板与搜索面板各自设置；主题、每组行数、描述长度与「显示不可用菜单项」仍然共用，因为面板的一页与搜索面板的一张卡是同一种列表。列数只属于面板，搜索面板的排序多出**按相关度**。
+- **搜索面板的宽度由结果决定** —— 宽度取结果行宽度的第 90 百分位，夹在 720pt 与 1000pt 之间，查询框吃掉标题栏剩下的全部空间，最多显示 60 个字符，最少 20 个。
+- **卡片流进面板的列网格** —— 每张卡片只占它的行数需要的列数，下一张接着后面的列排；窗口高度来自同一套算术，一带空出来的列对半分到两侧。
+- **不能被隐藏的设置侧栏** —— 固定宽度的一列，不能收起也不能拖动，宽度按当前语言里最长的标签量出来。
 
 ## 值得知道的修复
 
@@ -38,6 +42,9 @@ Kaname 通过辅助功能读取前台 App 的菜单栏，在一个浮层里显�
 - 浏览时不注入任何东西；执行一行时按压菜单项本身，只有按压不可用时才回放那一条组合键。
 - 行操作键是录制的绑定——Space 执行、Return 复制——所以你手工录的那一对会覆盖两个默认值。
 - 废弃的设置项被丢弃而不是被带着走：已有的设置文件仍能解码，键会在下一次保存时消失。
+- **面板不会再在你打字时崩溃。** `ForEach` 的子闭包比构建布局的那一遍跑得晚，在里面读活的分组数组，就会把过期的卡片位置配上一个已经变短的数组——落在那个窗口里的按键会把下标推出末尾。现在 groups 在求解布局的同一遍里读一次，并随布局一起传下去。
+- 面板重绘不再在窗口没动的时候弄脏布局：`setContentSize` 原先每次重绘都执行，把下面那个「框架相同就跳过」的判断废掉了。
+- **Karabiner 面板信号在 Karabiner-Elements 17.0 上重新送达。** 17.0 把 `karabiner_cli` 放进 `Karabiner-Elements.app/Contents/Helpers/`，不再创建 Kaname 唯一认的 `/Library/Application Support/org.pqrs/Karabiner-Elements/bin/`，于是 `kaname_panel` 一次也写不出去，触发键上的规则在面板打开时照旧生效。现在路径跟随已安装的版本，旧路径与 Homebrew 的链接作为后备，并且每次检查时解析。
 
 ## 安装
 
@@ -68,12 +75,14 @@ cd Kaname
 - **触发键若在 Karabiner-Elements 里被重映射，那条规则需要一个条件。** Karabiner 在 Kaname 的事件 tap 之下应用规则，所以作用在触发键上的规则（例如带 `to_if_alone` 的 `left_command`）在面板打开时照样触发，面板只看到规则的输出。自 2.3.1 起，Kaname 会通过**设置 → 触发 → 面板打开时通知 Karabiner**（默认开启）写入 Karabiner 的 `kaname_panel` 变量；给那条规则加上 `conditions: [{"type": "variable_unless", "name": "kaname_panel", "value": 1}]`，它就只在面板关闭时生效。不加这个条件，该设置不产生任何效果；没装 Karabiner 的机器则从不会发生写入。`variable_if` 是反向语义，会让规则在面板打开期间*保持生效*。
 - **代码签名或 bundle identifier 变了，就要重新授予辅助功能。** 由另一个身份签名、或 ad-hoc 本地重建的版本，对 macOS 而言都是新 App：在隐私与安全性里删掉过期的 Kaname 条目，再启用新的那个。两者都没变的签名更新会保留授权。
 - **Homebrew 升级是原地替换 App。** 先退出 Kaname（运行中执行 `brew upgrade --cask kaname` 会让旧进程继续持有已删除的二进制与事件 tap）。只有 bundle identifier 与签名身份都不变，辅助功能授权才会保留。每次升级都会被重新加隔离属性，所以新副本首次启动时要再批准一次（或去掉属性）。
-- **卸载删的是 App，不是数据。** `brew uninstall --cask kaname` 会留下 `~/Library/Application Support/Kaname`（设置、统计、日志、本地备份）、偏好 plist、缓存与保存状态。`brew uninstall --cask --zap kaname` 会把它们全删掉，包括备份。两种方式都不清除辅助功能授权；用 `tccutil reset Accessibility com.suliveevil.kaname`，并在系统设置 → 通用 → 登录项里移除残留的登录项。
+- **卸载删的是 App，不是数据。** `brew uninstall --cask kaname` 会留下 `~/Library/Application Support/Kaname`（设置、统计、本地备份）、`~/Library/Caches/com.suliveevil.kaname` 与 `~/Library/Logs/com.suliveevil.kaname`、偏好 plist 与保存状态。`brew uninstall --cask --zap kaname` 会把它们全删掉，包括备份——但不再删 `~/.config/kaname/signing/` 里的签名凭据：它原先随数据一起被删，只留下一个没人知道口令的钥匙串。两种方式都不清除辅助功能授权；用 `tccutil reset Accessibility com.suliveevil.kaname`，并在系统设置 → 通用 → 登录项里移除残留的登录项。
 - **设置与统计移到 Application Support。** 首次启动时若 JSON 文件已在就读它，否则迁移之前的 UserDefaults 数据，因此不需要重新输入。旧的 defaults 留在原处，可用 `defaults delete com.suliveevil.kaname` 删除。
 - **默认位置是"覆盖前台窗口"。** 更喜欢旧布局的话，在设置 → 外观里切回"窗口旁边"。
 - **按住修饰键不再收窄面板，除非你就是这样唤出的**，而且面板从不自行关闭：完成一个快捷键会把按键交给 App，Esc 才是关闭方式。
 - **按住修饰键唤出面板会收窄它**；松开又会放宽。
 - 第三个热键（⌃⌥⌘S）在面板与搜索之间切换。
 - 设置、按 App 的统计与数据目录原样沿用。
+- **外观页的控件位置变了。** 布局设置分给提示面板与搜索面板，提示面板的各行改为平铺显示而不再藏在折叠行后面，第一节叫**通用**。已有的选择会沿用，搜索面板保留它原来的设置。
+- **缓存、日志与崩溃报告搬家了（2.3.7）。** 它们原先和设置一起放在 `~/Library/Application Support/Kaname/`；现在缓存在 `~/Library/Caches/com.suliveevil.kaname/`，日志与崩溃报告在 `~/Library/Logs/com.suliveevil.kaname/`。升级后的首次启动会把已有的搬过去，不会丢东西；**设置 → 通用 → 诊断**里显示的日志目录是新的那个。设置与统计没有动。
 
 **完整更新日志：** https://github.com/suliveevil/kaname/blob/main/CHANGELOG.md

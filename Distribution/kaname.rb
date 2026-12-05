@@ -54,9 +54,12 @@ cask "kaname" do
     after each upgrade.
   EOS
 
+  # The signing passphrase in ~/.config/kaname is deliberately absent: it belongs to the
+  # local build keychain, and deleting it would leave that keychain unusable.
   zap trash: [
     "~/Library/Application Support/Kaname",
     "~/Library/Caches/com.suliveevil.kaname",
+    "~/Library/Logs/com.suliveevil.kaname",
     "~/Library/Preferences/com.suliveevil.kaname.plist",
     "~/Library/Saved Application State/com.suliveevil.kaname.savedState",
   ]

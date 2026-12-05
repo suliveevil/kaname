@@ -266,12 +266,11 @@ final class AppPermissions: ObservableObject {
     /// poller stays.
     func startObservingSystemChanges() {
         guard systemChangeObserver == nil else { return }
-        systemChangeObserver = DistributedNotificationCenter.default().addObserver(
-            forName: Notification.Name("com.apple.accessibility.api"),
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.refreshAll(noticedBy: "notification") }
+        systemChangeObserver = MainActorDelivery.observe(
+            Notification.Name("com.apple.accessibility.api"),
+            center: DistributedNotificationCenter.default()
+        ) { [weak self] in
+            self?.refreshAll(noticedBy: "notification")
         }
     }
 

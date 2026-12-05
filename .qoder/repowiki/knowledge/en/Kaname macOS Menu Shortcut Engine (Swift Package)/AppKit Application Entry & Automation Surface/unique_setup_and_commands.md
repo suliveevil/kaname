@@ -1,0 +1,4 @@
+- Launch in diagnostic/self-test mode: set `KANAME_SELFTEST` env var — starts engine, writes `~/kaname-selftest.json`, then quits.
+- Headless diagnostics export: `KANAME_EXPORT_DIAGNOSTICS=/path/to/report.zip` writes the diagnostics archive and terminates.
+- Cross-app conflict rescan without UI: `KANAME_RESCAN_CONFLICTS=1` runs the scan and keeps the process running.
+- Screenshot fixture: `KANAME_PREVIEW=panel|search|settings-trigger|...` pins English/localization/columns/theme and writes PNGs + window frames to `/tmp/kaname-shots` (column count overridden by `KANAME_PREVIEW_COLUMNS`, height by `KANAME_PREVIEW_HEIGHT`, placement by `KANAME_PREVIEW_PLACEMENT`).

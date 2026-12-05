@@ -7,9 +7,9 @@ source_files: []
 depends_on: []
 related_to:
     - path: core_pure/scan_gates_state
-      reason: tests 校验菜单扫描管线中的门控、分页与 ConflictDetector 逻辑，直接依赖 ScanGates 值类型
-    - path: core_pure/key_event_routing
-      reason: tests 通过 XCTest 覆盖 KeyEvent、PanelState、BindingItem 等纯子模块的行为契约
+      reason: 测试用例断言 BindingItem 序列化、ConflictDetector 判定、ArtifactRetentionPolicy 清理等无 I/O 状态机的正确性。
+    - path: core_pure/hotkey_panel_signals
+      reason: XCTest 套件覆盖 HotkeyMatcher、ConfigTool、AppVersion 等工具类的快捷键匹配与版本比较逻辑。
 kk_module_id: 6c76911b-b692-4748-af81-28fdae65b147
 kk_ordinal: 10
 kk_cards:

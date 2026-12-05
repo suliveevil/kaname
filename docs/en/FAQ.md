@@ -254,7 +254,7 @@ Both are written atomically. If a file cannot be decoded, Kaname renames it to `
 
 - **Reset statistics only:** **Reset statistics** in **Settings → Statistics**.
 - **Reset all settings:** **Restore defaults** in **Settings → Statistics**, or quit Kaname and delete `settings.json`.
-- **Remove everything:** quit Kaname and move the whole `~/Library/Application Support/Kaname` folder to the Trash.
+- **Remove everything:** quit Kaname and move `~/Library/Application Support/Kaname` (settings and statistics), `~/Library/Caches/com.suliveevil.kaname` (menu and conflict caches) and `~/Library/Logs/com.suliveevil.kaname` (logs and crash reports) to the Trash.
 
 The first v2.1.0 launch migrates the old UserDefaults data (including the 1.x `com.suliveevil.kaname` domain) exactly once. The old defaults are left untouched afterwards; you can remove them with `defaults delete com.suliveevil.kaname` and `defaults delete com.suliveevil.kaname`.
 

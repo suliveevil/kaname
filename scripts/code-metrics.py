@@ -1,4 +1,4 @@
-import re, sys, glob
+import json, os, re, sys, glob
 from collections import defaultdict
 
 # One script, two trees: every number in the review's metrics table comes from here, so a
@@ -78,15 +78,8 @@ def dup_blocks(fs, N=5):
 
 mx = max(app, key=lambda f: len(open(f).read().splitlines()))
 lf = long_funcs(allf)
-print(f"root                  : {root}")
-print(f"app files / lines     : {len(app)} / {nlines(app)}")
-print(f"test files / lines    : {len(tst)} / {nlines(tst)}")
-print(f"Core files            : {len(core)}")
-print(f"functions >80 lines   : {len(lf)}  {sorted(lf, reverse=True)}")
-print(f"max file              : {mx.replace(root + '/', '')} "
-      f"{len(open(mx).read().splitlines())}")
-print(f"Core dup >=5-line blk : {dup_blocks(core)}")
-for name, pat in [
+
+PATTERNS = [
     # `\b` matters: without it, `monitorRetry?.cancel()` matches the bare `try?` inside the
     # identifier. `try? await Task.sleep(...)` is counted separately because it discards
     # cancellation, not an error -- it is not what P0-4 is about.
@@ -94,14 +87,83 @@ for name, pat in [
     ("try? (swallowing a real error)", r'\btry\?(?!\s*await\s+Task\.sleep)'),
     ("try? await Task.sleep", r'\btry\?\s*await\s+Task\.sleep'),
     ("try!", r'try!'),
-                  ("MainActor.assumeIsolated", r'MainActor\.assumeIsolated'),
-                  ("@unchecked Sendable", r'@unchecked\s+Sendable'),
-                  ("nonisolated(unsafe)", r'nonisolated\(unsafe\)'),
-                  ("unsafeBitCast", r'unsafeBitCast'),
-                  ("unsafeDowncast", r'unsafeDowncast'),
-                  ("ObservableObject", r'ObservableObject'),
-                  ("@Observable", r'@Observable\b'),
-                  (".contentShape", r'\.contentShape'),
-                  (".frame(width|height", r'\.frame\((?:width|height)'),
-                  ("lock()", r'\.lock\(\)'), ("unlock()", r'\.unlock\(\)')]:
-    print(f"{name:24s}: {count(pat)}")
+    ("MainActor.assumeIsolated", r'MainActor\.assumeIsolated'),
+    ("@unchecked Sendable", r'@unchecked\s+Sendable'),
+    ("nonisolated(unsafe)", r'nonisolated\(unsafe\)'),
+    ("unsafeBitCast", r'unsafeBitCast'),
+    ("unsafeDowncast", r'unsafeDowncast'),
+    ("ObservableObject", r'ObservableObject'),
+    ("@Observable", r'@Observable\b'),
+    (".contentShape", r'\.contentShape'),
+    (".frame(width|height", r'\.frame\((?:width|height)'),
+    ("lock()", r'\.lock\(\)'),
+    ("unlock()", r'\.unlock\(\)'),
+]
+
+# Metrics that may only go down. Each one is a place where the compiler stops helping and a
+# reader has to: a function too long to hold in the head, a block copied between two files, an
+# isolation or unwrap the type system was asked to trust instead of prove.
+RATCHETED = [
+    "functions_over_80_lines",
+    "core_duplicate_blocks",
+    "try!",
+    "MainActor.assumeIsolated",
+    "@unchecked Sendable",
+    "nonisolated(unsafe)",
+    "unsafeDowncast",
+]
+
+counts = {name: count(pat) for name, pat in PATTERNS}
+metrics = {
+    "app_files": len(app),
+    "app_lines": nlines(app),
+    "test_files": len(tst),
+    "test_lines": nlines(tst),
+    "core_files": len(core),
+    "functions_over_80_lines": len(lf),
+    "max_file_lines": len(open(mx).read().splitlines()),
+    "core_duplicate_blocks": dup_blocks(core),
+    "counts": counts,
+}
+
+flags = sys.argv[2:]
+baseline_path = os.path.join(root, "scripts", "code-metrics-baseline.json")
+
+
+def ratcheted_values():
+    """Every ratcheted metric as one flat name -> number map."""
+    return {key: counts.get(key, metrics.get(key)) for key in RATCHETED}
+
+
+if "--json" in flags:
+    print(json.dumps(metrics, indent=2, sort_keys=True))
+elif "--update-baseline" in flags:
+    with open(baseline_path, "w", encoding="utf-8") as handle:
+        json.dump(ratcheted_values(), handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    print(f"wrote {baseline_path}")
+elif "--check" in flags:
+    with open(baseline_path, encoding="utf-8") as handle:
+        baseline = json.load(handle)
+    failures = []
+    for key, now in ratcheted_values().items():
+        was = baseline.get(key)
+        if was is None:
+            failures.append(f"{key}: missing from the baseline -- run --update-baseline")
+        elif now > was:
+            failures.append(f"{key}: {was} -> {now} (may only go down)")
+    for failure in failures:
+        print(f"error: {failure}")
+    if not failures:
+        print("code metrics: no ratcheted metric got worse")
+    sys.exit(1 if failures else 0)
+else:
+    print(f"root                  : {root}")
+    print(f"app files / lines     : {len(app)} / {metrics['app_lines']}")
+    print(f"test files / lines    : {len(tst)} / {metrics['test_lines']}")
+    print(f"Core files            : {len(core)}")
+    print(f"functions >80 lines   : {len(lf)}  {sorted(lf, reverse=True)}")
+    print(f"max file              : {mx.replace(root + '/', '')} {metrics['max_file_lines']}")
+    print(f"Core dup >=5-line blk : {metrics['core_duplicate_blocks']}")
+    for name, _ in PATTERNS:
+        print(f"{name:24s}: {counts[name]}")

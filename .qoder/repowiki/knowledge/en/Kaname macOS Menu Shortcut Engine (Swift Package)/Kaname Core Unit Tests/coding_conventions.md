@@ -1,0 +1,4 @@
+- Each test file declares exactly one `nonisolated final class XxxTests: XCTestCase` entry point matching the filename, rather than sharing a suite.
+- Test methods are grouped into `MARK: -` regions inside the class to separate logical test scenarios within a single file.
+- Inputs are constructed as inline values — JSON string literals, arrays of model objects, or synthesized fixtures — instead of reading from disk, so fixtures never depend on a user's machine state.
+- Assertions use explicit `XCTAssertTrue` / `XCTAssertFalse` / `XCTAssertEqual` combinations (rather than `XCAssertThrows`) to document expected rejection versus acceptance branches side-by-side.

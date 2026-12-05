@@ -124,7 +124,12 @@ find "$APP" -name '*.cstemp' -print -delete
 # passphrase file keeps `codesign` non-interactive; a locked keychain makes it wait for
 # authorization. The passphrase is read, never printed, never stored in the repository.
 SIGN_KEYCHAIN_FILE="${KANAME_SIGNING_KEYCHAIN:-$HOME/Library/Keychains/kaname-signing.keychain-db}"
-SIGN_PASS_FILE="${KANAME_SIGNING_PASS_FILE:-$HOME/Library/Application Support/Kaname/signing/keychain-pass}"
+SIGN_PASS_FILE="${KANAME_SIGNING_PASS_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/kaname/signing/keychain-pass}"
+# The passphrase used to live in the app's data folder; scripts/setup_signing.sh moves it, and
+# until that has run the old location is still read here.
+if [ -z "${KANAME_SIGNING_PASS_FILE:-}" ] && [ ! -r "$SIGN_PASS_FILE" ]; then
+    SIGN_PASS_FILE="$HOME/Library/Application Support/Kaname/signing/keychain-pass"
+fi
 SIGN_KEYCHAIN=""
 if [ -f "$SIGN_KEYCHAIN_FILE" ] && [ -r "$SIGN_PASS_FILE" ]; then
     security unlock-keychain -p "$(<"$SIGN_PASS_FILE")" "$SIGN_KEYCHAIN_FILE" >/dev/null 2>&1 || true

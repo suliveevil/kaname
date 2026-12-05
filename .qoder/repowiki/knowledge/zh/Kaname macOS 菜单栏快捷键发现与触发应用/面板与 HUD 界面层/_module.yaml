@@ -7,9 +7,7 @@ scope:
     - Kaname/UI/Overlay/
 source_files: []
 depends_on: []
-related_to:
-    - path: core_pure/panel_rendering
-      reason: core_engine 将 PanelState 传给 SurfacePanelController，后者用 PanelBudget/ColumnFill 等纯态驱动 SwiftUI 渲染
+related_to: []
 kk_module_id: affce323-893e-4182-a542-f667aff3ad2d
 kk_ordinal: 7
 kk_cards:

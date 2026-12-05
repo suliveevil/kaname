@@ -1,0 +1,1 @@
+Swift + XCTest, imported against the sibling `KanameCore` package; `nonisolated` classes are used so test methods can run without an async main thread.

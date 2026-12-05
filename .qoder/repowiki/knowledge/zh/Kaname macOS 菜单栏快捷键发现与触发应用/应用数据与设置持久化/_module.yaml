@@ -6,8 +6,10 @@ scope:
 source_files: []
 depends_on: []
 related_to:
-    - path: core_ax
-      reason: core_ax 将 Accessibility 扫描结果持久化为设置快照，与 core_storage 的 SettingsModel/AppSettings 同属数据落盘环节
+    - path: app_entry
+      reason: AppEntry 在 init() 中调用 StorageManager 加载 SettingsJSON / UsageHistory 等 JSON 文件到内存状态机。
+    - path: ui_settings_permissions
+      reason: SettingsPanel 通过 SettingsJSON / UsageHistory 读写用户的设置快照与快捷键命中统计。
 kk_module_id: 2d4ef626-2851-4c23-8fc4-5d889683691d
 kk_ordinal: 6
 kk_cards:

@@ -1,0 +1,1 @@
+Pure Bash wrapper scripts on macOS system tools: `xcodebuild`, `codesign`, `security`, `/usr/libexec/PlistBuddy`, `hdiutil`, `notarytool`, `openssl`, `git`, `sed`, `grep`, `lsregister`; depends on the external CLI tools `gh` (GitHub CLI) and a working Homebrew tap (`suliveevil/tap`).

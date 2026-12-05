@@ -1,0 +1,6 @@
+- Heavyweight cross-thread state models declare themselves `nonisolated` (structs, enums, final classes) rather than relying on actors, making sendability explicit at the declaration site.
+- Files are named after the single type they define and live directly under `Kaname/Core/Pure/` with no sub-folders or umbrella headers.
+- Concurrency-sensitive helpers encapsulate their own mutex (`NSLock`) around every public accessor — ring buffers, gates, tick trackers, and log rotation all follow the same acquire/defer/unlock pattern.
+- Mutating pipelines prefer full-value replacement methods (e.g. `beginNewSession()`) over scattered property setters, so callers swap one snapshot instead of coordinating multiple fields.
+- Policy-driven behaviour is expressed as small distinct enums or structs (`*Policy`, `*Plan`, `*Kind`, `*Phase`) passed into consumers rather than boolean flags on larger types.
+- Documentation comments open each file with a one-line intent summary followed by bullet-style notes on what the type deliberately does NOT do.

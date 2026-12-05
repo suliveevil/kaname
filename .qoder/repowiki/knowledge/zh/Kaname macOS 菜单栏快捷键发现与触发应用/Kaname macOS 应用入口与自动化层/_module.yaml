@@ -5,7 +5,11 @@ scope:
     - Kaname/App/
 source_files: []
 depends_on: []
-related_to: []
+related_to:
+    - path: ui_panel
+      reason: AppKit @main 入口负责注册并展示 HUD / 搜索调色板窗口，调用 ui_panel 中的 OverlayWindow 宿主来呈现面板视图。
+    - path: ui_settings_permissions
+      reason: AppEntry 通过 SettingsPanel 和 AccessibilityPermissionViewController 暴露设置与辅助功能权限引导的 AppKit 宿主窗口。
 kk_module_id: 4690b5e9-8904-458f-8c42-471bba50c96e
 kk_cards:
     architecture_design:

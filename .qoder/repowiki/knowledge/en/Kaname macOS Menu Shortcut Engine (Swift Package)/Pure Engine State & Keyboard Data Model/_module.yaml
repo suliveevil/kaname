@@ -1,0 +1,23 @@
+schema_version: 1
+module_path: core_pure
+title: Pure Engine State & Keyboard Data Model
+scope:
+    - Kaname/Core/Pure/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: dec4fe9f-0e6f-4f91-b2ed-2e8fdb063354
+kk_ordinal: 4
+kk_cards:
+    architecture_design:
+        id: 7346f7cf-8815-48c3-80a1-9fc1eda2f0b2
+        title: Pure Engine State & Keyboard Data Model
+    coding_conventions:
+        id: 3add89e3-fc93-45fd-ae6e-5fda95da83c4
+        title: Pure Engine State & Keyboard Data Model
+    overview:
+        id: 86b10520-0352-46bc-b937-b5b236858459
+        title: Pure Engine State & Keyboard Data Model
+    tech_stack:
+        id: f447a875-f46f-429c-bbce-e38c1be1517a
+        title: Pure Engine State & Keyboard Data Model

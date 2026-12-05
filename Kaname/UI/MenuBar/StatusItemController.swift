@@ -119,23 +119,18 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
     private func observeEnvironment() {
         let workspace = NSWorkspace.shared.notificationCenter
-        observers.append(workspace.addObserver(
-            forName: NSWorkspace.didWakeNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated {
-                // The system drops event taps across sleep; the icon can go with them.
-                self?.revalidate(reason: "wake from sleep")
-                self?.engine.handleWake()
-            }
+        observers.append(MainActorDelivery.observe(
+            NSWorkspace.didWakeNotification,
+            center: workspace
+        ) { [weak self] in
+            // The system drops event taps across sleep; the icon can go with them.
+            self?.revalidate(reason: "wake from sleep")
+            self?.engine.handleWake()
         })
-        observers.append(NotificationCenter.default.addObserver(
-            forName: NSApplication.didChangeScreenParametersNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.revalidate(reason: "display change") }
+        observers.append(MainActorDelivery.observe(
+            NSApplication.didChangeScreenParametersNotification
+        ) { [weak self] in
+            self?.revalidate(reason: "display change")
         })
     }
 

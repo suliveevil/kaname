@@ -67,7 +67,7 @@ nonisolated final class FileLogStore: @unchecked Sendable {
     }()
 
     init(
-        directory: URL = DataDirectory.url(for: "logs"),
+        directory: URL = DataDirectory.logsURL,
         timeZone: TimeZone = .current,
         nowProvider: @escaping () -> Date = Date.init
     ) {
@@ -280,10 +280,23 @@ nonisolated final class FileLogStore: @unchecked Sendable {
     }
 
     private func prune(now: Date) {
-        let contents = (try? FileManager.default.contentsOfDirectory(
-            at: directory,
-            includingPropertiesForKeys: [.fileSizeKey]
-        )) ?? []
+        let contents: [URL]
+        do {
+            contents = try FileManager.default.contentsOfDirectory(
+                at: directory,
+                includingPropertiesForKeys: [.fileSizeKey]
+            )
+        } catch CocoaError.fileReadNoSuchFile {
+            // The folder appears with the first open, so there is nothing to prune yet.
+            return
+        } catch {
+            // Silently returning here is how the retention policy stops applying at all: the
+            // folder keeps every file it ever wrote and nothing says why.
+            Diag.warning(.settings, """
+                could not list the log folder to prune it: \(error.localizedDescription)
+                """)
+            return
+        }
         let entries: [LogFileEntry] = contents.compactMap { url in
             guard let date = LogRotationPolicy.date(
                 fromFileName: url.lastPathComponent,
@@ -295,7 +308,15 @@ nonisolated final class FileLogStore: @unchecked Sendable {
         for entry in LogRotationPolicy.filesToPrune(entries: entries, timeZone: timeZone, now: now) {
             // Never delete the file this store is currently appending to.
             guard entry.name != openFileName else { continue }
-            try? FileManager.default.removeItem(at: directory.appendingPathComponent(entry.name))
+            do {
+                try FileManager.default.removeItem(at: directory.appendingPathComponent(entry.name))
+            } catch CocoaError.fileNoSuchFile {
+                // Already gone.
+            } catch {
+                Diag.warning(.settings, """
+                    could not delete the old log \(entry.name): \(error.localizedDescription)
+                    """)
+            }
         }
     }
 }

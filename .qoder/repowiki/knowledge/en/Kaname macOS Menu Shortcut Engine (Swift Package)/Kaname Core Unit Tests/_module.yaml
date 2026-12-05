@@ -1,0 +1,25 @@
+schema_version: 1
+module_path: tests
+title: Kaname Core Unit Tests
+scope:
+    - Tests/
+source_files: []
+depends_on: []
+related_to:
+    - path: core_pure
+      reason: XCTest fixtures exercise the pure keystroke event stream, panel geometry, policy rules, and config parsing defined here.
+kk_module_id: c4f865b6-0fd1-4908-9730-c0ffa67ccfce
+kk_ordinal: 7
+kk_cards:
+    architecture_design:
+        id: 38f13adb-a3ac-47cc-be23-fe8639cbc1e1
+        title: Kaname Core Unit Tests
+    coding_conventions:
+        id: 6bcaa95e-1f50-4663-999d-5dc7db3cd458
+        title: Kaname Core Unit Tests
+    overview:
+        id: a6a84ed5-67e7-4098-a2b9-82a041123c03
+        title: Kaname Core Unit Tests
+    tech_stack:
+        id: 0c15f81b-f2f8-4a2b-a173-ad236c23374b
+        title: Kaname Core Unit Tests

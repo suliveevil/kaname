@@ -20,13 +20,19 @@
 | 项 | 路径 | 权限 |
 | --- | --- | --- |
 | 钥匙串 | `~/Library/Keychains/kaname-signing.keychain-db` | `600` |
-| 钥匙串口令 | `~/Library/Application Support/Kaname/signing/keychain-pass` | `600` |
-| `.p12` 备份 | `~/Library/Application Support/Kaname/signing/Kaname-Local.p12` | `600` |
-| `.p12` 口令 | `~/Library/Application Support/Kaname/signing/p12-pass` | `600` |
+| 钥匙串口令 | `~/.config/kaname/signing/keychain-pass` | `600` |
+| `.p12` 备份 | `~/.config/kaname/signing/Kaname-Local.p12` | `600` |
+| `.p12` 口令 | `~/.config/kaname/signing/p12-pass` | `600` |
 
-`signing/` 目录是 `700`。这里没有任何东西进仓库。`scripts/build_swiftc.sh` 读取口令、运行 `security unlock-keychain`、
-并把 `--keychain` 传给 `codesign`；口令从不回显。钥匙串 12 小时后自动上锁（`-t 43200`），
-这样无人值守的构建日不会撞上锁，同时文件在静态状态下保持加密。
+`signing/` 目录是 `700`（`$XDG_CONFIG_HOME` 有值时整段路径跟着它走）。这里没有任何东西进仓库。
+`scripts/build_swiftc.sh` 读取口令、运行 `security unlock-keychain`、并把 `--keychain` 传给 `codesign`；口令从不回显。
+钥匙串 12 小时后自动上锁（`-t 43200`），这样无人值守的构建日不会撞上锁，同时文件在静态状态下保持加密。
+
+**为什么不在 Application Support 里。** 凭据原先放在 `~/Library/Application Support/Kaname/signing/`，而
+`brew uninstall --cask --zap kaname` 会删掉整个目录：钥匙串留着，口令没了，唯一出路是新建证书，
+而新证书会改变指定要求，辅助功能与输入监控授权全部要重授。所以它搬到了 `~/.config/kaname/signing/`，
+Homebrew 的 zap 清单也不包含它。`scripts/setup_signing.sh` 会把旧位置里的凭据搬过来；
+在它跑过之前，两个构建脚本仍然会读旧位置的口令。
 
 **为什么不用登录钥匙串。** 那里的密钥对 `codesign` 可见，但 macOS 仍会弹出"想要使用你的密钥"对话框。
 点**总是允许**对命令行签名不生效：真正有效的授权是该密钥的 ACL 与分区列表，而登录钥匙串按进程管理并重置它们。

@@ -38,19 +38,22 @@ Both are written atomically, and a file that cannot be decoded is preserved as
 
 Everything else that is written is derived or diagnostic rather than personal data:
 
-- `conflicts-cache.json` — the last cross-app conflict scan, so opening the Conflicts tab does
-  not walk every app's menus again. Chord, title and owning layer per finding.
-- `menu-cache/` — one cached menu scan per app identity (`menus-<identity>.json`) plus a small
+- `~/Library/Caches/com.suliveevil.kaname/conflicts-cache.json` — the last cross-app conflict
+  scan, so opening the Conflicts tab does not walk every app's menus again. Chord, title and
+  owning layer per finding.
+- `~/Library/Caches/com.suliveevil.kaname/menu-cache/` — one cached menu scan per app identity
+  (`menus-<identity>.json`) plus a small
   `control.json` recording the settings the entries were written under. It holds exactly what a
   scan already read (menu titles, menu paths, key equivalents, enabled state), so re-opening the
   panel for the same app, or relaunching Kaname, does not walk the menu bar again. Entries are
   kept for at most 10 minutes and dropped when a scan-shaping setting changes or when you press
   "Restore defaults". An entry that cannot be decoded is dropped instead of preserved, because
   unlike settings and statistics it can be reproduced by scanning again.
-- `logs/` and `crash/` — the daily diagnostic log, the last 30 action *names* (never menu text,
+- `~/Library/Logs/com.suliveevil.kaname/` (crash reports in its `crash/`) — the daily diagnostic
+  log, the last 30 action *names* (never menu text,
   typed characters or queries), and one JSON file per crash. They exist to explain a bug, logging
-  can be switched off under **Settings → General → Diagnostics**, and deleting the folder costs a rescan and
-  a history, nothing else.
+  can be switched off under **Settings → General → Diagnostics**, and deleting those folders
+  costs a rescan and a history, nothing else.
 
 None of these ever leaves the machine.
 

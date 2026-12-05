@@ -1,0 +1,1 @@
+Top-level Swift Package manifest and project root that declares the KanameCore product and organizes child modules for bootstrap, cataloging, engine orchestration, input capture, panel UI, services, tests, documentation, and distribution scripts.

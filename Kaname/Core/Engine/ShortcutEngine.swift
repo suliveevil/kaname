@@ -278,24 +278,34 @@ final class ShortcutEngine: ObservableObject {
     func start() {
         guard !isStarted else { return }
         isStarted = true
+        seedPermissionState()
+        wireCollaborators()
+        installFocusObservers()
+        startSubsystems()
+        if !permissions.accessibility.isGranted {
+            showPermissionsWindow()
+        }
+    }
 
-        // Seed the published permission state from the synchronous check AppPermission's
-        // initialiser already ran. Without this, the first refreshPermissions() below would
-        // read as a permission flip (false → true) and force a scan — on every cold start,
-        // which is exactly the moment the caches exist for.
+    /// Copies what the synchronous permission checks already know into the published state.
+    ///
+    /// Without this, the first `refreshPermissions()` below would read as a permission flip
+    /// (false → true) and force a scan — on every cold start, which is exactly the moment the
+    /// caches exist for.
+    private func seedPermissionState() {
         state.hasAccessibility = permissions.accessibility.isGranted
         state.hasInputMonitoring = permissions.inputMonitoring.isGranted
+    }
 
+    /// Hands every collaborator the closure it calls back with, before any of them starts.
+    private func wireCollaborators() {
         appContext.onFrontmostChange = { [weak self] app in
             self?.frontmostChanged(app)
         }
         // A click the tap swallowed closes the panel: it was aimed at the panel's own
         // dismissal, and the app behind it must not see it.
         monitor.onOutsideMousePress = { [weak self] in
-            // Same hop as `onEvent`/`onTeardown` below: the handler is a `@Sendable`
-            // closure, so its body is nonisolated even though `KeyboardMonitor` always
-            // delivers it on the main queue. The assertion names that guarantee.
-            MainActor.assumeIsolated { self?.dismissPanel() }
+            self?.dismissPanel()
         }
         appContext.onAppsChanged = { [weak self] in
             // An app launching or quitting says nothing about another app's menus, and the
@@ -306,87 +316,6 @@ final class ShortcutEngine: ObservableObject {
             self?.catalogLoader.invalidateMemory()
             self?.refreshRunningApps()
         }
-        appContext.start()
-
-        spaceObserver = NSWorkspace.shared.notificationCenter.addObserver(
-            forName: NSWorkspace.activeSpaceDidChangeNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.lastSpaceChangeAt = Date()
-                Diag.info(.ui, "active Space changed")
-                // A Space change closes both surfaces even when the frontmost app is
-                // unchanged: the rows were read on the Space the user just left. The shared
-                // exit means a switch that also sends activate/deactivate only dismisses once.
-                self?.dismissOnFocusChange(includingSearch: true, checkOwner: false)
-                guard let self else { return }
-                // 切 Space 会让菜单栏短暂消失，而前台 App 不一定变；只重扫当前这个 App，
-                // 并让它在拿到空列表时保留旧目录（见 `CatalogPublishPolicy`）。重扫交给统一
-                // 的合并闸门，一次切换只走一次 AX 目录。
-                self.requestFocusRescan(force: true, preserveOnEmpty: true)
-            }
-        }
-
-        activationObserver = NotificationCenter.default.addObserver(
-            forName: NSApplication.didBecomeActiveNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.refreshPermissions() }
-        }
-
-        // The focus-loss signal. `didActivate` only fires when another app takes over, and
-        // `activeSpaceDidChange` is not guaranteed for a full-screen transition; an app
-        // resigning frontmost status is the one event all of those have in common.
-        deactivationObserver = NSWorkspace.shared.notificationCenter.addObserver(
-            forName: NSWorkspace.didDeactivateApplicationNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] note in
-            // `Notification` is not Sendable, so Swift 6 region isolation refuses to let
-            // the main-actor closure capture it. Read the one scalar we need here, in the
-            // notification centre's own delivery context, and pass only that value in.
-            let resignedPID = (note.userInfo?[NSWorkspace.applicationUserInfoKey]
-                as? NSRunningApplication)?.processIdentifier
-            MainActor.assumeIsolated {
-                // Returning from the search palette activates Kaname briefly, then hands
-                // focus back before `activatePanel()` opens the panel. That resignation is
-                // ours, not the user's, and must not close what was just opened.
-                guard resignedPID != ProcessInfo.processInfo.processIdentifier else { return }
-                // Decide on the next run loop from the live menu-bar owner. A notification
-                // that arrives after the hand-off finished then sees the app the new panel
-                // was opened over, and the owner check keeps it open.
-                DispatchQueue.main.async { [weak self] in
-                    MainActor.assumeIsolated {
-                        _ = self?.dismissOnFocusChange(includingSearch: false, checkOwner: true)
-                    }
-                }
-            }
-        }
-
-        menuBeginObserver = NotificationCenter.default.addObserver(
-            forName: NSMenu.didBeginTrackingNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.isContextMenuTracking = true }
-        }
-
-        menuEndObserver = NotificationCenter.default.addObserver(
-            forName: NSMenu.didEndTrackingNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.isContextMenuTracking = false }
-        }
-
-        // One poller covers both directions: a grant landing mid-flow, and a revocation,
-        // which is the change with no reliable report of its own — and the one that used to
-        // freeze the machine, because the tap outlived its permission. It re-arms itself at
-        // 2s while something is missing and 5s once everything is granted.
-        permissions.startPolling()
-        permissions.startObservingSystemChanges()
         // Every path that opens a Settings pane — the grant buttons, the standalone
         // "Open Settings" buttons — funnels through the same hook, so the drag guide
         // anchors to the Settings window no matter which surface started the request.
@@ -397,6 +326,77 @@ final class ShortcutEngine: ObservableObject {
                 presenters.guide.presentPermissionGuide(permission, localization: localization)
             }
         }
+        appContext.start()
+    }
+
+    /// The five notifications that decide when a surface must go away or a permission must be
+    /// re-read. They are removed in `isolated deinit`.
+    private func installFocusObservers() {
+        spaceObserver = MainActorDelivery.observe(
+            NSWorkspace.activeSpaceDidChangeNotification,
+            center: NSWorkspace.shared.notificationCenter
+        ) { [weak self] in
+            self?.lastSpaceChangeAt = Date()
+            Diag.info(.ui, "active Space changed")
+            // A Space change closes both surfaces even when the frontmost app is
+            // unchanged: the rows were read on the Space the user just left. The shared
+            // exit means a switch that also sends activate/deactivate only dismisses once.
+            self?.dismissOnFocusChange(includingSearch: true, checkOwner: false)
+            guard let self else { return }
+            // 切 Space 会让菜单栏短暂消失，而前台 App 不一定变；只重扫当前这个 App，
+            // 并让它在拿到空列表时保留旧目录（见 `CatalogPublishPolicy`）。重扫交给统一
+            // 的合并闸门，一次切换只走一次 AX 目录。
+            self.requestFocusRescan(force: true, preserveOnEmpty: true)
+        }
+
+        activationObserver = MainActorDelivery.observe(
+            NSApplication.didBecomeActiveNotification
+        ) { [weak self] in
+            self?.refreshPermissions()
+        }
+
+        // The focus-loss signal. `didActivate` only fires when another app takes over, and
+        // `activeSpaceDidChange` is not guaranteed for a full-screen transition; an app
+        // resigning frontmost status is the one event all of those have in common.
+        deactivationObserver = MainActorDelivery.observe(
+            NSWorkspace.didDeactivateApplicationNotification,
+            center: NSWorkspace.shared.notificationCenter,
+            extract: { note in
+                (note.userInfo?[NSWorkspace.applicationUserInfoKey]
+                    as? NSRunningApplication)?.processIdentifier
+            }
+        ) { [weak self] resignedPID in
+            // Returning from the search palette activates Kaname briefly, then hands
+            // focus back before `activatePanel()` opens the panel. That resignation is
+            // ours, not the user's, and must not close what was just opened.
+            guard resignedPID != ProcessInfo.processInfo.processIdentifier else { return }
+            // Decide on the next run loop from the live menu-bar owner. A notification
+            // that arrives after the hand-off finished then sees the app the new panel
+            // was opened over, and the owner check keeps it open.
+            DispatchQueue.main.async { [weak self] in
+                _ = self?.dismissOnFocusChange(includingSearch: false, checkOwner: true)
+            }
+        }
+
+        menuBeginObserver = MainActorDelivery.observe(NSMenu.didBeginTrackingNotification) { [weak self] in
+            self?.isContextMenuTracking = true
+        }
+
+        menuEndObserver = MainActorDelivery.observe(NSMenu.didEndTrackingNotification) { [weak self] in
+            self?.isContextMenuTracking = false
+        }
+    }
+
+    /// Brings up everything that has a lifetime of its own. Order matters in two places:
+    /// the permission poller must be running before the first refresh, and the Karabiner
+    /// signal must speak last so it describes the state the rest of the start produced.
+    private func startSubsystems() {
+        // One poller covers both directions: a grant landing mid-flow, and a revocation,
+        // which is the change with no reliable report of its own — and the one that used to
+        // freeze the machine, because the tap outlived its permission. It re-arms itself at
+        // 2s while something is missing and 5s once everything is granted.
+        permissions.startPolling()
+        permissions.startObservingSystemChanges()
         refreshPermissions()
         applyHotkeySwallowing()
         appDirectory.start()
@@ -410,10 +410,6 @@ final class ShortcutEngine: ObservableObject {
         // Nothing is on screen yet, and a force quit may have left the variable at 1. The
         // first publish always speaks for that reason; it is a no-op without the Karabiner CLI.
         signalKarabiner()
-
-        if !permissions.accessibility.isGranted {
-            showPermissionsWindow()
-        }
     }
 
     func stop() {
@@ -460,63 +456,44 @@ final class ShortcutEngine: ObservableObject {
         logSettingsDelta(from: previous, to: newValue)
         localization.update(preference: newValue.language)
         applyHotkeySwallowing()
+        // Which settings changed decides which subsystems have to be told; `SettingsChangeEffects`
+        // holds that decision so it can be checked without running the engine. The order below
+        // is the order these invalidations were already written in and still has to run in:
+        // the cheap cache drops first, the rescans after them.
+        let effects = SettingsChangeEffects.between(previous: previous, new: newValue)
         // The Karabiner signal follows its switch immediately: turning it off while the panel
         // is up has to clear the variable, or the user's rule stays suppressed by a setting
         // they just turned off.
-        if previous.karabinerPanelSignalEnabled != newValue.karabinerPanelSignalEnabled {
-            signalKarabiner()
-        }
+        if effects.resignalKarabiner { signalKarabiner() }
 
-        if previous.modifierTriggerEnabled != newValue.modifierTriggerEnabled
-            || previous.hotkeyTriggerEnabled != newValue.hotkeyTriggerEnabled
-            || previous.triggerGesture != newValue.triggerGesture
-            || previous.triggerKey != newValue.triggerKey {
-            state.modifierDoubleTap = ModifierDoubleTap()
-        }
-        if previous.language != newValue.language {
-            reloadSystemHotkeys()
-            state.searchCorpus = nil
-        }
-        if previous.keyStyle != newValue.keyStyle {
-            state.searchCorpus = nil
-        }
-        if previous.pagingPairs != newValue.pagingPairs
-            || previous.runRowKey != newValue.runRowKey
-            || previous.copyRowKey != newValue.copyRowKey {
+        if effects.resetModifierDoubleTap { state.modifierDoubleTap = ModifierDoubleTap() }
+        if effects.reloadSystemHotkeys { reloadSystemHotkeys() }
+        if effects.invalidateSearchCorpus { state.searchCorpus = nil }
+        if effects.updateKeyCapture {
             // The tap's swallow list is derived from the enabled pairs and the two row keys;
             // without this the old pair / row key would keep being eaten and the new one
             // would reach the app behind the panel. Recording a row key refreshes the capture
-            // itself, but a reset, an import or a preview restore only arrives here.
+            // itself, but a reset, an import or a preview restore only arrive here.
             updateKeyCapture()
         }
 
-        if previous.language != newValue.language
-            || previous.includeBuiltInCatalog != newValue.includeBuiltInCatalog
-            || previous.showAppleMenu != newValue.showAppleMenu {
-            // All three change the shape or the labels of the scan, so the in-memory
-            // snapshot and the disk entry (whose fingerprint covers these settings) are
-            // stale. One reload covers whichever combination changed instead of scanning
+        if effects.reloadCatalog {
+            // The three inputs behind this change the shape or the labels of the scan, so the
+            // in-memory snapshot and the disk entry (whose fingerprint covers these settings)
+            // are stale. One reload covers whichever combination changed instead of scanning
             // twice when the language and the Apple menu move together.
             reloadCatalog(force: true)
         }
-        if previous.excludedBundleIDs != newValue.excludedBundleIDs {
-            catalogCoordinator.evaluateExclusion()
-        }
-        if previous.showDisabledItems != newValue.showDisabledItems
-            || previous.panelOrder != newValue.panelOrder
-            || previous.ignoredCommands != newValue.ignoredCommands {
-            state.orderedHitsCache = nil
-        }
+        if effects.evaluateExclusion { catalogCoordinator.evaluateExclusion() }
+        if effects.invalidateOrderedHits { state.orderedHitsCache = nil }
         // Turning the scanners off has to forget what they found, or the conflict list would
         // keep blaming tools the user just asked us to stop reading.
-        if previous.scanConfigFiles != newValue.scanConfigFiles {
-            scanConfigFiles()
-        }
+        if effects.rescanConfigFiles { scanConfigFiles() }
         // The display switch for the tool section changes two corpora — the panel's filter
         // index and the palette's unscoped list — and the panel's page budget. A palette that
         // is already up has to answer from the new list; the panel rebuild below picks up the
         // rest.
-        if previous.showConfigToolsInPanel != newValue.showConfigToolsInPanel {
+        if effects.invalidateConfigToolCorpora {
             state.searchCorpus = nil
             state.searchCorpusKey = nil
             state.panelFilterCorpus = nil
@@ -527,7 +504,7 @@ final class ShortcutEngine: ObservableObject {
         // The panel carries no permanent mode label, so the change is announced once. Only
         // while the panel is up: editing the setting in the settings window would otherwise
         // flash a HUD behind it.
-        if previous.panelOrder != newValue.panelOrder, state.panel.isVisible {
+        if effects.announcePanelOrder, state.panel.isVisible {
             showHUD(chord: "", title: localization.text(newValue.panelOrder.titleKey), kind: .info)
         }
         if state.panel.isVisible {
@@ -662,7 +639,7 @@ final class ShortcutEngine: ObservableObject {
 
     private func startMonitor() {
         monitor.onEvent = { [weak self] event in
-            MainActor.assumeIsolated { self?.handle(event) }
+            self?.handle(event)
         }
         // The composed-stroke swallow decision no longer calls the engine: the tap answers
         // it on its own thread from `publishInputState()`. A synchronous main-actor call
@@ -671,7 +648,7 @@ final class ShortcutEngine: ObservableObject {
         // thing that must never happen is an installed tap that cannot answer, because every
         // key and click in the session then waits out its timeout.
         monitor.onTeardown = { [weak self] reason in
-            MainActor.assumeIsolated { self?.tapToreItselfDown(reason) }
+            self?.tapToreItselfDown(reason)
         }
         do {
             try monitor.start()

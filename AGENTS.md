@@ -11,6 +11,8 @@
 Kaname 是 macOS 菜单栏快捷键浏览器：Swift 6（strict concurrency，新类型默认 MainActor 隔离）、macOS 14+、零第三方依赖。
 只有 `Kaname/Core/Pure` 进 SwiftPM 与测试（`Tests/KanameCoreTests`），且只许 Foundation——不许 AppKit、SwiftUI、`NSWorkspace`；
 其余源码只进 Xcode target。决策能脱离 AppKit 表达就放进 `Core/Pure`，只有那里测得到。日志只走 `Diag`，不用 `print`。
+`Core/Pure` 内部分 `Keys/`、`Panel/`、`Search/`、`Config/`、`Support/` 五个目录加 `Resources/`：新文件必须落在其中之一，
+跨目录引用由 `scripts/check_pure_layering.py` 的基线钉住，只能下降。
 编译参数改动要同步三处：Xcode target（Debug 与 Release 各写一遍）、`scripts/build_swiftc.sh`、`Package.swift`。
 
 ### 界面设计原则
@@ -102,8 +104,14 @@ git worktree prune
 - `/Applications` 下只放一份 `Kaname.app`；备份由 `scripts/backup_app.sh` 写进
   `~/Library/Application Support/Kaname/backups/`，不放进 `/Applications`。
 - 签名私钥在独立钥匙串 `~/Library/Keychains/kaname-signing.keychain-db`，口令在
-  `~/Library/Application Support/Kaname/signing/keychain-pass`（600，绝不入库）；两个构建脚本都自动解锁并显式
-  传入该钥匙串。命名、迁移与回滚见 [RELEASING](docs/zh-CN/RELEASING.md) 的「签名钥匙串」与「备份与回滚」。
+  `~/.config/kaname/signing/keychain-pass`（600，绝不入库）；两个构建脚本都自动解锁并显式
+  传入该钥匙串。口令不在 Application Support 里：`brew uninstall --cask --zap kaname` 会删掉那里的
+  一切，而钥匙串留着就再也解不开，只能新建证书，TCC 授权全部重授。
+  命名、迁移与回滚见 [RELEASING](docs/zh-CN/RELEASING.md) 的「签名钥匙串」与「备份与回滚」。
+- 运行期数据分三处：`~/Library/Application Support/Kaname/` 只放 `settings.json` 与 `usage.json`；
+  缓存（`menu-cache/`、`conflicts-cache.json`）在 `~/Library/Caches/com.suliveevil.kaname/`；
+  日志与崩溃报告在 `~/Library/Logs/com.suliveevil.kaname/`。改路径时 `DataDirectory`、README、FAQ、
+  PERMISSIONS、PRIVACY、TROUBLESHOOTING 与 cask 的 `zap` 清单要一起改。
 - 排障开关：`KANAME_SKIP_BUILD=1` 跳过构建（要求 `build/manual/Kaname.app` 已存在）、`KANAME_SKIP_DMG=1`
   跳过打包、`KANAME_INSTALL_PATH` 改安装位置（默认 `/Applications/Kaname.app`）。
 

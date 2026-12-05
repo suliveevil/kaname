@@ -104,10 +104,10 @@ context completion", and a hundred lines of our own code covers that.
 │ DiagnosticsExporter (zip packaging, triggered by the user)               │
 │                                                                          │
 └──────────────────────────────────────────────────────────────────────────┘
-          ▼ files land in ~/Library/Application Support/Kaname/
-             logs/    kaname-YYYY-MM-DD.log
-             logs/    session.active           (unexpected-exit sentinel)
-             logs/    last-actions.json        (RingBuffer disk mirror)
+          ▼ files land in ~/Library/Logs/com.suliveevil.kaname/
+             kaname-YYYY-MM-DD.log
+             session.active           (unexpected-exit sentinel)
+             last-actions.json        (RingBuffer disk mirror)
              crash/   kaname-crash-YYYYMMDD-HHMMSS-signal.partial   (signal scene)
              crash/   kaname-crash-YYYYMMDD-HHMMSS-SIGSEGV.json     (completed next launch)
              crash/   kaname-crash-YYYYMMDD-HHMMSS-exception.json   (NSException, written on the spot)
@@ -128,11 +128,10 @@ context completion", and a hundred lines of our own code covers that.
 ### File layout and naming
 
 ```
-~/Library/Application Support/Kaname/
-├── logs/
-│   ├── kaname-2026-10-23.log               # line format below
-│   ├── session.active                        # written on start, deleted on clean exit; leftover = unexpected exit
-│   └── last-actions.json                     # the 30-entry disk mirror for ActionRecorder
+~/Library/Logs/com.suliveevil.kaname/
+├── kaname-2026-10-23.log               # line format below
+├── session.active                        # written on start, deleted on clean exit; leftover = unexpected exit
+├── last-actions.json                     # the 30-entry disk mirror for ActionRecorder
 └── crash/
     ├── kaname-crash-20261023-141522-signal.partial      # signal scene, open/write inside the handler
     ├── kaname-crash-20261023-141522-SIGSEGV.json        # completed on next launch, named after the signal

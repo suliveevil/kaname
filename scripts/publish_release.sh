@@ -40,8 +40,11 @@ if [ ! -f "$DMG" ] || [ "$STAMPED" != "$EXPECTED" ]; then
 fi
 
 # The notes are a per-release file when one exists (a hand-written body), and otherwise the
-# commits since the previous tag: the repository keeps one merged record in docs/en/RELEASES.md
-# rather than a file per version, so the generated body is the normal case, not a failure.
+# commits since the previous tag. Hand-written bodies are the normal case for a release that
+# shipped notes — docs/*/releases/<tag>.md exists for every version from v2.2.0 on — so the
+# generated body is the fallback for a release published without them, not a failure.
+# The merged record of user-visible changes is the root CHANGELOG.md; docs/*/RELEASES.md is the
+# product description and upgrade notes and carries no per-version entries.
 if [ ! -f "$NOTES" ]; then
     # On a retry the current tag already points at HEAD. Describe its parent so the
     # generated notes still cover this release instead of producing "changes since itself".
@@ -65,7 +68,7 @@ if [ ! -f "$NOTES" ]; then
             git log --no-merges --pretty='- %s' -n 20
         fi
         echo
-        echo "Full record: https://github.com/suliveevil/kaname/blob/main/docs/en/RELEASES.md"
+        echo "Full record: https://github.com/suliveevil/kaname/blob/main/CHANGELOG.md"
     } > "$NOTES"
     echo "==> No hand-written notes for $TAG; generated them from the commits"
 fi

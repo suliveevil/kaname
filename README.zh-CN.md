@@ -12,6 +12,8 @@ Kaname 是一个 macOS 菜单栏工具。它通过辅助功能（Accessibility�
 
 界面截图见 [README.md 的截图一节](README.md#screenshots)。八张截图于 2026-11-18 用已安装的 2.3.4 构建（`ba3cd43`）通过内置 `KANAME_PREVIEW` 预览工具重拍；[`assets/`](assets/) 下的三张流程图也按同一提交复核：[数据流图](assets/kaname-dataflow.html)、[交互图](assets/kaname-interaction.html)、[泳道 SVG](assets/kaname-swimlane.svg)。
 
+要用更新的构建重拍，装好那个构建后运行 `./scripts/capture_screenshots.sh`（或 `KANAME_APP=/path/to/Kaname.app ./scripts/capture_screenshots.sh`）。CI 用同一脚本的 `--verify` 跑一遍：它只证明每个预览模式仍能渲染出可用的窗口，不改这些文件。
+
 ### 功能
 
 | | |
@@ -82,7 +84,7 @@ cask 位于公开仓库 `suliveevil/homebrew-tap`，指向对应 GitHub Release 
 
 - **未公证。** Homebrew 默认会给下载产物打 quarantine，首次启动会被 Gatekeeper 拦下。在**系统设置 → 隐私与安全性**里点**仍要打开**，或对已安装副本执行 `xattr -dr com.apple.quarantine /Applications/Kaname.app`。Homebrew 7 已移除 `--no-quarantine`；每次 `brew upgrade` 都会重新下载并再次隔离。
 - **升级：** `brew upgrade --cask kaname`。先退出 Kaname——它是菜单栏常驻 App，旧进程会继续持有旧二进制与事件 tap。
-- **卸载：** `brew uninstall --cask kaname` 只删 App；`brew uninstall --cask --zap kaname` 还会删除 `~/Library/Application Support/Kaname`（设置、统计、日志与本地备份）、偏好 plist、缓存与窗口状态。两种方式都不会清掉辅助功能授权——需要 `tccutil reset Accessibility com.suliveevil.kaname`；登录项可能还要去**系统设置 → 通用 → 登录项**手动删除。
+- **卸载：** `brew uninstall --cask kaname` 只删 App；`brew uninstall --cask --zap kaname` 还会删除 `~/Library/Application Support/Kaname`（设置、统计与本地备份）、`~/Library/Caches/com.suliveevil.kaname`（缓存）、`~/Library/Logs/com.suliveevil.kaname`（日志与崩溃报告）、偏好 plist 与窗口状态。两种方式都不会清掉辅助功能授权——需要 `tccutil reset Accessibility com.suliveevil.kaname`；登录项可能还要去**系统设置 → 通用 → 登录项**手动删除。
 
 #### 从源码构建
 
@@ -251,8 +253,8 @@ Kaname 是 `LSUIElement` 菜单栏 App，默认没有 Dock 图标。已经授予
 
 - **快捷键处理全部本地完成。** 无账号、无分析、无遥测，也不会把你、你的 App 或快捷键数据发到任何地方；唯一例外是你手动触发的检查更新，它只读取一次公开的 GitHub 发布信息，不上传任何内容。源码以 GPL-2.0 开放。
 - **辅助功能用于菜单与按键监听。** 只读取前台 App 的菜单标题、快捷键和启用状态，并用全局事件 tap 获取修饰键与按键状态；不读取文档、文本框或窗口内容。
-- **扫描结果只在本机短暂停留。** 菜单数据按 App 在内存中缓存 20 秒，同时按 App 在磁盘上缓存最多 10 分钟（`~/Library/Application Support/Kaname/menu-cache/`），这样再次打开同一 App 的面板、或重启 Kaname 都不必重新遍历菜单栏。磁盘副本只记录扫描已经读到的内容（菜单标题、路径、快捷键、启用状态），在扫描相关设置变更、超过 10 分钟或点击“恢复全部设置…”时被丢弃。没有实时监听菜单变化，也不会上传任何内容。
-- **只有两个文件是用户数据，其余都是可再生的。** 设置与统计保存为 `~/Library/Application Support/Kaname/settings.json` 与 `usage.json`，采用原子写；无法解码的文件会改名为 `*.corrupt-<时间戳>.json` 保留下来，而不是悄悄丢弃。同目录下还有 `conflicts-cache.json`（上一次跨 App 冲突扫描，避免每次打开冲突页都重扫）、`menu-cache/`（菜单扫描，10 分钟内有效）、以及 `logs/` + `crash/`（诊断日志、最近 30 条动作名、崩溃报告）——这些都可以重建、可以随时删除，日志也能在 **设置 → 通用 → 诊断** 里关掉。
+- **扫描结果只在本机短暂停留。** 菜单数据按 App 在内存中缓存 20 秒，同时按 App 在磁盘上缓存最多 10 分钟（`~/Library/Caches/com.suliveevil.kaname/menu-cache/`），这样再次打开同一 App 的面板、或重启 Kaname 都不必重新遍历菜单栏。磁盘副本只记录扫描已经读到的内容（菜单标题、路径、快捷键、启用状态），在扫描相关设置变更、超过 10 分钟或点击“恢复全部设置…”时被丢弃。没有实时监听菜单变化，也不会上传任何内容。
+- **只有两个文件是用户数据，其余都是可再生的。** 设置与统计保存为 `~/Library/Application Support/Kaname/settings.json` 与 `usage.json`，采用原子写；无法解码的文件会改名为 `*.corrupt-<时间戳>.json` 保留下来，而不是悄悄丢弃。可再生的部分分开放：`~/Library/Caches/com.suliveevil.kaname/` 里有 `conflicts-cache.json`（上一次跨 App 冲突扫描，避免每次打开冲突页都重扫）与 `menu-cache/`（菜单扫描，10 分钟内有效），`~/Library/Logs/com.suliveevil.kaname/` 里有诊断日志、最近 30 条动作名与崩溃报告（`crash/`）——这些都可以重建、可以随时删除，日志也能在 **设置 → 通用 → 诊断** 里关掉。
 - **观察按键，但不记录。** 全局按键 tap 只用于计算当前修饰键/按键状态并识别录制的热键；除 Kaname 自己的面板/搜索/切换热键、以及活动面板的导航键外，事件都原样放行，只有这些键会被吞掉，避免前台 App 也收到它们；完成一条快捷键的按键**不会**被吞掉。不保存按键流或输入文本。
 - **按压优先，注入只是后备。** 当你按执行键、点击某个菜单项，或在搜索面板按 Return 时，Kaname 先通过辅助功能直接按那个菜单项；只有没有菜单项可按、或按压被拒时，才把该菜单项的组合键注入前台 App 一次（`CGEvent`，HID event tap），然后结束。它不会回放你输入的内容，只是浏览面板时不会注入任何按键，复制键也完全不注入。这是本 App 唯一合成输入的地方，目的是让你不必去点菜单。
 - **统计最小化。** 仅保存每条 `bundleID|chord` 的使用次数与最近使用时间，按 App 分组，上限 800 条，可在设置中重置；不保存原始按键事件或搜索内容。

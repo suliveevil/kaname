@@ -45,14 +45,24 @@ swiftc … -load-plugin-library "$PLUG/libSwiftUIMacros.dylib" \
 一个决策如果能不依赖 AppKit 表达，就放进 `Core/Pure` 并在那里测试。行契约、列表选中、面板行构建与标题栏布局
 都因此搬了过去；`ShortcutEngine` 已经够大了。
 
+`Core/Pure` 内部按职责分五个目录：`Keys/`（组合键、按键事件、tap 与注入决策）、`Panel/`（面板与 overlay 的
+布局、行、筛选、会话状态）、`Search/`（索引、查询、搜索面板布局、Markdown 导出）、`Config/`（设置模型、配置文件
+扫描器、目录）、`Support/`（诊断、日志、版本、会话管道），`Resources/` 放 `Localizable.xcstrings`。**新文件必须
+落在其中一个目录里**，`scripts/check_pure_layering.py` 会拒绝停在根目录的文件。
+
+这五个目录同属一个 module，编译器不拦跨目录引用，所以方向由 `scripts/check_pure_layering.py` 的基线钉住：
+它统计「A 目录的文件引用 B 目录的类型」的**文件对**数量，只能下降，新增一对就在 CI 失败。降下来之后在同一个
+提交里跑 `python3 scripts/check_pure_layering.py . --update-baseline` 记录。
+
 ## 增删一个设置项
 
 改设置要动 **六处**。漏掉一处，正是本项目文档与测试发生漂移的方式：
 
-1. `Core/Pure/AppSettingsModel.swift` —— 属性连同默认值、`CodingKeys` 里的分支，以及 `init(from:)` 里的一行
+1. `Core/Pure/Config/AppSettingsModel.swift` —— 属性连同默认值、`CodingKeys` 里的分支，以及 `init(from:)` 里的一行
    `decodeIfPresent`。
 2. `UI/Settings/SettingsView.swift` —— 控件，放在它所属的标签页。
-3. `Core/Pure/L10n.swift` —— **两种语言**的标签。
+3. `Core/Pure/Support/L10n.swift` 的 `L10nKey` 加一个 case，并在 `Core/Pure/Resources/Localizable.xcstrings`
+   里补上**两种语言**的译文（`en` 与 `zh-Hans`）。`LocalizationTests` 会证明两边一一对应。
 4. `README.md` 与 `README.zh-CN.md` —— 两种语言的配置表（如果用户可见，功能表也要）。
    `docs/en/` 与 `docs/zh-CN/` 下的同一篇（例如 `docs/en/FAQ.md` 与 `docs/zh-CN/FAQ.md`）。
    每一对都靠手工同步：一次修改要在同一个提交里落到这一对的两半。
@@ -72,6 +82,27 @@ swiftc … -load-plugin-library "$PLUG/libSwiftUIMacros.dylib" \
 - 新的纯逻辑需要测试；新的 AppKit 代码需要在 pull request 里写明你手工怎么验的。
 - `Tests/KanameCoreTests` 是唯一的测试目标。没有 UI 测试目标，所以任何从 `KanameCore` 摸不到的东西
   按定义就是没被测过的——这是又一个把决策留在视图之外的理由。
+
+### 源码守卫
+
+CI 的 `lint` 作业在任何构建开始之前先对源码树跑三个脚本，违规在 Linux 上几秒就报出来，
+不必等 30 分钟的 macOS 构建。
+
+- **`scripts/check_try_optional.py .`** —— `Kaname/` 下留下的每一处 `try?` 都要写进
+  `scripts/try-optional-allowlist.txt` 并附上留下的理由。`try?` 把失败变成 nil，而表示「不存在」的
+  nil 与表示「坏了」的 nil 读起来一模一样。改用 `do`/`catch` 并通过 `Diag` 记日志；某处确实无法记日志时，
+  在同一个提交里把它加进白名单。`try? await Task.sleep(...)` 不需要条目。
+- **`scripts/code-metrics.py . --check`** —— `scripts/code-metrics-baseline.json` 里的数字
+  （超过 80 行的函数、`Core/` 里重复的 5 行块、`try!`、`MainActor.assumeIsolated`、
+  `@unchecked Sendable`、`nonisolated(unsafe)`、`unsafeDowncast`）只许降不许升。
+  某次重构把数字降下来时，跑 `python3 scripts/code-metrics.py . --update-baseline` 并提交新文件；
+  要把数字升上去是一次决定，写进提交信息里。
+- `python3 scripts/code-metrics.py .` 打印整张表，`python3 scripts/code-metrics.py . --json` 输出 JSON。
+- **`scripts/check_status_freshness.py .`** —— `AGENTS.md` 让任何人先读 `docs/*/STATUS.md` 再判断
+  「某功能是否已验证」，所以一份悄悄过期成虚构的 STATUS 比没有更糟。这个脚本要求中英文两份
+  记录的 HEAD 与日期一致、该 commit 仍存在于仓库、落后不超过 10 个提交、日期不超过 14 天。
+  `main` 上用这组阈值；pull request 相对自己的 checkout 衡量（可能合理地落后），用
+  `--max-commits 30 --max-days 30`。改动让 STATUS 的说法失真时，在同一个提交里更新它。
 
 ## 风格
 

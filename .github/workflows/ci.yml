@@ -14,6 +14,57 @@ permissions:
   contents: read
 
 jobs:
+  # Source guards that need no toolchain, so a swallowed error or a longer function fails
+  # in seconds on Linux instead of after a 30-minute macOS build.
+  lint:
+    name: Lint (source guards)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      # Full history: the STATUS guard counts how many commits the recorded HEAD is behind,
+      # which a shallow clone cannot answer.
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # `try?` turns a failure into a nil, and a nil that means "absent" is indistinguishable
+      # from a nil that means "broken". The allowlist is the written record of the sites that
+      # stay, each with its reason; anything new fails here.
+      - name: Swallowed errors stay allowlisted
+        run: python3 scripts/check_try_optional.py .
+
+      # Long functions, duplicated blocks and the places where the compiler is asked to trust
+      # an isolation or a downcast instead of proving it may only go down. Lowering a number
+      # is a deliberate `code-metrics.py . --update-baseline` in the same commit.
+      - name: Code metrics only go down
+        run: python3 scripts/code-metrics.py . --check
+
+      # The pure layer is one module, so nothing stops a file under Keys/ from reaching for a
+      # type under Search/. The baseline is the written record of the crossings that exist;
+      # a new one fails here, and lowering a number is a deliberate
+      # `check_pure_layering.py . --update-baseline` in the same commit.
+      - name: Pure layer crossings only go down
+        run: python3 scripts/check_pure_layering.py . --check
+
+      # AGENTS.md says to read STATUS before deciding whether something is verified, so a
+      # STATUS that has quietly aged into fiction is worse than none at all. On main the
+      # thresholds are the defaults; a pull request is measured against its own checkout,
+      # which may legitimately lag behind, so it gets a looser bound.
+      - name: STATUS has not gone stale
+        run: |
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            python3 scripts/check_status_freshness.py .
+          else
+            python3 scripts/check_status_freshness.py . --max-commits 30 --max-days 30
+          fi
+
   build-and-test:
     name: Build and test (${{ matrix.os }})
     strategy:
@@ -59,6 +110,15 @@ jobs:
             echo "::error title=xcodebuild failed::$summary"
             exit $status
           fi
+
+      # The README screenshots come from the app's own preview fixture, so a mode that stops
+      # producing a window would otherwise surface only the next time someone regenerates the
+      # images by hand. This proves the fixture still works; it deliberately does not commit
+      # what it renders, because `search` is not byte-stable between runs and a diff on every
+      # CI run would say nothing about the code.
+      - name: Preview fixture still renders every README screenshot
+        if: matrix.os == 'macos-15'
+        run: KANAME_APP="$RUNNER_TEMP/dd/Build/Products/Debug/Kaname.app" ./scripts/capture_screenshots.sh --verify
 
       # Debug-only CI would miss anything that only breaks under optimisation, whole-module
       # builds or the Release-only hardening settings.

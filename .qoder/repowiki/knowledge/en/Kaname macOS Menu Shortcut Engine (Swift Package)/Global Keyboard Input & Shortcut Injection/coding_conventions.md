@@ -1,0 +1,5 @@
+- Cross-thread mutable state is guarded by a private `NSLock` accessed exclusively through the `withLock(_:)` helper, so shared properties are never touched directly from either the tap thread or the main actor.
+- Bridge conversions between system flag types (`NSEvent.ModifierFlags`, `CGEventFlags`) and the domain `ModifierSet` are implemented as nonisolated `static` methods on `ModifierSet` rather than view-level helpers, keeping mappings in one place.
+- Asynchronous waiting paths consistently use `Task.sleep(nanoseconds:)` inside try/catch and surface cancellation via `Task.isCancelled` instead of silent fall-throughs, with cancellations reported as `.cancelled` outcomes.
+- System-level errors are surfaced as typed enums (`KeyboardMonitorError`, `ActivationWait`, `Preparation`) carrying `Diag.error`/`Diag.info` side-effects alongside return values rather than throwing up the stack.
+- Popups and dialogs are detected by combining a `CGWindowListCopyWindowInfo` pop-up-menu-level scan with AX attribute reading (`kAXRoleAttribute`, `kAXSubroleAttribute`) on the front window's children, excluding Kaname's own process when appropriate.

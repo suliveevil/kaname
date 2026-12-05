@@ -1,0 +1,9 @@
+{
+  "@unchecked Sendable": 13,
+  "MainActor.assumeIsolated": 14,
+  "core_duplicate_blocks": 5,
+  "functions_over_80_lines": 10,
+  "nonisolated(unsafe)": 17,
+  "try!": 3,
+  "unsafeDowncast": 6
+}

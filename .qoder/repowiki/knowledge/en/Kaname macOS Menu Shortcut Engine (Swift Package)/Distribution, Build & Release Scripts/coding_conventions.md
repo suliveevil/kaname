@@ -1,0 +1,6 @@
+- Each script starts with `#!/usr/bin/env bash` followed immediately by a comment header documenting purpose, arguments and environment variables, then `set -euo pipefail` — every entry point follows this shape.
+- Scripts derive their repository root as `ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"` and `cd "$ROOT"` so they work regardless of cwd.
+- External configuration is read via upper-case environment variables with `${VAR:-default}` defaults (e.g. `KANAME_SIGN_IDENTITY`, `KANAME_NOTARY_PROFILE`, `KANAME_SKIP_DMG`, `KANAME_INSTALL_PATH`, `KANAME_TAP_DIR`, `KANAME_BACKUP_DIR`, `KANAME_BACKUP_KEEP`, `KANAME_SIGNING_KEYCHAIN`, `KANAME_SIGN_PASS_FILE`).
+- Code-signing decisions go through the same lookup chain — try `KANAME_SIGN_IDENTITY` env var → global codesigning keychain → dedicated `kaname-signing.keychain-db` keychain — and fall back to `codesign -` (ad-hoc) when nothing matches.
+- Stable vs ad-hoc identity is distinguished by inspecting `codesign -dvvv` output for the `Authority=` line (`Kaname Local`, `Developer ID Application`, else adhoc) rather than trusting the identity name alone.
+- User-writable state is kept under `$HOME/Library/Application Support/Kaname/...` (backups, signing passphrase, derived data) instead of the repository or `/Applications`.

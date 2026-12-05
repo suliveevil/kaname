@@ -1,0 +1,3 @@
+- Mutable global state is wrapped in a `private final class State: @unchecked Sendable` holding one `NSLock`, accessed exclusively through a `withLock { }` closure rather than explicit lock/unlock pairs.
+- Background-safe types expose `nonisolated enum` / `Sendable` structs containing only pure reads or immutable references (paths, filenames), with isolation documented in the type comment and `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` considered.
+- I/O failure paths degrade silently to `Diag.error(.settings|…)` and never propagate throws up to callers; log messages explain the recovered state (e.g., keeping a corrupted JSON file beside the original).

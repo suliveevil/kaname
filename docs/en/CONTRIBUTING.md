@@ -47,15 +47,30 @@ If a decision can be expressed without AppKit, put it in `Core/Pure` and test it
 row contract, list selection, the panel row builder and the header layout all moved there for
 that reason; `ShortcutEngine` is large enough already.
 
+Inside `Core/Pure` the files are grouped by responsibility: `Keys/` (chords, key events, tap
+and injection decisions), `Panel/` (panel and overlay layout, rows, filters, session state),
+`Search/` (index, query, palette layout, Markdown export), `Config/` (settings model,
+config-file scanners, catalogs) and `Support/` (diagnostics, logging, versions, session
+plumbing), with `Resources/` holding `Localizable.xcstrings`. **A new file belongs in one of
+those directories** — `scripts/check_pure_layering.py` rejects a file left at the root.
+
+The five directories share one module, so the compiler does not stop a file under `Keys/`
+from reaching for a type under `Search/`. The direction is pinned by that script's baseline
+instead: it counts the **file pairs** where a file in one directory references a type in
+another, the count may only go down, and one new pair fails CI. After lowering a number, run
+`python3 scripts/check_pure_layering.py . --update-baseline` in the same commit.
+
 ## Adding or removing a setting
 
 A settings change touches **six** places. Missing one is how this project's documentation and
 tests drifted:
 
-1. `Core/Pure/AppSettingsModel.swift` — the property with its default, the `CodingKeys` case,
+1. `Core/Pure/Config/AppSettingsModel.swift` — the property with its default, the `CodingKeys` case,
    and a `decodeIfPresent` line in `init(from:)`.
 2. `UI/Settings/SettingsView.swift` — the control, on the tab it belongs to.
-3. `Core/Pure/L10n.swift` — the label in **both** languages.
+3. A case in `L10nKey` in `Core/Pure/Support/L10n.swift`, plus the label in **both** languages in
+   `Core/Pure/Resources/Localizable.xcstrings` (`en` and `zh-Hans`). `LocalizationTests` proves
+   the two sides match.
 4. `README.md` and `README.zh-CN.md` — the configuration table in both languages (and the
    feature table if it is user-visible). The same page under `docs/en/` and `docs/zh-CN/`
    (for example `docs/en/FAQ.md` and `docs/zh-CN/FAQ.md`). Every pair is kept in step by hand:
@@ -81,6 +96,32 @@ them onto the prefix — and the documentation had been written from the comment
 - `Tests/KanameCoreTests` is the only test target. There is no UI test target, so anything you
   cannot reach from `KanameCore` is untested by definition — another reason to keep decisions
   out of the views.
+
+### Source guards
+
+The `lint` job runs three scripts over the tree before any build starts, so a violation costs
+seconds on Linux rather than a 30-minute macOS build.
+
+- **`scripts/check_try_optional.py .`** — every `try?` left under `Kaname/` must appear in
+  `scripts/try-optional-allowlist.txt` with the reason it stays. A `try?` turns a failure into a
+  nil, and a nil that means "absent" reads exactly like a nil that means "broken". Write
+  `do`/`catch` and log through `Diag` instead; if a site genuinely cannot log, add it to the
+  allowlist in the same commit. `try? await Task.sleep(...)` needs no entry.
+- **`scripts/code-metrics.py . --check`** — the numbers in
+  `scripts/code-metrics-baseline.json` (functions longer than 80 lines, duplicated 5-line
+  blocks in `Core/`, `try!`, `MainActor.assumeIsolated`, `@unchecked Sendable`,
+  `nonisolated(unsafe)`, `unsafeDowncast`) may only go down. When a refactor lowers one, run
+  `python3 scripts/code-metrics.py . --update-baseline` and commit the new file; raising one
+  is a decision, so it belongs in the commit message.
+- `python3 scripts/code-metrics.py .` prints the whole table, and
+  `python3 scripts/code-metrics.py . --json` prints it as JSON.
+- **`scripts/check_status_freshness.py .`** — `AGENTS.md` tells anyone to read
+  `docs/*/STATUS.md` before deciding whether something is verified, so a STATUS that has quietly
+  aged into fiction is worse than none. The script requires both language files to record the
+  same HEAD and date, that commit to still exist, no more than 10 commits of drift and no more
+  than 14 days of age. `main` uses those thresholds; a pull request is measured against its own
+  checkout, which may legitimately lag, so it runs with `--max-commits 30 --max-days 30`. When a
+  change makes STATUS wrong, update it in the same commit.
 
 ## Style
 

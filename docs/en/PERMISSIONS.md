@@ -18,7 +18,7 @@ symbol names do not.
 | Input Monitoring | **Optional fallback** | [PermissionCenter.swift](../../Kaname/Core/AX/PermissionCenter.swift) checks it with `CGPreflightListenEventAccess()`; used only as a second gate alongside Accessibility | System Settings → Privacy & Security → Input Monitoring → tick Kaname | The app still works without it (Accessibility already covers the session-level tap); it matters only on system versions that gate on Input Monitoring rather than Accessibility |
 | Screen Recording | **Not needed** | No `CGWindowListCreateImage`, no `SCShareableContent`, no screenshot API anywhere in the repository; panel placement uses AX window frames only ([WindowGeometry.swift](../../Kaname/Core/AX/WindowGeometry.swift)) | — | Irrelevant to this app. Screenshot and window capture belong to external tools (see the environment traps in STATUS) |
 | Automation / Apple Events | **Not needed** | No `NSAppleEventsUsageDescription`, no `AEDeterminePermissionToAutomateTarget`; every cross-app action goes through AX | — | — |
-| Full Disk Access | **Not needed** | Only `~/Library/Application Support/Kaname` and an export path the user chooses are read | — | — |
+| Full Disk Access | **Not needed** | Only `~/Library/Application Support/Kaname`, `~/Library/Caches/com.suliveevil.kaname`, `~/Library/Logs/com.suliveevil.kaname` and an export path the user chooses are read | — | — |
 
 Supporting facts:
 
@@ -119,13 +119,13 @@ bundle id and certificate unchanged does not trigger this.
 ## 4. One-line self-check
 
 ```
-codesign -dv --verbose=4 /Applications/Kaname.app && ls "$HOME/Library/Application Support/Kaname/logs"
+codesign -dv --verbose=4 /Applications/Kaname.app && ls "$HOME/Library/Logs/com.suliveevil.kaname"
 ```
 
 - `Authority=Kaname Local`, `flags=0x10000(runtime)` and `TeamIdentifier=not set` are the
   expected values for this round's install; if it reads `Signature=adhoc`, the fallback signing
   was used and the TCC grant may already be void.
-- Logs live in `~/Library/Application Support/Kaname/logs/kaname-YYYY-MM-DD.log`; once
+- Logs live in `~/Library/Logs/com.suliveevil.kaname/kaname-YYYY-MM-DD.log`; once
   **Settings → General → Diagnostics** has logging on, Accessibility and tap decisions are
   written under the `input` and `ui` categories.
 - The authoritative source for whether Accessibility passed is the app's own status in

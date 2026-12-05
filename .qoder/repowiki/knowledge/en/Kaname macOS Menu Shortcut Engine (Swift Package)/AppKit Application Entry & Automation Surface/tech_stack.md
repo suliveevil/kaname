@@ -1,0 +1,1 @@
+AppKit-driven agent app (`.accessory`/`.regular` activation policy); AppleScript/Cocoa scripting via `NSScriptCommand` plus the bundled `Kaname.sdef` dictionary; `NSAppleEventManager` for `kAEGetURL` handling; `@MainActor` isolation with explicit `nonisolated` overrides for scripting hooks.

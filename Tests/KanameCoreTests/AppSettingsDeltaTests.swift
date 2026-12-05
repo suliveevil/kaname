@@ -28,7 +28,10 @@ nonisolated final class AppSettingsDeltaTests: XCTestCase {
     }
 
     /// One mutation per field, each changing exactly one property.
-    private static let mutations: [(name: String, apply: @Sendable (inout AppSettingsSnapshot) -> Void)] = [
+    ///
+    /// Not `private`: `SettingsChangeEffectsTests` drives the same table, so the two tests
+    /// cannot disagree about what "one field changed" means.
+    static let mutations: [(name: String, apply: @Sendable (inout AppSettingsSnapshot) -> Void)] = [
         ("triggerMode", { $0.triggerMode = .hotkey }),
         ("modifierTriggerEnabled", { $0.modifierTriggerEnabled = false }),
         ("hotkeyTriggerEnabled", { $0.hotkeyTriggerEnabled = false }),

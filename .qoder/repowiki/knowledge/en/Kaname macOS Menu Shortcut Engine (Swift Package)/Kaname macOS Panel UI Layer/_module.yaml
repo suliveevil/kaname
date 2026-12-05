@@ -1,0 +1,23 @@
+schema_version: 1
+module_path: ui
+title: Kaname macOS Panel UI Layer
+scope:
+    - Kaname/UI/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: f418c682-11e7-482d-8e92-571dbbbec067
+kk_ordinal: 6
+kk_cards:
+    architecture_design:
+        id: b4ed92e6-820d-4d5e-9c9b-18dc8a7e7eae
+        title: Kaname macOS Panel UI Layer
+    coding_conventions:
+        id: a6fc0351-a011-468c-a3e7-6b11ceb8e5f0
+        title: Kaname macOS Panel UI Layer
+    overview:
+        id: c2f5a423-2d44-40a9-bf7c-20ed7f272ac2
+        title: Kaname macOS Panel UI Layer
+    tech_stack:
+        id: 4488a9b9-87ae-44f1-af9b-795610bd8011
+        title: Kaname macOS Panel UI Layer

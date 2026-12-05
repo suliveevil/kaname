@@ -1,0 +1,1 @@
+`KANAME_KARABINER_CLI` environment variable points `KarabinerBridge.defaultCLIPath` so a test stub can validate write/coalesce behaviour without a real Karabiner install; `isPreviewSession` in `SettingsStore` lets `ShortcutEngine.startPreview` edit settings in memory only, with `beginPreviewSession`/`endPreviewSession` restoring the original snapshot instead of persisting it.

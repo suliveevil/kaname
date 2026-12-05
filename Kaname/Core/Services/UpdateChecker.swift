@@ -45,16 +45,16 @@ final class UpdateChecker: ObservableObject {
             // `Sendable` error in the Swift 6 language mode even though the value never
             // changes.
             guard let self else { return }
+            // `DispatchQueue.main.async` takes a main-actor closure, so the hop itself
+            // establishes the isolation and the handler needs no assertion of its own.
             DispatchQueue.main.async {
-                MainActor.assumeIsolated {
-                    self.handle(
-                        data: data,
-                        response: response,
-                        error: error,
-                        currentVersion: currentVersion,
-                        elapsed: Date().timeIntervalSince(started)
-                    )
-                }
+                self.handle(
+                    data: data,
+                    response: response,
+                    error: error,
+                    currentVersion: currentVersion,
+                    elapsed: Date().timeIntervalSince(started)
+                )
             }
         }
         task?.resume()

@@ -45,10 +45,18 @@ final class UsageStore: ObservableObject {
         if let payload = fileStore.load(Payload.self) {
             statistics = payload.statistics
             favorites = payload.favorites ?? []
-        } else if let data = defaults.data(forKey: Self.storageKey),
-                  let decoded = try? JSONDecoder().decode(UsageStatistics.self, from: data) {
-            Diag.info(.settings, "importing statistics from the 2.0 UserDefaults blob")
-            statistics = decoded
+        } else if let data = defaults.data(forKey: Self.storageKey) {
+            do {
+                let decoded = try JSONDecoder().decode(UsageStatistics.self, from: data)
+                Diag.info(.settings, "importing statistics from the 2.0 UserDefaults blob")
+                statistics = decoded
+            } catch {
+                Diag.error(.settings, """
+                    the 2.0 UserDefaults statistics blob could not be decoded \
+                    (\(error.localizedDescription)); starting from zero
+                    """)
+                statistics = UsageStatistics()
+            }
         } else {
             statistics = UsageStatistics()
         }

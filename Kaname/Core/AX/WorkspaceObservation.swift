@@ -15,18 +15,14 @@ final class WorkspaceObservation {
     /// service cannot subscribe twice by being started twice.
     var isRunning: Bool { !observers.isEmpty }
 
-    func observe(_ names: [NSNotification.Name], handler: @escaping @MainActor () -> Void) {
+    func observe(_ names: [NSNotification.Name], handler: @escaping @MainActor @Sendable () -> Void) {
         let center = NSWorkspace.shared.notificationCenter
         for name in names {
-            // The block must be `@Sendable`; the handler is main-actor isolated, which is
-            // what makes the hop back sound — `queue: .main` already delivers it there.
-            observers.append(center.addObserver(forName: name, object: nil, queue: .main) { _ in
-                MainActor.assumeIsolated { handler() }
-            })
+            observers.append(MainActorDelivery.observe(name, center: center, handler: handler))
         }
     }
 
-    func observe(_ name: NSNotification.Name, handler: @escaping @MainActor () -> Void) {
+    func observe(_ name: NSNotification.Name, handler: @escaping @MainActor @Sendable () -> Void) {
         observe([name], handler: handler)
     }
 

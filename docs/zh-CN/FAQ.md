@@ -254,7 +254,7 @@ macOS 的**安全输入**开着。密码框、登录窗口与部分终端刻意�
 
 - **只重置统计：** **设置 → 统计** 里的**重置统计**。
 - **重置全部设置：** **设置 → 统计** 里的**恢复默认**，或退出 Kaname 并删除 `settings.json`。
-- **删除一切：** 退出 Kaname，把整个 `~/Library/Application Support/Kaname` 拖进废纸篓。
+- **删除一切：** 退出 Kaname，把 `~/Library/Application Support/Kaname`（设置与统计）、`~/Library/Caches/com.suliveevil.kaname`（菜单与冲突缓存）与 `~/Library/Logs/com.suliveevil.kaname`（日志与崩溃报告）都拖进废纸篓。
 
 v2.1.0 首次启动会迁移旧的 UserDefaults 数据（包括 1.x 的 `com.suliveevil.kaname` 域），只做一次。之后旧 defaults 原样留着；可用 `defaults delete com.suliveevil.kaname` 与 `defaults delete com.suliveevil.kaname` 删除。
 

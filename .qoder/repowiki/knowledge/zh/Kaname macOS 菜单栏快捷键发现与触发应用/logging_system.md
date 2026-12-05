@@ -15,6 +15,10 @@
 | `Kaname/Core/Pure/DiagModel.swift` | 级别枚举 `DiagLevel`、标签枚举 `DiagTag`、`ActionRecord` 最近操作镜像模型 |
 | `Kaname/Core/Pure/LogLevelFilter.swift` | 文件日志的级别过滤（默认 info+，debug/verbose 需显式开启） |
 | `Kaname/Core/Pure/LogRotationPolicy.swift` | 日志文件名、按日滚动判定、7 天保留、20 MB 总量上限、单文件 5 MB 降速阈值 |
+| `Kaname/Core/Engine/SearchSession.swift` | 搜索会话，通过 `Diag.info(.ui, ...)` 报告搜索结果收敛与 resize 调度；把 `searchKeyStyle` 传入 `RowRunner.run/refuseRestricted` 以对齐日志和剪贴板显示 |
+| `Kaname/Core/Engine/PanelSession.swift` | 面板会话：在 `.noticeRestricted` 路径与行运行路径把自身 `keyStyle` 传给 `RowRunner` |
+| `Kaname/Core/Engine/RowRunner.swift` | 行执行器：`run(_:rowID:element:origin:target:style:searchTarget:)` 与 `refuseRestricted(_:style:)` 使用调用方表面的 `KeyFormatter.Style` 生成消息/剪贴板内容 |
+| `Kaname/Core/Engine/ShortcutEngine.swift` | `displayName(of:style:)` 新增可选样式参数，由调用方决定热键名渲染形式 |
 | `Kaname/App/AutomationSupport.swift` | AppleScript / URL 自动化入口中拒绝未知命令时经 `Diag.warning(.ui, ...)` 记录日志 |
 | `Tests/KanameCoreTests/LogLevelFilterTests.swift` | 级别过滤单元测试 |
 | `Tests/KanameCoreTests/LogRotationPolicyTests.swift` | 滚动与清理策略单元测试 |
@@ -97,11 +101,22 @@ yyyy-MM-dd HH:mm:ss.SSS <level_char> <tag.keyword> <sanitized_message>
 
 应用启动时在 `AppDelegate`/`Main.swift` 中调用 `Diag.configure(enabled: Bool, verbose: Bool, store: FileLogStore)`，或通过 `applySettings(AppSettingsSnapshot)` 从设置中动态启用/禁用。`ActionRecorder` 通过 `Diag.action(name,target:)` 记录最近操作镜像，用于崩溃报告；该调用在 `isEnabled` 为假时短路返回，不进入 ActionRecorder。
 
-### 3.9 自动化入口的日志集成
+### 3.9 引擎层面日志与显示风格的解耦
+
+`RowRunner.run(_:rowID:element:origin:target:style:searchTarget:)` 和 `RowRunner.refuseRestricted(_:style:)` 接收一个 `KeyFormatter.Style` 参数，来源是调用方表面的 `state.settings.keyStyle`（`PanelSession` 与 `SearchSession` 各自传入）。这保证了：
+
+- Toast 提示、剪贴板副本、以及调试日志里的快捷方式文本**来自同一个渲染路径**。
+- 调试日志刻意保留 `symbols`（而非随设置切换成 words 等），因为日志行通常是要和其他日志行逐字对比的；注释写明“a style chosen in Settings must not change what a diagnostic says”。
+- `ShortutEngine.displayName(of:item:style:)` 同理改为接受 `style`，避免调色板用 `words` 却引用了符号风格的热键名。
+- `SearchSession.refreshSearch()` 同时把 `searchKeyStyle` 传递给 `RowRunner.run` / `RowRunner.refuseRestricted`，并把 `searchKeyStyle` 用作 corpusKey 的一部分（因为 corpus 索引渲染后的快捷方式，样式变化必须重建 corpus），还新增了 `scheduleSearchResize()` 在结果收敛后异步请求 panel resize（等待 280 ms，取消已有 task，避免用户输入过程中窗口乱跳）。
+
+注意：此处改变的是“日志/剪贴板/提示框三者显示的快捷方式外观一致”这一契约，`Diag` 门面本身、日志级别与文件滚动策略均未变化。
+
+### 3.10 自动化入口的日志集成
 
 新增的 AppleScript / URL 自动化入口（`AutomationSupport.swift`）在拒绝未知命令时通过 `Diag.warning(.ui, "automation: rejected unknown AppleScript command '\(name)'")` 记录，确保外部可脚本化入口的行为也可被诊断系统捕获，而不绕过 `Diag` 门面。
 
-### 3.10 设计系统与日志的关系
+### 3.11 设计系统与日志的关系
 
 Kaname 的 UI 设计原语（`UI/Design/MarqueeText.swift` 等）构成独立的 design 层，不包含任何诊断输出。`MarqueeText` 负责滚动文本动画及其与 `accessibilityReduceMotion` 的协作，与日志系统无耦合——日志系统的关注点是进程级可观测性，而非视图层的可访问性或动画行为。
 
@@ -117,6 +132,8 @@ Kaname 的 UI 设计原语（`UI/Design/MarqueeText.swift` 等）构成独立的
 - **日志不能抛出或传播错误**：`FileLogStore` 和 `Diag` 的设计注释均声明 failure 是 no-op，避免“日志自身把应用搞崩”。
 - **每个 `Diag` 调用都必须带 `DiagTag`**：标签决定 `os.Logger` 的 category，也是文件日志行中的结构化字段（`[tag.keyword]`）。
 - **级别与 tag 的单元测试存在**：`LogLevelFilterTests.swift`、`LogRotationPolicyTests.swift` 覆盖核心决策分支。
+- **引擎侧日志/剪贴板/Toast 显示的快捷方式必须采用调用方表面的 `KeyFormatter.Style`**：`RowRunner.run(_:...:style:)` 与 `RowRunner.refuseRestricted(_:style:)` 的参数来源分别是 `PanelSession.state.settings.keyStyle` 与 `SearchSession.state.settings.searchKeyStyle`；`RowRunner.run` 中的调试日志刻意不跟随该 style，保持 `symbols` 以利于跨日志对比。
+- **搜索 corpusKey 必须包含 `searchKeyStyle`**：`SearchSession.refreshSearch()` 用 `state.settings.searchKeyStyle.rawValue` 拼接 corpusKey，注释写明“corpus indexes the rendered chord, so a style change must rebuild it”。
 
 ## 5. 相关测试文件
 

@@ -1,0 +1,6 @@
+- Heavy `@MainActor @Observable` objects expose their data as plain `var`s with `didSet` observers that trigger side effects through injected callback closures rather than calling engine methods directly.
+- Async background work is tracked with named `Task?` properties that are cancelled before starting a new run (see cross-app scan refresh, catalog reload, panel completion).
+- Expensive results are memoised as `(key: <input hash>, value)` tuples keyed by the inputs they depend on, invalidated whenever those inputs change.
+- Cross-module coordination between `Core` and the App layer uses `@escaping () -> T` closure parameters (e.g. `dismissPanel`, `frontmost`, `isPreviewing`, `publishInputState`) instead of direct imports, keeping Core framework-free of UI layers.
+- Lifecycle-owned work groups use `@lazy var` property initializers on `ShortcutEngine` so collaborators can reference the host without creating an order-of-initialization cycle.
+- Long-running operations publish incremental results through `EngineState` fields (e.g. `crossAppConflicts`, `panelFilterCorpus`) rather than returning them, letting the UI rebind reactively.

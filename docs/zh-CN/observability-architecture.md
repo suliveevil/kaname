@@ -81,10 +81,10 @@
 │  CrashReporter(异常处理器 + 信号处理器 + 哨兵)                       │
 │  DiagnosticsExporter(zip 打包, 用户手动触发)                        │
 └────────────────────────────────────────────────────────────────────┘
-          ▼ 文件落点 ~/Library/Application Support/Kaname/
-             logs/    kaname-YYYY-MM-DD.log
-             logs/    session.active           (意外退出哨兵)
-             logs/    last-actions.json        (RingBuffer 磁盘镜像)
+          ▼ 文件落点 ~/Library/Logs/com.suliveevil.kaname/
+             kaname-YYYY-MM-DD.log
+             session.active           (意外退出哨兵)
+             last-actions.json        (RingBuffer 磁盘镜像)
              crash/   kaname-crash-YYYYMMDD-HHMMSS-signal.partial   (信号现场)
              crash/   kaname-crash-YYYYMMDD-HHMMSS-SIGSEGV.json     (下次启动补全)
              crash/   kaname-crash-YYYYMMDD-HHMMSS-exception.json   (NSException 当场写)
@@ -105,11 +105,10 @@
 ### 文件布局与命名
 
 ```
-~/Library/Application Support/Kaname/
-├── logs/
-│   ├── kaname-2026-10-23.log               # 行格式见下
-│   ├── session.active                        # 启动写、正常退出删；残留 = 意外退出
-│   └── last-actions.json                     # ActionRecorder 的 30 条磁盘镜像
+~/Library/Logs/com.suliveevil.kaname/
+├── kaname-2026-10-23.log               # 行格式见下
+├── session.active                        # 启动写、正常退出删；残留 = 意外退出
+├── last-actions.json                     # ActionRecorder 的 30 条磁盘镜像
 └── crash/
     ├── kaname-crash-20261023-141522-signal.partial      # 信号现场，handler 内 open/write
     ├── kaname-crash-20261023-141522-SIGSEGV.json        # 下次启动补全后，按信号名命名

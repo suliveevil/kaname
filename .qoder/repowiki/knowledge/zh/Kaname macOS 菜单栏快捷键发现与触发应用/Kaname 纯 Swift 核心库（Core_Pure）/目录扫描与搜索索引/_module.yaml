@@ -16,7 +16,9 @@ scope:
     - Kaname/Core/Pure/SkhdScanner.swift
 source_files: []
 depends_on: []
-related_to: []
+related_to:
+    - path: core_pure/scan_gates_state
+      reason: 目录扫描器产出 BindingItem 列表，再由 ConflictDetector、ScanGate 在同一批次内做冲突检测与请求门控。
 kk_module_id: 3da7999b-174e-408c-b4ce-67b11b53fa20
 kk_ordinal: 3
 kk_cards:
