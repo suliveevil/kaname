@@ -24,33 +24,41 @@ nonisolated enum PanelColumnFill {
     /// reordered. If `capacity` cannot hold the page across the columns it falls back to an
     /// even split — that is the old shape, and it is the shape that never loses a row.
     static func split<T>(_ rows: [T], into columns: Int, capacity: Int) -> [[T]] {
-        let count = max(1, columns)
-        guard !rows.isEmpty else { return Array(repeating: [], count: count) }
-        let limit = max(1, capacity)
-        guard rows.count <= count * limit else { return evenSplit(rows, into: count) }
-
+        let sizes = counts(rows.count, into: columns, capacity: capacity)
         var result: [[T]] = []
+        result.reserveCapacity(sizes.count)
+        var start = 0
+        for size in sizes {
+            result.append(Array(rows[start..<(start + size)]))
+            start += size
+        }
+        return result
+    }
+
+    /// How many rows each column takes, without needing the rows themselves.
+    ///
+    /// The same arithmetic `split` uses, so a caller that only measures the page — the
+    /// window's height, `PanelPageFlow` — cannot drift from the one that draws it.
+    static func counts(_ rowCount: Int, into columns: Int, capacity: Int) -> [Int] {
+        let count = max(1, columns)
+        guard rowCount > 0 else { return Array(repeating: 0, count: count) }
+        let limit = max(1, capacity)
+        guard rowCount <= count * limit else { return evenCounts(rowCount, into: count) }
+
+        var result: [Int] = []
         result.reserveCapacity(count)
         var start = 0
         for _ in 0..<count {
-            let end = min(rows.count, start + limit)
-            result.append(Array(rows[start..<end]))
+            let end = min(rowCount, start + limit)
+            result.append(end - start)
             start = end
         }
         return result
     }
 
-    private static func evenSplit<T>(_ rows: [T], into count: Int) -> [[T]] {
-        let base = rows.count / count
-        let remainder = rows.count % count
-        var result: [[T]] = []
-        result.reserveCapacity(count)
-        var start = 0
-        for index in 0..<count {
-            let height = base + (index < remainder ? 1 : 0)
-            result.append(Array(rows[start..<(start + height)]))
-            start += height
-        }
-        return result
+    private static func evenCounts(_ rowCount: Int, into count: Int) -> [Int] {
+        let base = rowCount / count
+        let remainder = rowCount % count
+        return (0..<count).map { base + ($0 < remainder ? 1 : 0) }
     }
 }

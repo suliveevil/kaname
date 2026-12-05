@@ -1,0 +1,27 @@
+schema_version: 1
+module_path: tests
+title: KanameCore 单元测试套件
+scope:
+    - Tests/KanameCoreTests/
+source_files: []
+depends_on: []
+related_to:
+    - path: core_pure/scan_gates_state
+      reason: tests 校验菜单扫描管线中的门控、分页与 ConflictDetector 逻辑，直接依赖 ScanGates 值类型
+    - path: core_pure/key_event_routing
+      reason: tests 通过 XCTest 覆盖 KeyEvent、PanelState、BindingItem 等纯子模块的行为契约
+kk_module_id: 6c76911b-b692-4748-af81-28fdae65b147
+kk_ordinal: 10
+kk_cards:
+    architecture_design:
+        id: e5bae093-a89d-4d35-b2f4-92bda58b0e79
+        title: KanameCore 单元测试套件
+    coding_conventions:
+        id: c7c733a7-ec6a-43ea-a993-1c514e9b815b
+        title: KanameCore 单元测试套件
+    overview:
+        id: 0bcb80e8-f6ae-439c-8c1b-38c130a64d39
+        title: KanameCore 单元测试套件
+    tech_stack:
+        id: 00d33c39-b16e-4452-a110-92b37f46fc59
+        title: KanameCore 单元测试套件

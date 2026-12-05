@@ -4,7 +4,7 @@ import XCTest
 nonisolated final class PagingSettingsTests: XCTestCase {
     func testDefaultAndSchemaVersion() {
         XCTAssertEqual(AppSettingsSnapshot().pagingPairs, [.semicolonQuote])
-        XCTAssertEqual(AppSettingsSnapshot.currentSchemaVersion, 12)
+        XCTAssertEqual(AppSettingsSnapshot.currentSchemaVersion, 13)
     }
 
     /// A v7 file has no `pagingPairs`; decoding applies the default without a migration step.

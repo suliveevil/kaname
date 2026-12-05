@@ -1,0 +1,39 @@
+schema_version: 1
+module_path: core_pure/settings_policies
+title: 设置模型与纯策略枚举
+scope:
+    - Kaname/Core/Pure/AppSettingsModel.swift
+    - Kaname/Core/Pure/EnginePhase.swift
+    - Kaname/Core/Pure/EnginePolicy.swift
+    - Kaname/Core/Pure/FavoritesPolicy.swift
+    - Kaname/Core/Pure/InjectionTargetPolicy.swift
+    - Kaname/Core/Pure/MenuCachePolicy.swift
+    - Kaname/Core/Pure/MenuContentPolicy.swift
+    - Kaname/Core/Pure/MenuShortcutModifiers.swift
+    - Kaname/Core/Pure/NumericSettingInput.swift
+    - Kaname/Core/Pure/OutsideClickPolicy.swift
+    - Kaname/Core/Pure/PermissionGuideFlight.swift
+    - Kaname/Core/Pure/PermissionGuidePlacement.swift
+    - Kaname/Core/Pure/PermissionGuideState.swift
+    - Kaname/Core/Pure/RecordingPolicy.swift
+    - Kaname/Core/Pure/RestrictedActionPolicy.swift
+    - Kaname/Core/Pure/SettingsPaneProbe.swift
+    - Kaname/Core/Pure/SettingsPayload.swift
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: fb073b8b-689f-43aa-9f4b-1ea17d6132b7
+kk_ordinal: 5
+kk_cards:
+    architecture_design:
+        id: 9a840794-1fcb-4105-8c81-482c9efa6f4c
+        title: 设置模型与纯策略枚举
+    coding_conventions:
+        id: c2c59e8a-3cfc-4d9f-b54c-e7f33e74fc47
+        title: 设置模型与纯策略枚举
+    overview:
+        id: a41a839e-1dd8-4d71-a551-714adc3a4df8
+        title: 设置模型与纯策略枚举
+    tech_stack:
+        id: 6e6e15f1-eaab-4712-b900-e7902677b965
+        title: 设置模型与纯策略枚举

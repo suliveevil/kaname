@@ -1863,10 +1863,19 @@ final class ShortcutEngine: ObservableObject {
     /// The row's name. macOS reports some system hotkeys without one, and the placeholder it
     /// leaves behind ("—") also means "no keyboard shortcut" a few rows down, so the chord
     /// stands in for the missing name wherever a title is drawn.
-    func displayName(of item: BindingItem) -> String {
+    ///
+    /// The style is a parameter because the two surfaces have their own: a palette set to
+    /// `words` must not name a hotkey with glyphs just because the hint panel uses glyphs.
+    /// Callers that belong to neither surface — the settings window's own rows — pass the
+    /// hint panel's style, which is what they showed before the split.
+    func displayName(of item: BindingItem, style: KeyFormatter.Style) -> String {
         guard item.title == DescriptionCleaner.placeholder else { return item.title }
-        let rendered = KeyFormatter.render(item.chord, style: state.settings.keyStyle)
+        let rendered = KeyFormatter.render(item.chord, style: style)
         return rendered.isEmpty ? item.title : rendered
+    }
+
+    func displayName(of item: BindingItem) -> String {
+        displayName(of: item, style: state.settings.keyStyle)
     }
 
     // MARK: - Live shortcut test

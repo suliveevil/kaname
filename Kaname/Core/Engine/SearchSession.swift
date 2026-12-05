@@ -99,6 +99,8 @@ final class SearchSession {
     func hideSearch() {
         state.searchRunTask?.cancel()
         state.searchRunTask = nil
+        state.searchResizeTask?.cancel()
+        state.searchResizeTask = nil
         state.search.isVisible = false
         presenters.panel.closeSearch()
         scheduleCursorReturn()
@@ -193,6 +195,7 @@ final class SearchSession {
             element: element,
             origin: .search,
             target: injectionTarget,
+            style: state.settings.searchKeyStyle,
             searchTarget: targetApp
         )
     }
@@ -212,7 +215,7 @@ final class SearchSession {
         case .noticeRestricted:
             // Same notice and same copy as the panel's click and run key; the palette stays
             // open because closing it would look like the shortcut ran.
-            rowRunner.refuseRestricted(item)
+            rowRunner.refuseRestricted(item, style: state.settings.searchKeyStyle)
             return false
         case .noticeUnsupportedSource:
             presenters.notices.showNotice(
@@ -297,9 +300,26 @@ final class SearchSession {
         return MarkdownExporter.render(
             appName: title,
             items: items,
-            style: state.settings.keyStyle,
+            style: state.settings.searchKeyStyle,
             language: localization.language
         )
+    }
+
+    /// The palette is as wide as its results need, so a new result set can ask the window to
+    /// move. Not per keystroke: a window that jumps while the user is typing is worse than a
+    /// window that is a little too wide, so the engine waits for the list to settle first.
+    ///
+    /// The palette's own opening does not go through here — `openSearch` refreshes before
+    /// the palette is visible, and `presentSearch` sizes the window from the results it
+    /// finds.
+    private func scheduleSearchResize() {
+        guard state.search.isVisible else { return }
+        state.searchResizeTask?.cancel()
+        state.searchResizeTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 280_000_000)
+            guard !Task.isCancelled, let self, self.state.search.isVisible else { return }
+            self.presenters.panel.resizeSearch()
+        }
     }
 
     /// Internal for `PreviewScenarios`, which drives the palette without a text field.
@@ -325,11 +345,13 @@ final class SearchSession {
             String(state.configBindings.count),
             String(state.configScan.scannedAt.timeIntervalSince1970),
             String(state.settings.showConfigToolsInPanel),
-            state.settings.keyStyle.rawValue,
+            // The palette's own key style, not the hint panel's: the corpus indexes the
+            // rendered chord, so a style change must rebuild it.
+            state.settings.searchKeyStyle.rawValue,
             localization.language.rawValue
         ].joined(separator: "|")
         if state.searchCorpus == nil || state.searchCorpusKey != corpusKey {
-            state.searchCorpus = SearchCorpus(items: items, style: state.settings.keyStyle)
+            state.searchCorpus = SearchCorpus(items: items, style: state.settings.searchKeyStyle)
             state.searchCorpusKey = corpusKey
         }
         // A query that spells out a combo gets a direct answer about who owns it, even when
@@ -368,6 +390,20 @@ final class SearchSession {
             results.append(contentsOf: favorites)
         }
         results = state.favoritesPolicy.pinningFavoritesFirst(results) { usageStore.isFavorite($0.usageKey) }
+        // The palette's own order. `byRelevance` is `nil` here and leaves the ranking alone;
+        // the two overrides reuse the panel's ordering rules, so "by modifier" cannot mean
+        // two things. Applied after pinning, so a favourite stays on top whichever order is
+        // chosen — pinning is a rule about favourites, not about the sort.
+        if let order = state.settings.searchOrder.panelOrder {
+            results = order.sorted(results)
+            results = state.favoritesPolicy.pinningFavoritesFirst(results) { usageStore.isFavorite($0.usageKey) }
+        }
+        // The shared per-group cap, after ordering: the cap keeps each group's first rows in
+        // whatever order is on screen, so it has to run last or it would cut the wrong ones.
+        results = SearchResultLimits.cappedPerGroup(
+            results,
+            maxItemsPerPage: state.settings.maxItemsPerPage
+        )
         state.search.results = results
         if state.search.scopeAppID == nil {
             if state.isCatalogLoading {
@@ -384,6 +420,7 @@ final class SearchSession {
         // The first match is always selected.
         state.search.selection = 0
         state.search.scrollRequest &+= 1
+        scheduleSearchResize()
         if isPreviewing() {
             // A screenshot cannot show which app's list it is showing; this line can.
             Diag.info(.ui, """

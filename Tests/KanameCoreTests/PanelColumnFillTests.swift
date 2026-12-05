@@ -62,4 +62,20 @@ nonisolated final class PanelColumnFillTests: XCTestCase {
         // 空页。
         XCTAssertEqual(PanelColumnFill.split([Int](), into: 3, capacity: 13), [[], [], []])
     }
+
+    /// `counts` 是 `split` 的同一套算术，只是不需要行本身：`PanelPageFlow` 靠它量窗口高度，
+    /// 量出来的必须和画出来的逐列一致。
+    func testCountsMatchTheSplitTheyMeasure() {
+        for count in 0...53 {
+            for columns in 0...4 {
+                for capacity in [0, 1, 2, 3, 5, 13, 31, 60] {
+                    XCTAssertEqual(
+                        PanelColumnFill.counts(count, into: columns, capacity: capacity),
+                        PanelColumnFill.split(Array(0..<count), into: columns, capacity: capacity).map(\.count),
+                        "count \(count) columns \(columns) capacity \(capacity)"
+                    )
+                }
+            }
+        }
+    }
 }

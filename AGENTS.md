@@ -13,6 +13,16 @@ Kaname 是 macOS 菜单栏快捷键浏览器：Swift 6（strict concurrency，�
 其余源码只进 Xcode target。决策能脱离 AppKit 表达就放进 `Core/Pure`，只有那里测得到。日志只走 `Diag`，不用 `print`。
 编译参数改动要同步三处：Xcode target（Debug 与 Release 各写一遍）、`scripts/build_swiftc.sh`、`Package.swift`。
 
+### 界面设计原则
+- **搜索面板的宽度由结果内容决定，查询框在其中占 20 到 60 个字符。** 60 字符是上限不是下限：
+  面板宽度取结果行宽度的第 90 百分位，夹在 `HeaderLayout.searchMinimumWidth`（查询框 20 字符 × 7 pt ＋ 框内 64 pt ＋ 标题栏其余 516 pt ＝ 720 pt）
+  与 `HeaderLayout.searchMaximumWidth`（60 字符，同一套 chrome ＝ 1000 pt）之间，查询框吃掉标题栏剩下的全部空间。
+  行宽由 AppKit 测量（`SearchRowMetrics`），拿到数字之后的决定在 `SearchPaletteWidth`；`SearchResultRow` 用同一组常量绘制，
+  所以窗口和行不会各算各的。超长标题交给 `MarqueeText` 悬停滚动，不把面板撑满；变化不足 12 pt 不动窗口，引擎防抖 280 ms 后才重排。
+  改标题栏、查询框或面板宽度时，这几个数要一起改；`Tests/KanameCoreTests/HeaderLayoutTests.swift` 与 `SearchPaletteWidthTests.swift` 断言它们的关系。
+- **一页的卡片流进同一套列网格，不各占一整行。** 每张卡片只占它的行数需要的列数，下一张接着后面的列排；放不下的换到下一带。
+  窗口高度与画出来的布局共用 `PanelPageFlow`，空出来的列对半分到两侧。
+
 ## 构建、测试与验证
 - 测试：`swift test --disable-sandbox`。沙箱内不加参数会直接报 `sandbox_apply: Operation not permitted`，不是卡住等结果。
 - 构建/安装：`scripts/install.sh` → `scripts/build_release.sh`（xcodebuild），失败自动回退

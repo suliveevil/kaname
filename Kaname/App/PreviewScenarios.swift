@@ -51,6 +51,7 @@ extension ShortcutEngine {
         case "settings-trigger": return .trigger
         case "settings-conflicts": return .conflicts
         case "settings-about": return .about
+        case "settings-appearance": return .appearance
         default: return .general
         }
     }
@@ -63,9 +64,10 @@ extension ShortcutEngine {
 
     /// Some panes (statistics, conflicts, and General once its lists are populated) are taller
     /// than the default preview window, and a screenshot only sees what is laid out. The
-    /// diagnostics mode belongs here too: its folded group is long once it is open.
+    /// diagnostics mode belongs here too: its folded group is long once it is open. So does
+    /// the appearance page, which now carries three groups instead of one.
     private static func previewSettingsIsTall(_ mode: String) -> Bool {
-        ["settings-ranking", "settings-statistics", "settings-conflicts", "settings-diagnostics", "settings-tall"].contains(mode)
+        ["settings-ranking", "settings-statistics", "settings-conflicts", "settings-diagnostics", "settings-tall", "settings-appearance"].contains(mode)
     }
 
     /// Screenshot runs must not depend on the machine's own settings or language. The
@@ -86,6 +88,13 @@ extension ShortcutEngine {
         }
         settingsStore.settings.maxItemsPerPage = 24
         settingsStore.settings.panelPlacement = .coverWindow
+        // The default capture covers the whole visible frame, which hides how the panel
+        // sizes itself: a capture that shows the window at its natural height needs
+        // `besideWindow`, the placement that takes `OverlayMetrics.size` as it is.
+        if let raw = ProcessInfo.processInfo.environment["KANAME_PREVIEW_PLACEMENT"],
+           let placement = PanelPlacement(rawValue: raw) {
+            settingsStore.settings.panelPlacement = placement
+        }
         // Pinned dark: the generated previews are compared by eye and by test, so they must
         // not change with the machine's appearance.
         settingsStore.settings.panelTheme = .dark
@@ -135,12 +144,20 @@ extension ShortcutEngine {
         state.crossAppConflicts = state.conflicts.map { $0.scoped(to: $0.appBundleIDs.sorted().first) }
 
         switch mode {
-        case "settings", "settings-trigger", "settings-ranking", "settings-statistics", "settings-conflicts", "settings-diagnostics", "settings-tall", "settings-about":
+        case "settings", "settings-trigger", "settings-ranking", "settings-statistics", "settings-conflicts", "settings-diagnostics", "settings-tall", "settings-about", "settings-appearance":
             // The ranking page is long; give the ranking variant room to show the conflicts block.
             let window = NSWindow(
                 // Matches `SettingsView`'s minimum and the real window: the sidebar needs
-                // the 40 pt the old 680-wide screenshot area never had.
-                contentRect: NSRect(x: 0, y: 0, width: 720, height: Self.previewSettingsIsTall(mode) ? 1500 : 600),
+                // the 40 pt the old 680-wide screenshot area never had. `KANAME_PREVIEW_HEIGHT`
+                // overrides it so a capture can reproduce a short window — row compression
+                // only shows up when the page does not fit.
+                contentRect: NSRect(
+                    x: 0,
+                    y: 0,
+                    width: 720,
+                    height: ProcessInfo.processInfo.environment["KANAME_PREVIEW_HEIGHT"].flatMap(Int.init)
+                        ?? (Self.previewSettingsIsTall(mode) ? 1500 : 600)
+                ),
                 styleMask: [.titled, .closable],
                 backing: .buffered,
                 defer: false

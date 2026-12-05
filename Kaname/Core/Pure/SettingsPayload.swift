@@ -46,6 +46,11 @@ nonisolated enum SettingsMigrator {
     /// v11 adds `karabinerPanelSignalEnabled`: no step for the same reason — a v10 file has
     /// no key and the default (`true`) applies, and a build that never wrote the variable
     /// leaves nothing stale behind.
+    /// v13 splits the layout settings between the two surfaces. `searchPlacement` and
+    /// `searchOrder` need no step — their defaults (`coverWindow`, `byRelevance`) are what
+    /// the palette already did — but the key style and key position are copied, because the
+    /// palette used to read the hint panel's two values and a file that stored `words` would
+    /// otherwise come back with a symbols palette nobody chose.
     static func migrate(_ payload: SettingsPayload) -> AppSettingsSnapshot {
         var settings = payload.settings
         // v3 stored the old default pair (↩ runs, ⌘↩ copies). Only that exact pair moves:
@@ -90,6 +95,14 @@ nonisolated enum SettingsMigrator {
         // as the file has it: the two switches are independent.
         if payload.schemaVersion < 9 {
             settings.showConfigToolsInPanel = false
+        }
+        // v13: the palette inherits the hint panel's key style and key position, so an
+        // install that changed either keeps the palette it had. Only a file written before
+        // the split takes this branch — a v13 file's own `searchKeyStyle` is the user's
+        // choice and must survive a re-migration.
+        if payload.schemaVersion < 13 {
+            settings.searchKeyStyle = settings.keyStyle
+            settings.searchKeyPosition = settings.keyPosition
         }
         settings.triggerMode = nil
         return settings.normalized()

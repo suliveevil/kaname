@@ -1,0 +1,23 @@
+schema_version: 1
+module_path: core_input
+title: 全局键盘输入与快捷键注入
+scope:
+    - Kaname/Core/Input/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 82832ea6-7a99-4a6d-9162-2ad2b7313db0
+kk_ordinal: 3
+kk_cards:
+    architecture_design:
+        id: 807918ff-1fd0-43fe-82a0-79492c8296dd
+        title: 全局键盘输入与快捷键注入
+    coding_conventions:
+        id: f41754fd-082e-45ec-abf3-02d8d6ee8d47
+        title: 全局键盘输入与快捷键注入
+    overview:
+        id: 6a82bf86-e75d-4f18-8a93-61ed597d49a0
+        title: 全局键盘输入与快捷键注入
+    tech_stack:
+        id: 1e6a9e14-eee9-4f48-9719-bc9232b27a0d
+        title: 全局键盘输入与快捷键注入

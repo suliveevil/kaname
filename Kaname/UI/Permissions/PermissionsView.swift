@@ -20,7 +20,9 @@ struct PermissionsView: View {
             footer
         }
         .padding(20)
-        .frame(width: 740, height: 380)
+        // Taller than it was: the accessibility card now carries its three reasons on three
+        // lines instead of truncating the third, and the window has to hold them.
+        .frame(width: 740, height: 420)
         .background(Color(nsColor: .windowBackgroundColor))
     }
 
@@ -75,10 +77,14 @@ private struct PermissionCardView: View {
         }
     }
 
-    /// The card's reasons as one flowing line; two lines of it fit the strip, and the
-    /// full text rides along as a tooltip so nothing is lost to the tighter layout.
-    private var details: String {
-        permission.presentation.detailKeys.map { localization.text($0) }.joined(separator: "  ·  ")
+    /// The card's reasons, one line each.
+    ///
+    /// They used to be joined into one paragraph and capped at two lines, which cut the
+    /// third reason in half — "…when you run a m…" — and the sentence that explains what
+    /// the run key does was the one the reader could not finish. Each reason is a sentence
+    /// of its own, so it gets a line of its own and nothing is truncated.
+    private var detailLines: [String] {
+        permission.presentation.detailKeys.map { localization.text($0) }
     }
 
     var body: some View {
@@ -102,12 +108,15 @@ private struct PermissionCardView: View {
                         .background(Capsule().fill(permission.policy.isRequired ? Theme.warning.opacity(0.16) : Color.secondary.opacity(0.12)))
                         .foregroundStyle(permission.policy.isRequired ? Theme.warning : .secondary)
                 }
-                Text(details)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .help(details)
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(Array(detailLines.enumerated()), id: \.offset) { _, line in
+                        Text(line)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .help(detailLines.joined(separator: " "))
             }
 
             Spacer(minLength: 12)

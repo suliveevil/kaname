@@ -993,7 +993,7 @@ final class PanelSession {
         case .noticeRestricted:
             // The click, the run key and the palette's Return are one path now: copy what
             // the row has and say why it did not run. Nothing closes, because nothing ran.
-            rowRunner.refuseRestricted(item)
+            rowRunner.refuseRestricted(item, style: state.settings.keyStyle)
         case .noticeNothingToCopy:
             showNotice(.panelNothingToCopy)
         }
@@ -1086,7 +1086,8 @@ final class PanelSession {
                 rowID: rowID,
                 element: element,
                 origin: .panel,
-                target: target
+                target: target,
+                style: self.state.settings.keyStyle
             )
         }
     }

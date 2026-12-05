@@ -1,0 +1,25 @@
+schema_version: 1
+module_path: ui_design
+title: 面板视觉主题与交互原语
+scope:
+    - Kaname/UI/Design/
+source_files: []
+depends_on: []
+related_to:
+    - path: ui_panel
+      reason: ui_design 提供 keycap、滚动文本等组件被 ui_panel/Overlay/Settings 复用，构成面板视觉统一层
+kk_module_id: 1cab48cc-efd2-458f-bd14-34c3cdccf735
+kk_ordinal: 9
+kk_cards:
+    architecture_design:
+        id: 884425c7-0a2a-463f-95af-cb651111c7f1
+        title: 面板视觉主题与交互原语
+    coding_conventions:
+        id: 026c979e-6246-40b0-8582-30ce6f1b9d25
+        title: 面板视觉主题与交互原语
+    overview:
+        id: bb19c9ab-ab6f-48d8-9230-940c4801d05f
+        title: 面板视觉主题与交互原语
+    tech_stack:
+        id: 9f8477e2-03e6-4fc5-8b64-9c4716dac33f
+        title: 面板视觉主题与交互原语

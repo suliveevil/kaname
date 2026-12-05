@@ -159,9 +159,38 @@ nonisolated struct AppSettingsSnapshot: Codable, Equatable, Sendable {
     var panelHotkey: HotkeySpec? = .panelDefault
     var searchHotkey: HotkeySpec? = .searchDefault
     var switchHotkey: HotkeySpec? = .switchDefault
+    // MARK: - Hint panel layout
+    //
+    // The two surfaces are configured separately: the fields in this block belong to the
+    // hint panel (the cheat sheet the modifier gesture opens) and the ones under "Search
+    // palette layout" belong to the search palette. A person who reads the palette as a
+    // reference card and the panel as a lookup table wants different key styles and
+    // different orders, and one shared switch could not express that.
+    //
+    // `columnCount` is here and has no palette counterpart: the palette is one column of
+    // cards whatever the window's width, so a column count would be a setting that does
+    // nothing.
     var panelPlacement: PanelPlacement = .coverWindow
     var fixedPanelWidth: Double = 720
     var fixedPanelHeight: Double = 620
+    var keyStyle: KeyFormatter.Style = .symbols
+    var keyPosition: KeyPosition = .right
+    /// How the panel lists menu items: by shortcut (the reference-card default) or grouped
+    /// by top-level menu. Changing it reorders an open panel without rescanning.
+    var panelOrder: PanelSortOrder = .byModifier
+    var columnCount: Int = 2
+
+    // MARK: - Search palette layout
+    //
+    // Defaults equal the hint panel's, and v13 copies the stored hint values into them, so
+    // an existing install keeps the palette it had.
+    var searchPlacement: SearchPlacement = .coverWindow
+    var searchKeyStyle: KeyFormatter.Style = .symbols
+    var searchKeyPosition: KeyPosition = .right
+    /// `byRelevance` keeps the palette's own ranking; the two panel orders are overrides.
+    var searchOrder: SearchSortOrder = .byRelevance
+
+    // MARK: - Shared by both surfaces
     var showExecutedHUD: Bool = true
     /// Show each panel row's execution status as a leading dot. Both paths are judged —
     /// pressing the chord and activating the row — so a command with no shortcut is not
@@ -169,8 +198,9 @@ nonisolated struct AppSettingsSnapshot: Codable, Equatable, Sendable {
     /// bug this catches. Turning it off removes the dots and the audit's per-rebuild cost.
     /// The stored key keeps its original name so existing settings files need no migration.
     var autoAuditUnreachableShortcuts: Bool = true
-    var keyStyle: KeyFormatter.Style = .symbols
-    var columnCount: Int = 2
+    /// Rows per group, and how long a description may be before it is cut. Both surfaces read
+    /// these two: a page of the panel and a card of the palette are the same kind of list, and
+    /// a person who wants shorter rows wants them everywhere.
     var maxItemsPerPage: Int = 24
     var maxDescriptionLength: Int = 30
 
@@ -190,10 +220,6 @@ nonisolated struct AppSettingsSnapshot: Codable, Equatable, Sendable {
     var launchAtLogin: Bool = false
     var ignoredCommands: [IgnoredCommand] = []
     var panelTheme: PanelTheme = .system
-    var keyPosition: KeyPosition = .right
-    /// How the panel lists menu items: by shortcut (the reference-card default) or grouped
-    /// by top-level menu. Changing it reorders an open panel without rescanning.
-    var panelOrder: PanelSortOrder = .byModifier
     var pinFavoritesToTop: Bool = true
     var favoritesCanBeFiltered: Bool = false
     var runRowKey: HotkeySpec? = .runRowDefault
@@ -255,8 +281,13 @@ nonisolated struct AppSettingsSnapshot: Codable, Equatable, Sendable {
     /// the behaviour that keeps a Karabiner-bound trigger key usable) applies without a
     /// rewrite. Version 12 adds `autoAuditUnreachableShortcuts`; an old file has no key, so
     /// the default (`true`, the check that catches a row no key can trigger) applies without
-    /// a rewrite.
-    static let currentSchemaVersion = 12
+    /// a rewrite. Version 13 splits the layout settings between the two surfaces: it adds
+    /// `searchPlacement` / `searchKeyStyle` / `searchKeyPosition` / `searchOrder`. The
+    /// palette used to read the hint panel's key style and key position, so those two stored
+    /// values are copied into the new fields rather than left at their defaults (see
+    /// `SettingsMigrator`); `searchPlacement` and `searchOrder` need no step because their
+    /// defaults are what the palette already did.
+    static let currentSchemaVersion = 13
 
     init() {}
 
@@ -268,6 +299,7 @@ nonisolated struct AppSettingsSnapshot: Codable, Equatable, Sendable {
         case showDisabledItems, includeBuiltInCatalog, usageSortField, language
         case showAppleMenu
         case panelPlacement, fixedPanelWidth, fixedPanelHeight
+        case searchPlacement, searchKeyStyle, searchKeyPosition, searchOrder
         case excludedBundleIDs, launchAtLogin
         case ignoredCommands
         case panelTheme, keyPosition, panelOrder, pinFavoritesToTop, favoritesCanBeFiltered
@@ -325,6 +357,10 @@ nonisolated struct AppSettingsSnapshot: Codable, Equatable, Sendable {
         panelPlacement = try decode(.panelPlacement, fallback.panelPlacement)
         fixedPanelWidth = try decode(.fixedPanelWidth, fallback.fixedPanelWidth)
         fixedPanelHeight = try decode(.fixedPanelHeight, fallback.fixedPanelHeight)
+        searchPlacement = try decode(.searchPlacement, fallback.searchPlacement)
+        searchKeyStyle = try decode(.searchKeyStyle, fallback.searchKeyStyle)
+        searchKeyPosition = try decode(.searchKeyPosition, fallback.searchKeyPosition)
+        searchOrder = try decode(.searchOrder, fallback.searchOrder)
         usageSortField = try decode(.usageSortField, fallback.usageSortField)
         language = try decode(.language, fallback.language)
         excludedBundleIDs = try decode(.excludedBundleIDs, fallback.excludedBundleIDs)
@@ -393,6 +429,10 @@ nonisolated struct AppSettingsSnapshot: Codable, Equatable, Sendable {
         try container.encode(panelPlacement, forKey: .panelPlacement)
         try container.encode(fixedPanelWidth, forKey: .fixedPanelWidth)
         try container.encode(fixedPanelHeight, forKey: .fixedPanelHeight)
+        try container.encode(searchPlacement, forKey: .searchPlacement)
+        try container.encode(searchKeyStyle, forKey: .searchKeyStyle)
+        try container.encode(searchKeyPosition, forKey: .searchKeyPosition)
+        try container.encode(searchOrder, forKey: .searchOrder)
         try container.encode(excludedBundleIDs, forKey: .excludedBundleIDs)
         try container.encode(launchAtLogin, forKey: .launchAtLogin)
         try container.encode(ignoredCommands, forKey: .ignoredCommands)
@@ -469,14 +509,18 @@ nonisolated struct AppSettingsSnapshot: Codable, Equatable, Sendable {
         "triggerMode", "modifierTriggerEnabled", "hotkeyTriggerEnabled",
         "triggerGesture", "triggerKey", "holdDelay",
         "panelHotkey", "searchHotkey", "switchHotkey",
-        // Panel geometry and contents
-        "panelPlacement", "fixedPanelWidth", "fixedPanelHeight", "showExecutedHUD",
-        "autoAuditUnreachableShortcuts",
-        "keyStyle", "columnCount", "maxItemsPerPage", "maxDescriptionLength",
+        // Hint panel layout
+        "panelPlacement", "fixedPanelWidth", "fixedPanelHeight",
+        "keyStyle", "keyPosition", "panelOrder", "columnCount",
+        // Search palette layout
+        "searchPlacement", "searchKeyStyle", "searchKeyPosition", "searchOrder",
+        // Shared by both surfaces
+        "showExecutedHUD", "autoAuditUnreachableShortcuts",
+        "maxItemsPerPage", "maxDescriptionLength",
         "showDisabledItems", "includeBuiltInCatalog", "showAppleMenu",
         // Ordering, filtering and language
         "usageSortField", "language", "excludedBundleIDs", "launchAtLogin", "ignoredCommands",
-        "panelTheme", "keyPosition", "panelOrder", "pinFavoritesToTop", "favoritesCanBeFiltered",
+        "panelTheme", "pinFavoritesToTop", "favoritesCanBeFiltered",
         // Keys
         "runRowKey", "copyRowKey", "pagingPairs",
         // Diagnostics and app presence

@@ -1,0 +1,27 @@
+schema_version: 1
+module_path: ui_panel
+title: 面板与 HUD 界面层
+scope:
+    - Kaname/UI/HUD/
+    - Kaname/UI/Surface/
+    - Kaname/UI/Overlay/
+source_files: []
+depends_on: []
+related_to:
+    - path: core_pure/panel_rendering
+      reason: core_engine 将 PanelState 传给 SurfacePanelController，后者用 PanelBudget/ColumnFill 等纯态驱动 SwiftUI 渲染
+kk_module_id: affce323-893e-4182-a542-f667aff3ad2d
+kk_ordinal: 7
+kk_cards:
+    architecture_design:
+        id: 53705762-3429-4850-a9cd-38069df78fd2
+        title: 面板与 HUD 界面层
+    coding_conventions:
+        id: 6a65d3d4-b378-4d38-bd64-0fd015dcd067
+        title: 面板与 HUD 界面层
+    overview:
+        id: 72719ff1-ee57-4b9f-9d1c-3e5fd4c8132f
+        title: 面板与 HUD 界面层
+    tech_stack:
+        id: e69b3c3c-9a28-4ea9-8cad-9660a33da437
+        title: 面板与 HUD 界面层

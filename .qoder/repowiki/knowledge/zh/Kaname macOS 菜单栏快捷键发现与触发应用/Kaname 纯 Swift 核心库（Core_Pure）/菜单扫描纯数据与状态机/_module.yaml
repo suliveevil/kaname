@@ -1,0 +1,41 @@
+schema_version: 1
+module_path: core_pure/scan_gates_state
+title: 菜单扫描纯数据与状态机
+scope:
+    - Kaname/Core/Pure/ArtifactRetentionPolicy.swift
+    - Kaname/Core/Pure/BindingItem.swift
+    - Kaname/Core/Pure/ConflictDetector.swift
+    - Kaname/Core/Pure/DisabledNoticeGate.swift
+    - Kaname/Core/Pure/FocusChangeGate.swift
+    - Kaname/Core/Pure/IgnoredCommands.swift
+    - Kaname/Core/Pure/L10n.swift
+    - Kaname/Core/Pure/LatchedTicks.swift
+    - Kaname/Core/Pure/PaginationPlan.swift
+    - Kaname/Core/Pure/PagingKeyPlan.swift
+    - Kaname/Core/Pure/PrefixResolver.swift
+    - Kaname/Core/Pure/RingBuffer.swift
+    - Kaname/Core/Pure/RunFailureNotice.swift
+    - Kaname/Core/Pure/Sanitizer.swift
+    - Kaname/Core/Pure/ScanRequestGate.swift
+    - Kaname/Core/Pure/ScanState.swift
+    - Kaname/Core/Pure/SpaceRescanGate.swift
+    - Kaname/Core/Pure/TapRecoveryGate.swift
+    - Kaname/Core/Pure/TriggerNarrowGate.swift
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 7c63b6a1-f6bf-4b9e-83e8-cc4c2c4b94fe
+kk_ordinal: 6
+kk_cards:
+    architecture_design:
+        id: bd8af939-8652-417e-8cb5-df9f7fa59163
+        title: 菜单扫描纯数据与状态机
+    coding_conventions:
+        id: 02086808-2fa2-4e47-a2e1-0ce2e3d24cb2
+        title: 菜单扫描纯数据与状态机
+    overview:
+        id: be15892d-6661-46a1-afcb-1bcbc7851851
+        title: 菜单扫描纯数据与状态机
+    tech_stack:
+        id: 1091e175-5706-4368-b70d-d1c9b5922a90
+        title: 菜单扫描纯数据与状态机

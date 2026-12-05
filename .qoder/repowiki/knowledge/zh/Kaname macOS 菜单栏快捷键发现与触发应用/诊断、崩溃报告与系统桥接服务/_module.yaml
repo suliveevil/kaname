@@ -1,0 +1,28 @@
+schema_version: 1
+module_path: core_services
+title: 诊断、崩溃报告与系统桥接服务
+scope:
+    - Kaname/Core/Services/
+source_files: []
+depends_on: []
+related_to:
+    - path: core_ax
+      reason: core_services 桥接 Karabiner-Elements CLI，与 core_ax 管理的辅助功能/输入监控权限共同完成快捷键拦截的环境准备
+kk_module_id: 44a8bcdd-83a1-4267-8f9e-bb0fbb58de19
+kk_ordinal: 5
+kk_cards:
+    architecture_design:
+        id: 7cc73815-2fe8-494d-ab0b-06ef085867dc
+        title: 诊断、崩溃报告与系统桥接服务
+    coding_conventions:
+        id: 1df91eff-26a8-4f35-b356-490cd25335a9
+        title: 诊断、崩溃报告与系统桥接服务
+    overview:
+        id: 22aa1fb7-2a6d-40f3-8117-a8a117bc4ce0
+        title: 诊断、崩溃报告与系统桥接服务
+    tech_stack:
+        id: ed28c1ed-9807-485a-92db-179aed49241a
+        title: 诊断、崩溃报告与系统桥接服务
+    unique_setup_and_commands:
+        id: 7c12bb06-d9d1-4872-b71f-d2eba8689e02
+        title: 诊断、崩溃报告与系统桥接服务

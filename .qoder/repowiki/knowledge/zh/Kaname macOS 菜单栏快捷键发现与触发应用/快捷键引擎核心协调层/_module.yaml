@@ -1,0 +1,41 @@
+schema_version: 1
+module_path: core_engine
+title: 快捷键引擎核心协调层
+scope:
+    - Kaname/Core/Engine/
+source_files: []
+depends_on: []
+related_to:
+    - path: core_storage
+      reason: AppDelegate 构建 ShortcutEngine(settingsStore:usageStore:)，引擎读写持久化的设置与使用统计 JSON
+    - path: core_pure/catalog_scanning
+      reason: core_engine 的 SearchSession/PanelSession 从目录扫描结果构建 BindingItem 列表并注入到面板与搜索的 SearchCorpus 中
+    - path: core_services
+      reason: core_services 为引擎和界面提供日志/崩溃报告导出能力，是跨模块的横切基础设施层
+    - path: core_ax
+      reason: core_engine 协调菜单目录扫描并调用 Accessibility API 读取前台应用的菜单栏与快捷键缓存
+    - path: core_pure/scan_gates_state
+      reason: ScanGates 冲突检测对 Catalog 产出的 BindingItem 去重比较，构成绑定项集合→冲突报告的流水线环节
+    - path: core_input
+      reason: core_input 的 KeyboardMonitor 通过 KeyEvent 回调向上投递，core_engine 消费该事件流作为按键输入源
+    - path: ui_panel
+      reason: AppDelegate 使用 SurfacePanelController(engine:) 将 ShortcutEngine 桥接给面板视图，引擎驱动面板生命周期与呈现
+    - path: ui_settings_permissions
+      reason: ui_settings_permissions 使用 ShortcutEngine 控制 Accessibility 权限引导窗口的呈现状态与设置同步
+    - path: core_pure/settings_policies
+      reason: core_engine 持有 AppSettings / EnginePolicy 快照（如 panelPlacement、keyStyle）作为无副作用决策依据
+kk_module_id: 0d57ee75-4706-420b-b371-491596f3cd80
+kk_ordinal: 2
+kk_cards:
+    architecture_design:
+        id: 977f9bae-2199-40ce-9cb1-8816675628f6
+        title: 快捷键引擎核心协调层
+    coding_conventions:
+        id: 41d931a9-eb06-4dde-b8d5-314cbcc82ff9
+        title: 快捷键引擎核心协调层
+    overview:
+        id: b81b9e13-51e5-4bbf-b1bd-b35dbd6a2480
+        title: 快捷键引擎核心协调层
+    tech_stack:
+        id: c884d194-1a91-4206-8338-4af07b391ffa
+        title: 快捷键引擎核心协调层

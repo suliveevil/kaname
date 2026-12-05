@@ -1,0 +1,23 @@
+schema_version: 1
+module_path: core_ax
+title: Accessibility 菜单扫描与权限中心
+scope:
+    - Kaname/Core/AX/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 4ddb8c90-d435-4dc0-84b7-9afe5b07872e
+kk_ordinal: 1
+kk_cards:
+    architecture_design:
+        id: ff1ebb13-b332-4779-bbc4-624eae818feb
+        title: Accessibility 菜单扫描与权限中心
+    coding_conventions:
+        id: b89a6a2b-1243-4251-b8cd-3c42a9d751fd
+        title: Accessibility 菜单扫描与权限中心
+    overview:
+        id: a7786828-2105-4ebd-b14f-172a6ae02cb4
+        title: Accessibility 菜单扫描与权限中心
+    tech_stack:
+        id: a266b2db-7353-47e3-bd70-e29dd1cfe5f3
+        title: Accessibility 菜单扫描与权限中心

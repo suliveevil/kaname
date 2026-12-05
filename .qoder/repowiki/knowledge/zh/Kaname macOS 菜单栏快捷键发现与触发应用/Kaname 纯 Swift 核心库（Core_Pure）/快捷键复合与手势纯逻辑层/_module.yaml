@@ -1,0 +1,36 @@
+schema_version: 1
+module_path: core_pure/shortcut_chord_matching
+title: 快捷键复合与手势纯逻辑层
+scope:
+    - Kaname/Core/Pure/ChordComposition.swift
+    - Kaname/Core/Pure/ComboLookup.swift
+    - Kaname/Core/Pure/CommandDoubleTap.swift
+    - Kaname/Core/Pure/ComposedSwallow.swift
+    - Kaname/Core/Pure/DoubleTapTiming.swift
+    - Kaname/Core/Pure/FilterChordCompletion.swift
+    - Kaname/Core/Pure/HyperEscape.swift
+    - Kaname/Core/Pure/KeyChord.swift
+    - Kaname/Core/Pure/ModifierTapTracker.swift
+    - Kaname/Core/Pure/NavigationKey.swift
+    - Kaname/Core/Pure/PendingModifiers.swift
+    - Kaname/Core/Pure/SystemHotkeyNames.swift
+    - Kaname/Core/Pure/TapDiagnostics.swift
+    - Kaname/Core/Pure/TapHealth.swift
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: e3699429-64ba-4372-92db-15ebc3c34b8d
+kk_ordinal: 1
+kk_cards:
+    architecture_design:
+        id: 3258b4ca-08ec-4cef-83ae-1b277bf9bd67
+        title: 快捷键复合与手势纯逻辑层
+    coding_conventions:
+        id: c2a85485-ebf4-46cf-8055-daac7fb81ae8
+        title: 快捷键复合与手势纯逻辑层
+    overview:
+        id: 87f02972-e7df-4e68-aae2-2503973ee550
+        title: 快捷键复合与手势纯逻辑层
+    tech_stack:
+        id: ed979c56-296a-4a7f-b6ce-dbc6d2661477
+        title: 快捷键复合与手势纯逻辑层

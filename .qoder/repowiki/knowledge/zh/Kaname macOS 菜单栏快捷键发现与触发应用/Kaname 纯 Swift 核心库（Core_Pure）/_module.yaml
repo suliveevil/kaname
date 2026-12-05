@@ -1,0 +1,23 @@
+schema_version: 1
+module_path: core_pure
+title: Kaname 纯 Swift 核心库（Core/Pure）
+scope:
+    - Kaname/Core/Pure/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 6ba9d275-0a10-41ba-9d75-20456a5c481d
+kk_ordinal: 4
+kk_cards:
+    architecture_design:
+        id: 4a40768a-a1e1-41d4-b358-67480e73fd16
+        title: Kaname 纯 Swift 核心库（Core/Pure）
+    coding_conventions:
+        id: 2bbd16c7-24f7-4798-8c5b-a678e3839865
+        title: Kaname 纯 Swift 核心库（Core/Pure）
+    overview:
+        id: 67f7a774-13ab-456e-a636-13ab80bdf39a
+        title: Kaname 纯 Swift 核心库（Core/Pure）
+    tech_stack:
+        id: 51dc037a-7548-417d-8ba5-4b14179bcc7a
+        title: Kaname 纯 Swift 核心库（Core/Pure）

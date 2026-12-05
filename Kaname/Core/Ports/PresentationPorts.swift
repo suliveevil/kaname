@@ -23,6 +23,9 @@ protocol PanelPresenting: AnyObject {
     /// Draw the panel for this state, or close it when `state.isVisible` is false.
     func presentPanel(state: PanelState, settings: AppSettingsSnapshot)
     func presentSearch()
+    /// The palette's results changed and want a different width. The engine debounces this
+    /// — it is never called per keystroke.
+    func resizeSearch()
     /// Close whichever surface is showing.
     func close()
     func closeSearch()

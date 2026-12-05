@@ -1,0 +1,31 @@
+schema_version: 1
+module_path: core_pure/key_event_routing
+title: 键盘事件纯函数路由与输入通道
+scope:
+    - Kaname/Core/Pure/KeyEvent.swift
+    - Kaname/Core/Pure/KeyEventRouter.swift
+    - Kaname/Core/Pure/KeyFormatter.swift
+    - Kaname/Core/Pure/KeyMapper.swift
+    - Kaname/Core/Pure/KeySwallowRules.swift
+    - Kaname/Core/Pure/InputMailbox.swift
+    - Kaname/Core/Pure/InputWatchdog.swift
+    - Kaname/Core/Pure/SearchKeyRouter.swift
+    - Kaname/Core/Pure/SentinelState.swift
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: ffee7aeb-ac08-4397-89ac-cec36008b624
+kk_ordinal: 2
+kk_cards:
+    architecture_design:
+        id: b05cf2e8-01e1-481c-901f-9076a321b006
+        title: 键盘事件纯函数路由与输入通道
+    coding_conventions:
+        id: c1432d25-6301-486a-802a-6830d4718cc3
+        title: 键盘事件纯函数路由与输入通道
+    overview:
+        id: c36c6a75-7708-4326-9a0d-805205605003
+        title: 键盘事件纯函数路由与输入通道
+    tech_stack:
+        id: 9ebba6bf-2a5e-4b1f-b11f-db817cb06c8c
+        title: 键盘事件纯函数路由与输入通道

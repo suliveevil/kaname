@@ -1,0 +1,31 @@
+schema_version: 1
+module_path: core_pure/hotkey_panel_signals
+title: 纯 Swift 核心工具与状态机
+scope:
+    - Kaname/Core/Pure/AppVersion.swift
+    - Kaname/Core/Pure/ConfigTool.swift
+    - Kaname/Core/Pure/HotkeyMatcher.swift
+    - Kaname/Core/Pure/KarabinerPanelSignal.swift
+    - Kaname/Core/Pure/ShortcutTestSession.swift
+    - Kaname/Core/Pure/SemanticVersion.swift
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 84606aee-cf42-4914-8973-3c5cebee7d3c
+kk_ordinal: 7
+kk_cards:
+    architecture_design:
+        id: 9f2daed4-36fa-4b13-aa90-dcf13c97a3f4
+        title: 纯 Swift 核心工具与状态机
+    coding_conventions:
+        id: 0c5193af-fd3d-4548-b301-f877d65f1fb5
+        title: 纯 Swift 核心工具与状态机
+    overview:
+        id: 911114cd-b861-46cb-a2b4-b7b7d8c7c106
+        title: 纯 Swift 核心工具与状态机
+    tech_stack:
+        id: aabf93b9-51f2-49da-90a5-f52e0a40af3d
+        title: 纯 Swift 核心工具与状态机
+    unique_setup_and_commands:
+        id: 2bac0a2b-cd77-4219-ae7f-fbf8868712a8
+        title: 纯 Swift 核心工具与状态机

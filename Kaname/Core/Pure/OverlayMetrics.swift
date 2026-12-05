@@ -122,46 +122,43 @@ nonisolated enum OverlayMetrics {
 
     static func size(for state: PanelState, settings: AppSettingsSnapshot, width: CGFloat) -> CGSize {
         let columns = max(1, min(settings.columnCount, columns(forWidth: width)))
-        var onScreenRows = 0
-        for group in state.groups {
-            onScreenRows += max(1, Int(ceil(Double(group.rows.count) / Double(columns))))
+        // The page's own cards, and the widest list the session can draw, both laid out the
+        // way the view lays them out (`PanelPageFlow`). Sizing from the stacked shape would
+        // reserve a band of glass for every card the flow packs side by side.
+        let pageCards = state.groups.map {
+            PanelPageFlow.Card(rowCount: $0.rows.count, hasTitle: !$0.title.isEmpty)
         }
-        if state.groups.isEmpty { onScreenRows = 1 }
-
-        // The frame is sized for the widest list of the session, not for the page on
-        // screen: pressing a modifier narrows the list, and a window that changed height
-        // with it read as the panel jumping. Taking the larger of the two keeps the frame
-        // stable in the normal case and guarantees it always fits what is drawn.
-        let budgetRows = Int(ceil(Double(state.rowBudget) / Double(columns)))
-        let visualRows = max(onScreenRows, budgetRows)
-
-        // A group with an empty title is the flat shortcut list: it draws no heading, so it
-        // must not reserve one either. The heading count follows the same rule as the rows
-        // — a heading the widest list draws stays reserved after narrowing removes it.
-        let titledGroups = state.groups.filter { !$0.title.isEmpty }
-        let headings = max(titledGroups.count, state.headingBudget)
-        let groupHeaders = CGFloat(headings) * groupHeaderHeight
-        // Every section is a card: it carries its own vertical insets, and the cards are
-        // separated by `cardGap`. Counted from the cards, not from the headings — an
-        // untitled card still costs its padding and still needs the gap.
-        //
-        // The card count is the third session budget. Page 1 of a multi-page list can hold
-        // only the app's card while page 2 also holds the system hotkeys'; counting the
-        // groups actually drawn added that card's insets and the gap in front of it at the
-        // page boundary, growing the window by 19 pt even though the row and heading
-        // budgets had already reserved the space. `max` keeps the frame fitting when a page
-        // somehow draws more cards than the budget predicted.
-        let cards = max(state.groups.count, state.cardBudget)
-        // The hairline under a title strip belongs to the session's headings, not to the
-        // page in front of the user: a flat app list has no titled group, so tying this to
-        // `titledGroups` flipped it on at the very page boundary the budget is hiding.
-        let cardChrome = CGFloat(cards) * (cardVerticalInset * 2
-            + (headings > 0 ? cardRuleHeight : 0))
-        let gaps = CGFloat(max(0, cards - 1)) * cardGap
-
-        var height = chromeHeight + groupHeaders + cardChrome
-            + CGFloat(visualRows) * rowHeight + gaps
+        let cards = pageCards.isEmpty
+            ? [PanelPageFlow.Card(rowCount: 1, hasTitle: false)]
+            : pageCards
+        let content = max(
+            PanelPageFlow.fittedHeight(cards: cards, columns: columns),
+            PanelPageFlow.fittedHeight(cards: budgetCards(for: state), columns: columns)
+        )
+        var height = headerHeight + ruleHeight + footerHeight + content
         height = min(max(height, minPanelHeight), maxPanelHeight)
         return CGSize(width: max(width, 300), height: height)
+    }
+
+    /// The widest list this session can draw, as cards the flow can place.
+    ///
+    /// The budget carries a row total and a card count but no per-card split, so the rows
+    /// are shared out evenly. The frame only has to stay put while a filter narrows the
+    /// list, and an even split is the shape that keeps the card count it was given — a page
+    /// whose cards really are one big and one small still fits, because the flow packs both
+    /// into the same columns.
+    private static func budgetCards(for state: PanelState) -> [PanelPageFlow.Card] {
+        let count = max(1, max(state.groups.count, state.cardBudget))
+        let rows = max(1, state.rowBudget)
+        let titled = state.groups.filter { !$0.title.isEmpty }.count
+        let headings = max(0, min(count, max(titled, state.headingBudget)))
+        let base = rows / count
+        let remainder = rows % count
+        return (0..<count).map { index in
+            PanelPageFlow.Card(
+                rowCount: base + (index < remainder ? 1 : 0),
+                hasTitle: index < headings
+            )
+        }
     }
 }

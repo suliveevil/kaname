@@ -9,8 +9,10 @@ nonisolated enum OverlayPlacement {
     /// Breathing room kept beyond the window on each side, so the panel's edge never lands
     /// exactly on the window's edge.
     static let coverMargin: CGFloat = 24
-    /// The palette keeps its width; only its height follows the front window.
-    static let searchWidth: CGFloat = 680
+    /// The narrowest palette: the query field still shows twenty characters.
+    static let searchMinimumWidth: CGFloat = CGFloat(HeaderLayout.searchMinimumWidth)
+    /// The widest palette: the query field shows its sixty characters.
+    static let searchMaximumWidth: CGFloat = CGFloat(HeaderLayout.searchMaximumWidth)
     static let searchMinHeight: CGFloat = 460
 
     /// The size that covers `windowFrame` when centred on `visible`'s centre.
@@ -101,26 +103,98 @@ nonisolated enum OverlayPlacement {
         return result
     }
 
-    /// The palette is `searchWidth` wide and at least as tall as the front window, so it
-    /// spans the window instead of hugging the top of the screen.
-    static func searchSize(windowFrame: CGRect?, visible: CGRect) -> CGSize {
-        let width = min(searchWidth, visible.width)
-        guard let windowFrame else {
-            return CGSize(width: width, height: min(searchMinHeight, visible.height))
+    /// The palette's width comes from its rows (`SearchPaletteWidth`); only its height
+    /// follows the front window, so it spans the window instead of hugging the top of the
+    /// screen.
+    ///
+    /// `contentWidth` is already clamped by `SearchPaletteWidth`; the visible frame gets the
+    /// last word, because a screen narrower than the palette's own minimum cannot hold it.
+    ///
+    /// `coverWindow` is the pre-split behaviour and the default. `fillScreen` takes the
+    /// visible frame and is the one case allowed to be wider than the results asked for.
+    /// `besideWindow` reuses the panel's rule — right of the window, then left, then below —
+    /// so the two surfaces sit the same way when both are set to it.
+    static func searchSize(
+        windowFrame: CGRect?,
+        visible: CGRect,
+        contentWidth: CGFloat,
+        placement: SearchPlacement = .coverWindow
+    ) -> CGSize {
+        switch placement {
+        case .fillScreen:
+            let inset = topInset(safeAreaTop: 0)
+            return CGSize(width: visible.width, height: max(0, visible.height - inset))
+        case .coverWindow:
+            let width = min(contentWidth, visible.width)
+            guard let windowFrame else {
+                return CGSize(width: width, height: min(searchMinHeight, visible.height))
+            }
+            return CGSize(
+                width: width,
+                height: min(max(searchMinHeight, windowFrame.height), visible.height)
+            )
+        case .besideWindow:
+            // The same height rule as `coverWindow`: the palette is a list, and a list
+            // shorter than the window it belongs to reads as a popover that lost its anchor.
+            let width = min(contentWidth, visible.width)
+            let height = windowFrame.map { min(max(searchMinHeight, $0.height), visible.height) }
+                ?? min(searchMinHeight, visible.height)
+            return CGSize(width: width, height: height)
         }
-        return CGSize(
-            width: width,
-            height: min(max(searchMinHeight, windowFrame.height), visible.height)
-        )
     }
 
     /// Centred on the front window and clamped inside the visible frame; screen-centred only
     /// when there is no window frame to anchor to.
-    static func searchFrame(windowFrame: CGRect?, visible: CGRect, size: CGSize) -> CGRect {
-        let center = windowFrame.map { CGPoint(x: $0.midX, y: $0.midY) }
-            ?? CGPoint(x: visible.midX, y: visible.midY)
-        let x = min(max(center.x - size.width / 2, visible.minX), max(visible.minX, visible.maxX - size.width))
-        let y = min(max(center.y - size.height / 2, visible.minY), max(visible.minY, visible.maxY - size.height))
-        return CGRect(x: x, y: y, width: size.width, height: size.height)
+    static func searchFrame(
+        windowFrame: CGRect?,
+        visible: CGRect,
+        size: CGSize,
+        placement: SearchPlacement = .coverWindow
+    ) -> CGRect {
+        switch placement {
+        case .fillScreen:
+            return fillScreenFrame(visible: visible, safeAreaTop: 0)
+        case .coverWindow:
+            let center = windowFrame.map { CGPoint(x: $0.midX, y: $0.midY) }
+                ?? CGPoint(x: visible.midX, y: visible.midY)
+            let x = min(max(center.x - size.width / 2, visible.minX), max(visible.minX, visible.maxX - size.width))
+            let y = min(max(center.y - size.height / 2, visible.minY), max(visible.minY, visible.maxY - size.height))
+            return CGRect(x: x, y: y, width: size.width, height: size.height)
+        case .besideWindow:
+            return besideWindowFrame(windowFrame: windowFrame, visible: visible, size: size)
+        }
+    }
+
+    /// The panel's `besideWindow` rule, as pure arithmetic so the palette can use it too.
+    ///
+    /// Right of the window; left of it when there is no room on the right; below it when
+    /// neither side fits. Clamped into `visible` at the end, so a window flush against the
+    /// screen edge still gets a palette on screen rather than half off it.
+    static func besideWindowFrame(windowFrame: CGRect?, visible: CGRect, size: CGSize) -> CGRect {
+        guard let windowFrame else {
+            return containedFrame(
+                CGRect(
+                    x: visible.maxX - size.width - 16,
+                    y: visible.maxY - size.height - 16,
+                    width: size.width,
+                    height: size.height
+                ),
+                in: visible
+            )
+        }
+        var candidate = CGRect(
+            x: windowFrame.maxX + 12,
+            y: windowFrame.maxY - size.height,
+            width: size.width,
+            height: size.height
+        )
+        if candidate.maxX > visible.maxX - screenMargin {
+            candidate.origin.x = windowFrame.minX - size.width - 12
+        }
+        if candidate.minX < visible.minX + screenMargin {
+            candidate.origin.x = windowFrame.minX + 16
+            candidate.origin.y = windowFrame.minY - size.height - 12
+        }
+        return containedFrame(candidate, in: visible)
     }
 }

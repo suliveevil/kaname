@@ -108,7 +108,7 @@ private struct OverlayHeaderView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            headerContent(layout: HeaderLayout(width: proxy.size.width))
+            headerContent(layout: HeaderLayout(width: proxy.size.width), width: proxy.size.width)
                 .frame(width: proxy.size.width, height: proxy.size.height)
         }
         .frame(height: OverlayMetrics.headerHeight)
@@ -129,12 +129,12 @@ private struct OverlayHeaderView: View {
         }
     }
 
-    private func headerContent(layout: HeaderLayout) -> some View {
+    private func headerContent(layout: HeaderLayout, width: Double) -> some View {
         HStack(spacing: 12) {
             headerIdentity(layout: layout)
             Spacer(minLength: 6)
             if isSearch {
-                searchField(layout: layout)
+                searchField(width: width)
             }
             Spacer(minLength: 6)
             headerActions(layout: layout)
@@ -236,9 +236,14 @@ private struct OverlayHeaderView: View {
         }
         if state.panel.hasConflicts {
             Button(action: engine.showConflicts) {
+                // The one glyph in this row that carries a warning, and it was drawn at the
+                // smallest size on the scale and then dimmed to 75 % — quieter than the
+                // neutral gear beside it, which is the opposite of the ranking. It keeps the
+                // warning colour (that is what makes it a warning) at the size its neighbours
+                // use, so the row's emphasis order matches what it is telling the user.
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: TypeScale.micro))
-                    .foregroundStyle(Theme.warning.opacity(0.75))
+                    .font(.system(size: TypeScale.caption, weight: .medium))
+                    .foregroundStyle(Theme.warning)
             }
             .buttonStyle(IconButtonStyle(hoverFill: palette.controlHover, size: 22, cornerRadius: Theme.radiusControl))
             .help(localization.text(.overlayConflictOpen))
@@ -464,7 +469,13 @@ private struct OverlayHeaderView: View {
         }
     }
 
-    private func searchField(layout: HeaderLayout) -> some View {
+    /// The palette's query field.
+    ///
+    /// Its width is the window's, not a constant: the palette is sized by its results, and
+    /// the field takes whatever the title bar has left — twenty characters at the narrowest
+    /// palette, sixty at the widest. A field pinned to sixty characters is what forced the
+    /// window to 1000 pt whatever the results were.
+    private func searchField(width: Double) -> some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: TypeScale.callout, weight: .medium))
@@ -493,8 +504,7 @@ private struct OverlayHeaderView: View {
             }
         }
         .padding(.horizontal, 8)
-        .frame(minWidth: CGFloat(layout.fieldMin), idealWidth: CGFloat(layout.fieldIdeal),
-               maxWidth: CGFloat(layout.fieldIdeal), minHeight: 28, maxHeight: 28)
+        .frame(width: CGFloat(HeaderLayout.searchFieldWidth(forPaletteWidth: width)), height: 28)
         .background(
             RoundedRectangle(cornerRadius: Theme.radiusCard, style: .continuous)
                 .fill(palette.hover)
@@ -618,39 +628,36 @@ private struct OverlayPanelContentView: View {
         } else {
             GeometryReader { proxy in
                 let columns = max(1, min(settings.columnCount, OverlayMetrics.columns(forWidth: proxy.size.width)))
-                // How many rows one column can show. Filling each column to this height — not
-                // dividing the page evenly — is what keeps a three-column page as tall as a
-                // two-column one: 50 rows spread as 17·17·16 left the card short of the
-                // window while the columns below were empty. `perCard` lets the rows be
-                // shared out when a page straddles both sections.
-                let cards = max(1, state.panel.groups.count)
-                let cardChrome = Double(Theme.groupHeaderHeight) + OverlayMetrics.cardVerticalInset * 2
-                let fittedRows = (Double(proxy.size.height)
-                    - Double(OverlayMetrics.contentTopPadding + OverlayMetrics.contentBottomPadding)
-                    - cardChrome * Double(cards))
-                    / Double(Theme.rowHeight)
-                let tallestCard = state.panel.groups.map(\.rows.count).max() ?? 0
-                let capacity = max(
-                    Int((Double(tallestCard) / Double(columns)).rounded(.up)),
-                    max(1, Int(fittedRows) / cards)
+                // The cards flow across the panel's columns instead of each taking a
+                // full-width band of its own: a card that needs two columns takes two, and
+                // the next card starts in the third. `PanelPageFlow` owns that arithmetic
+                // (and the window's height), so the two can never disagree.
+                //
+                // `groups` is read once here and handed to `bandView` alongside the flow it
+                // was solved from. A `ForEach` child closure runs later than the pass that
+                // built it, so reading `state.panel.groups` inside one pairs a stale
+                // `cardIndex` with the array as it is by then — a rebuild that shrank the
+                // list in between took the index out of range.
+                let groups = state.panel.groups
+                let cards = groups.map {
+                    PanelPageFlow.Card(rowCount: $0.rows.count, hasTitle: !$0.title.isEmpty)
+                }
+                let flow = PanelPageFlow.solve(
+                    cards: cards,
+                    columns: columns,
+                    availableHeight: proxy.size.height
                 )
-                // One measurement per panel, not per row: every row in every column is the
-                // same width, so the three columns line up down the whole list.
-                let layout = RowLayout.metrics(
-                    // Two insets, not one: the scroll view's padding, then the card's own.
-                    rowWidth: RowLayout.rowWidth(
-                        contentWidth: proxy.size.width
-                            - Theme.padding * 2
-                            - OverlayMetrics.cardHorizontalInset * 2,
-                        columns: columns
-                    ),
-                    keyPosition: settings.keyPosition,
-                    keyStyle: settings.keyStyle
+                // One column's width, measured once: every card's rows are a whole number of
+                // these, so a card that takes two columns lines its rows up with the panel's
+                // grid instead of inventing a width of its own.
+                let columnWidth = RowLayout.rowWidth(
+                    contentWidth: proxy.size.width - Theme.padding * 2,
+                    columns: columns
                 )
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack(alignment: .leading, spacing: OverlayMetrics.cardGap) {
-                        ForEach(state.panel.groups) { group in
-                            groupSection(group, columns: columns, capacity: capacity, layout: layout)
+                        ForEach(0..<flow.bandCount, id: \.self) { band in
+                            bandView(band, groups: groups, flow: flow, columnWidth: columnWidth)
                         }
                     }
                     .padding(.horizontal, Theme.padding)
@@ -667,6 +674,38 @@ private struct OverlayPanelContentView: View {
         }
     }
 
+    /// One band — a horizontal run of cards — with the columns it leaves free split evenly
+    /// on both sides.
+    ///
+    /// A last page holding a handful of rows used to sit against the left edge with two
+    /// thirds of the panel empty; centred, it reads as a deliberate block rather than as a
+    /// list that ran out. The offset is a whole number of columns when the free columns are
+    /// even and half a column when they are odd — a band that uses two of three columns is
+    /// centred too, not pushed against the left edge by the rounding. A band that uses every
+    /// column is unaffected, so a page whose app card takes two columns and whose system
+    /// card takes the third still starts at the left edge.
+    private func bandView(
+        _ band: Int,
+        groups: [PanelGroup],
+        flow: PanelPageFlow.Layout,
+        columnWidth: Double
+    ) -> some View {
+        let placements = flow.placements(in: band)
+        let lead = Double(flow.freeColumns(in: band)) / 2
+        return HStack(alignment: .top, spacing: CGFloat(RowLayout.columnSpacing)) {
+            ForEach(placements, id: \.cardIndex) { placement in
+                groupSection(
+                    groups[placement.cardIndex],
+                    placement: placement,
+                    columnWidth: columnWidth,
+                    capacity: flow.rowsPerBand
+                )
+            }
+        }
+        .padding(.leading, CGFloat(lead) * CGFloat(columnWidth + RowLayout.columnSpacing))
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     /// One section of the panel, drawn as a card — the same treatment the search palette gives
     /// its categories: a title strip, a hairline under it, and a border around the whole block.
     ///
@@ -675,13 +714,28 @@ private struct OverlayPanelContentView: View {
     /// card makes the boundary a shape instead of a line of text: it survives scrolling, it
     /// survives the narrow layout, and it matches what the palette already looks like.
     /// A tool's card is collapsible: its title strip is the click target and carries a chevron.
+    ///
+    /// The card is exactly as wide as the columns it was given, so two cards in one band sit
+    /// on the panel's grid rather than each stretching to the window.
     private func groupSection(
         _ group: PanelGroup,
-        columns: Int,
-        capacity: Int,
-        layout: RowLayout.Metrics
+        placement: PanelPageFlow.Placement,
+        columnWidth: Double,
+        capacity: Int
     ) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let span = placement.columnSpan
+        let cardWidth = Double(span) * columnWidth + Double(span - 1) * RowLayout.columnSpacing
+        // One measurement per card, not per row: every row in every column of this card is
+        // the same width, so the three columns line up down the whole card.
+        let layout = RowLayout.metrics(
+            rowWidth: RowLayout.rowWidth(
+                contentWidth: cardWidth - OverlayMetrics.cardHorizontalInset * 2,
+                columns: span
+            ),
+            keyPosition: settings.keyPosition,
+            keyStyle: settings.keyStyle
+        )
+        return VStack(alignment: .leading, spacing: 0) {
             if !group.title.isEmpty {
                 groupHeader(group)
                 Rectangle()
@@ -692,21 +746,27 @@ private struct OverlayPanelContentView: View {
             // Filled down each column, not across: the page is ordered by the shortcut
             // itself, so ⌘A…⌘K belong in one run down the first column. A LazyVGrid fills
             // across (A B C on one line), which zig-zags that order and makes ↓ walk sideways.
+            //
+            // The same split the flow measured, so the card's columns are the ones the
+            // window was sized for.
+            let columnRows = PanelColumnFill.split(group.rows, into: span, capacity: capacity)
             HStack(alignment: .top, spacing: CGFloat(RowLayout.columnSpacing)) {
-                ForEach(Array(PanelColumnFill.split(group.rows, into: columns, capacity: capacity).enumerated()),
-                        id: \.offset) { _, columnRows in
+                ForEach(Array(columnRows.enumerated()), id: \.offset) { _, rows in
                     VStack(alignment: .leading, spacing: 0) {
-                        ForEach(columnRows) { row in
+                        ForEach(rows) { row in
                             rowView(row, layout: layout)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .background(alignment: .leading) { columnRules(columns: columns) }
+            .background(alignment: .leading) {
+                columnRules(columns: span, filled: filledColumns(columnRows))
+            }
             .padding(.horizontal, OverlayMetrics.cardHorizontalInset)
             .padding(.vertical, OverlayMetrics.cardVerticalInset)
         }
+        .frame(width: cardWidth, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: Theme.radiusCard, style: .continuous)
                 .fill(palette.hover)
@@ -736,9 +796,13 @@ private struct OverlayPanelContentView: View {
                 .font(.system(size: TypeScale.callout, weight: .medium))
                 .lineLimit(1)
                 .foregroundStyle(palette.secondaryText)
+            // The count is a property of the heading, not a second heading: at the same
+            // colour and weight the two ran together as "Safari 57 menu items", and the
+            // number read as part of the app's name. One step quieter separates them
+            // without adding a glyph or a gap.
             Text(localization.format(.overlayCountFormat, group.totalCount ?? group.rows.count))
                 .font(.system(size: TypeScale.caption, weight: .medium, design: .rounded))
-                .foregroundStyle(palette.secondaryText)
+                .foregroundStyle(palette.tertiaryText)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 12)
@@ -776,14 +840,18 @@ private struct OverlayPanelContentView: View {
     /// closer to the command at the start of the next (36 pt) than to its own menu path
     /// (291 pt) — the nearest thing to a chord was somebody else's command. The rule is the
     /// border the gap could not draw.
+    ///
+    /// `filled` is how many columns this card actually put rows in. The greedy fill gives a
+    /// short card a single populated column, and a rule at the boundary of the empty one
+    /// divided nothing from nothing — it read as a stray line rather than as a column edge.
     @ViewBuilder
-    private func columnRules(columns: Int) -> some View {
-        if columns > 1 {
+    private func columnRules(columns: Int, filled: Int) -> some View {
+        if columns > 1, filled > 1 {
             GeometryReader { proxy in
                 let spacing = CGFloat(RowLayout.columnSpacing)
                 let usable = proxy.size.width - spacing * CGFloat(columns - 1)
                 let columnWidth = max(0, usable / CGFloat(columns))
-                ForEach(1..<columns, id: \.self) { index in
+                ForEach(1..<filled, id: \.self) { index in
                     Rectangle()
                         .fill(palette.rule)
                         .frame(width: 1)
@@ -792,6 +860,14 @@ private struct OverlayPanelContentView: View {
             }
             .allowsHitTesting(false)
         }
+    }
+
+    /// How many of the split's columns hold at least one row.
+    ///
+    /// The fill is greedy and contiguous, so the populated columns are always a prefix and
+    /// counting the non-empty ones is the same as finding where the run stops.
+    private func filledColumns(_ columnRows: [[PanelRow]]) -> Int {
+        columnRows.prefix(while: { !$0.isEmpty }).count
     }
 
     /// Three columns of fixed width, so the same field starts at the same x on every row:
@@ -1211,6 +1287,15 @@ private struct OverlayPanelContentView: View {
                         RoundedRectangle(cornerRadius: Theme.radiusTag, style: .continuous)
                             .fill(Color.accentColor.opacity(palette.isLight ? Theme.hintBadgeFillLight : Theme.hintBadgeFillDark))
                     )
+            } else if !row.hasChord {
+                // The palette prints an em dash for a command that has no keyboard shortcut;
+                // the panel left the column blank, so the same row read as "none" in one
+                // surface and as "not filled in yet" in the other. The slot is reserved on
+                // every row either way, so nothing shifts. An unnamed system hotkey is not
+                // this case — it has a chord, and the chord is its title.
+                Text("—")
+                    .font(.system(size: TypeScale.body, weight: .regular))
+                    .foregroundStyle(palette.tertiaryText)
             } else {
                 // Each segment is one key of the chord, so each gets its own rounded
                 // square. Five 20 pt keys plus four 3 pt gaps need 112 pt; the symbols
@@ -1350,10 +1435,18 @@ private struct OverlaySearchContentView: View {
                         selection: state.search.selection,
                         scrollRequest: state.search.scrollRequest,
                         query: state.search.query,
-                        style: settings.keyStyle,
-                        keyPosition: settings.keyPosition,
+                        // The palette's own two settings, not the hint panel's: since the
+                        // split a `words` palette is independent of a `symbols` panel.
+                        style: settings.searchKeyStyle,
+                        keyPosition: settings.searchKeyPosition,
                         palette: palette,
-                        titleFor: { engine.displayName(of: $0) },
+                        titleFor: { item in
+                            SearchResultLimits.title(
+                                for: item,
+                                namedBy: { engine.displayName(of: $0, style: settings.searchKeyStyle) },
+                                maxDescriptionLength: settings.maxDescriptionLength
+                            )
+                        },
                         onTap: { engine.activateSearchResult($0) },
                         onHover: { engine.selectSearchResult($0, scrollIntoView: false) }
                     )
@@ -1576,7 +1669,7 @@ private struct SearchResultList: View {
                         sectionCard(section)
                     }
                 }
-                .padding(.horizontal, 12)
+                .padding(.horizontal, CGFloat(SearchPaletteWidth.listInset))
                 .padding(.top, 12)
                 .padding(.bottom, 12)
             }
@@ -1682,17 +1775,21 @@ private struct SearchResultRow: View {
     /// The shortcut column never moves, whichever app the palette is looking at: that is
     /// what lets the eye run down one column and ignore the text beside it. 116 pt holds
     /// five 20 pt keycaps with four 3 pt gaps.
-    private let keyColumn: CGFloat = 116
+    ///
+    /// Every number in this row comes from `SearchPaletteWidth`, because that is what sizes
+    /// the window the row is drawn into. Two sets of constants would drift, and the drift
+    /// would show up as a row that is measured narrower than it is drawn.
+    private var keyColumn: CGFloat { CGFloat(SearchPaletteWidth.keyColumn) }
 
     private var restriction: Restriction {
         RestrictedActionPolicy.restriction(for: item)
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: CGFloat(SearchPaletteWidth.titleGap)) {
             if keyPosition == .left { shortcut }
             titleBlock
-            Spacer(minLength: 8)
+            Spacer(minLength: CGFloat(SearchPaletteWidth.spacerMinimum))
             if restriction.isRestricted {
                 // The row is still searchable and selectable — that is the point of showing it
                 // — but the trailing text says why pressing it will not run.
@@ -1704,7 +1801,7 @@ private struct SearchResultRow: View {
             }
             if keyPosition == .right { shortcut }
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, CGFloat(SearchPaletteWidth.rowInset))
         .padding(.vertical, 4)
         .frame(minHeight: 36)
         .background(
@@ -1812,6 +1909,13 @@ private struct SearchResultRow: View {
     /// few thousand allocations for a full page of results and rebuilt them on every arrow
     /// key. Contiguous matched and unmatched characters share one run, so the same styling is
     /// produced with a handful of pieces.
+    ///
+    /// A matched run is accent-coloured on an unselected row, where the surface behind it is
+    /// the card. The selected row is filled with that same accent at 18 %, so accent-on-accent
+    /// put the emphasis on the one row the user is looking at and left the match barely
+    /// distinguishable from its own background — worst on the light palette, where the tint
+    /// lands near the text's own luminance. On the selected row the match keeps the weight and
+    /// borrows the row's own text colour instead, so the emphasis survives the fill.
     private var highlightedTitle: Text {
         let text = title
         let tokens = query
@@ -1819,6 +1923,7 @@ private struct SearchResultRow: View {
             .map(String.init)
             .filter { !$0.isEmpty }
         let matched = matchedCharacterOffsets(in: text, tokens: tokens)
+        let matchColor = isSelected ? palette.text : Color.accentColor
 
         var attributed = AttributedString()
         var run = ""
@@ -1829,7 +1934,7 @@ private struct SearchResultRow: View {
             guard !run.isEmpty else { return }
             var piece = AttributedString(run)
             piece.font = .system(size: TypeScale.body, weight: runIsMatched ? .semibold : .regular)
-            if runIsMatched { piece.foregroundColor = .accentColor }
+            if runIsMatched { piece.foregroundColor = matchColor }
             attributed.append(piece)
             run = ""
         }

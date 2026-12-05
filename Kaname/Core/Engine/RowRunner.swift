@@ -165,8 +165,12 @@ final class RowRunner {
     /// notice, and none of them closes the surface: nothing ran, so there is nothing to
     /// dismiss. A row with no chord falls back to its menu path, and the notice says which
     /// of the two was copied instead of claiming a shortcut that does not exist.
-    func refuseRestricted(_ item: BindingItem) {
-        let chord = KeyFormatter.render(item.chord, style: state.settings.keyStyle)
+    ///
+    /// `style` is the calling surface's own key style. What gets copied to the pasteboard
+    /// has to match what the row showed: a palette drawn with `words` that copies glyphs
+    /// hands the user a different shortcut than the one they were looking at.
+    func refuseRestricted(_ item: BindingItem, style: KeyFormatter.Style) {
+        let chord = KeyFormatter.render(item.chord, style: style)
         if !chord.isEmpty, copyToPasteboard(chord) {
             presenters.notices.show(
                 chord: chord,
@@ -209,17 +213,23 @@ final class RowRunner {
     /// `element` is the result of the asynchronous walk (nil when the row has no menu path
     /// or the menu changed under the cache). It never comes from the main thread, so this
     /// function only does the press and the fallback.
+    ///
+    /// `style` is the origin surface's key style, used for what the toast and the pasteboard
+    /// show. The debug lines keep `symbols` on purpose: a log line is read by someone
+    /// comparing it against another log line, and a style chosen in Settings must not change
+    /// what a diagnostic says.
     func run(
         _ item: BindingItem,
         rowID: String,
         element: AXUIElement?,
         origin: Origin,
         target: InjectionTarget?,
+        style: KeyFormatter.Style,
         searchTarget: NSRunningApplication? = nil
     ) async {
         guard !refusesExecution(item) else { return }
         let session = state.surfaceSessionToken
-        let rendered = KeyFormatter.render(item.chord, style: state.settings.keyStyle)
+        let rendered = KeyFormatter.render(item.chord, style: style)
         if let element {
             let pressed = await MenuTrigger.press(ResolvedAXElement(element: element))
             // The AX press may have yielded to a new panel/palette session. Its outcome and
@@ -309,6 +319,8 @@ final class RowRunner {
 
     /// A system hotkey has no element to press: capture the front app before closing the
     /// panel, then use the same activation and ownership checks as every other replay.
+    ///
+    /// Panel-only: system hotkeys are rows of the hint panel, so the toast uses its style.
     func runSystemHotkey(_ system: BindingItem) {
         guard !refusesExecution(system) else { return }
         let target = injectionTargetForFrontmost()

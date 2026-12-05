@@ -68,12 +68,45 @@ struct MarqueeText: View {
             }
             .frame(width: available, height: proxy.size.height, alignment: .leading)
             .clipped()
+            // A name wider than its column used to end in a hard vertical cut, so
+            // "Screenshot (Full" read as a rendering fault rather than as a name that
+            // continues. The trailing fade says "there is more" without spending a
+            // character on an ellipsis the marquee would then have to scroll past.
+            // Only the idle state fades: once the pointer is on the row the text scrolls
+            // to its real end, and a fade over the last glyph would hide the very thing
+            // the scroll exists to show.
+            .mask(trailingFade(width: available, hidden: hidden, isActive: isActive))
         }
         // Exactly one line tall, whatever height the row proposes. A bare GeometryReader is
         // flexible in both axes and would otherwise stretch a two-line search result.
         .frame(height: contentSize.height)
         .onPreferenceChange(ContentSizeKey.self) { contentSize = $0 }
         .accessibilityHidden(true)
+    }
+
+    /// The clip mask: fully opaque while nothing is hidden or the text is scrolling, and a
+    /// short transparent ramp at the trailing edge otherwise.
+    ///
+    /// The ramp is a fixed 18 pt rather than a share of the column, so a narrow panel gets
+    /// the same visible "continues" cue as a wide one instead of losing a third of its
+    /// already scarce width to the gradient. It never reaches the leading edge: the ramp
+    /// starts at `width - 18` and the column is always wider than that.
+    @ViewBuilder
+    private func trailingFade(width: CGFloat, hidden: CGFloat, isActive: Bool) -> some View {
+        let fade: CGFloat = 18
+        if hidden > 1, !isActive, width > fade {
+            LinearGradient(
+                stops: [
+                    .init(color: .black, location: 0),
+                    .init(color: .black, location: (width - fade) / width),
+                    .init(color: .clear, location: 1)
+                ],
+                startPoint: .leading,
+                endPoint: .trailing
+            )
+        } else {
+            Color.black
+        }
     }
 }
 

@@ -8,6 +8,7 @@ import SwiftUI
 struct ComboLookupBanner: View {
     @EnvironmentObject private var engine: ShortcutEngine
     @EnvironmentObject private var localization: Localization
+    @EnvironmentObject private var settingsStore: SettingsStore
 
     let answer: ComboLookup.Answer
     let palette: PanelPalette
@@ -32,7 +33,9 @@ struct ComboLookupBanner: View {
             // belongs in the results below, not in a banner.
             if !distinctItems.isEmpty, distinctItems.count <= 3 {
                 ForEach(distinctItems) { item in
-                    Text("• \(engine.displayOwner(of: item)) — \(engine.displayName(of: item))")
+                    // The banner sits above the palette's results, so it names a hotkey in
+                    // the palette's own key style.
+                    Text("• \(engine.displayOwner(of: item)) — \(engine.displayName(of: item, style: settingsStore.settings.searchKeyStyle))")
                         .font(.system(size: TypeScale.caption))
                         .foregroundStyle(palette.secondaryText)
                         .lineLimit(1)

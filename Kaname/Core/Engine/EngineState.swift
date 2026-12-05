@@ -238,6 +238,9 @@ final class EngineState {
     /// then resolves and presses the row. Held for the same reason as `injectionTask` —
     /// closing the palette or stopping the engine has to be able to cancel the wait.
     var searchRunTask: Task<Void, Never>?
+    /// The palette's width follows its results, but only once the list has stopped
+    /// changing. Held so closing the palette cancels the pending resize.
+    var searchResizeTask: Task<Void, Never>?
     var crossAppRefreshTask: Task<Void, Never>?
     var configScanTask: Task<Void, Never>?
     var configScanGeneration = 0

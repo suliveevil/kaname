@@ -1,0 +1,25 @@
+schema_version: 1
+module_path: core_storage
+title: 应用数据与设置持久化
+scope:
+    - Kaname/Core/Storage/
+source_files: []
+depends_on: []
+related_to:
+    - path: core_ax
+      reason: core_ax 将 Accessibility 扫描结果持久化为设置快照，与 core_storage 的 SettingsModel/AppSettings 同属数据落盘环节
+kk_module_id: 2d4ef626-2851-4c23-8fc4-5d889683691d
+kk_ordinal: 6
+kk_cards:
+    architecture_design:
+        id: 14a475d8-10a8-48a9-9017-2f8a8c1a1bdb
+        title: 应用数据与设置持久化
+    coding_conventions:
+        id: 38a0ee54-c036-4cfe-8aab-6981e3f093cd
+        title: 应用数据与设置持久化
+    overview:
+        id: e5a3a0d0-eb8b-4363-8766-255e2e589790
+        title: 应用数据与设置持久化
+    tech_stack:
+        id: 21cf35c2-1081-486d-a121-bbe98f419bf9
+        title: 应用数据与设置持久化

@@ -1,0 +1,58 @@
+schema_version: 1
+module_path: root
+title: Kaname macOS 菜单栏快捷键发现与触发应用
+scope:
+    - README.md
+    - AGENTS.md
+    - Package.swift
+    - .gitignore
+    - .freebuff/
+    - .github/
+    - Distribution/
+    - docs/
+    - scripts/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: cc46b22b-dd4b-4d05-875b-2fe9db516142
+kk_cards:
+    architecture_design:
+        id: 866b5949-60ed-4afa-9804-f7027f9351eb
+        title: Kaname macOS 菜单栏快捷键发现与触发应用
+    coding_conventions:
+        id: 8d0db5c8-99a6-41c5-866a-3a6193511ec5
+        title: Kaname macOS 菜单栏快捷键发现与触发应用
+    overview:
+        id: 2b178ae6-11e4-49bd-bfee-94e8fc8abbc6
+        title: Kaname macOS 菜单栏快捷键发现与触发应用
+    tech_stack:
+        id: 32790ae7-d2ad-4011-8346-ac571b7eb9fb
+        title: Kaname macOS 菜单栏快捷键发现与触发应用
+    unique_setup_and_commands:
+        id: dabed3b5-27b9-46a8-b556-5a6062c96363
+        title: Kaname macOS 菜单栏快捷键发现与触发应用
+    build_system:
+        id: e838f645-5391-4508-a24b-44ede4ea8ab5
+        title: macOS Xcode/Shell 构建与发布流水线
+    configuration_system:
+        id: fd770eef-e1e3-4df1-9c8d-8f74e3ad4312
+        title: Kaname 配置系统：应用设置、第三方快捷键来源与自动化入口
+    dependency_management:
+        id: a8ea4e06-5c7d-40f2-af18-9c8f90355d54
+        title: Swift Package Manager + Xcode 双构建依赖管理
+    error_handling:
+        id: f65a6007-8127-435a-ab7e-a2f8a8aa7742
+        title: Swift `Error`/`LocalizedError` + Result 与自动化入口白名单错误处理
+    frontend_style:
+        id: b346fc19-a793-44eb-bb35-9f8e88b4cf46
+        title: SwiftUI 面板主题、设计令牌与流式卡片布局（含滚动文本原语）
+    logging_system:
+        id: 7dd6138d-084b-479c-8da3-d3d99b181e02
+        title: Kaname 诊断日志系统：Diag 门面、文件滚动与统一日志双通道
+kk_repo_cards:
+    - build_system
+    - configuration_system
+    - dependency_management
+    - error_handling
+    - frontend_style
+    - logging_system

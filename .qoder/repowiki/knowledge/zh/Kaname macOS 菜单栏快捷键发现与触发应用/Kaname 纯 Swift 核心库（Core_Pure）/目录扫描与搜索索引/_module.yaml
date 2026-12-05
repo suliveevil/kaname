@@ -1,0 +1,34 @@
+schema_version: 1
+module_path: core_pure/catalog_scanning
+title: 目录扫描与搜索索引
+scope:
+    - Kaname/Core/Pure/AlfredScanner.swift
+    - Kaname/Core/Pure/BetterTouchToolScanner.swift
+    - Kaname/Core/Pure/BuiltInCatalog.swift
+    - Kaname/Core/Pure/CatalogQuery.swift
+    - Kaname/Core/Pure/ConfigFileScanner.swift
+    - Kaname/Core/Pure/HammerspoonScanner.swift
+    - Kaname/Core/Pure/KarabinerScanner.swift
+    - Kaname/Core/Pure/KeyboardMaestroScanner.swift
+    - Kaname/Core/Pure/SearchIndex.swift
+    - Kaname/Core/Pure/SearchSnapshot.swift
+    - Kaname/Core/Pure/SearchScopePlan.swift
+    - Kaname/Core/Pure/SkhdScanner.swift
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 3da7999b-174e-408c-b4ce-67b11b53fa20
+kk_ordinal: 3
+kk_cards:
+    architecture_design:
+        id: a8c11db7-e22a-4c59-8d05-2e43865f20f8
+        title: 目录扫描与搜索索引
+    coding_conventions:
+        id: 62c0ca73-e4d4-4f30-984e-0e636552e7e7
+        title: 目录扫描与搜索索引
+    overview:
+        id: a3ba2820-862f-4211-b5f1-286da84fbd11
+        title: 目录扫描与搜索索引
+    tech_stack:
+        id: 3bba63c3-0366-43c2-8c66-6ec218764362
+        title: 目录扫描与搜索索引

@@ -1,0 +1,353 @@
+# 知识卡导出索引文件
+schema_version: 1
+locale: zh-CN
+commit: cb99cf5c878eda925f01450f9b0222050a647b56
+branch: main
+exported_at: "2026-12-05T02:22:49Z"
+modules:
+    app_entry:
+        dir_name: Kaname macOS 应用入口与自动化层
+        title: Kaname macOS 应用入口与自动化层
+        scope:
+            - Kaname/App/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    core_ax:
+        dir_name: Accessibility 菜单扫描与权限中心
+        title: Accessibility 菜单扫描与权限中心
+        scope:
+            - Kaname/Core/AX/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    core_engine:
+        dir_name: 快捷键引擎核心协调层
+        title: 快捷键引擎核心协调层
+        scope:
+            - Kaname/Core/Engine/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: core_storage
+              reason: AppDelegate 构建 ShortcutEngine(settingsStore:usageStore:)，引擎读写持久化的设置与使用统计 JSON
+            - path: core_pure/catalog_scanning
+              reason: core_engine 的 SearchSession/PanelSession 从目录扫描结果构建 BindingItem 列表并注入到面板与搜索的 SearchCorpus 中
+            - path: core_services
+              reason: core_services 为引擎和界面提供日志/崩溃报告导出能力，是跨模块的横切基础设施层
+            - path: core_ax
+              reason: core_engine 协调菜单目录扫描并调用 Accessibility API 读取前台应用的菜单栏与快捷键缓存
+            - path: core_pure/scan_gates_state
+              reason: ScanGates 冲突检测对 Catalog 产出的 BindingItem 去重比较，构成绑定项集合→冲突报告的流水线环节
+            - path: core_input
+              reason: core_input 的 KeyboardMonitor 通过 KeyEvent 回调向上投递，core_engine 消费该事件流作为按键输入源
+            - path: ui_panel
+              reason: AppDelegate 使用 SurfacePanelController(engine:) 将 ShortcutEngine 桥接给面板视图，引擎驱动面板生命周期与呈现
+            - path: ui_settings_permissions
+              reason: ui_settings_permissions 使用 ShortcutEngine 控制 Accessibility 权限引导窗口的呈现状态与设置同步
+            - path: core_pure/settings_policies
+              reason: core_engine 持有 AppSettings / EnginePolicy 快照（如 panelPlacement、keyStyle）作为无副作用决策依据
+    core_input:
+        dir_name: 全局键盘输入与快捷键注入
+        title: 全局键盘输入与快捷键注入
+        scope:
+            - Kaname/Core/Input/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    core_pure:
+        dir_name: Kaname 纯 Swift 核心库（Core_Pure）
+        title: Kaname 纯 Swift 核心库（Core/Pure）
+        scope:
+            - Kaname/Core/Pure/
+        source_files: []
+        children:
+            - core_pure/catalog_scanning
+            - core_pure/diagnostics_logging
+            - core_pure/hotkey_panel_signals
+            - core_pure/key_event_routing
+            - core_pure/panel_rendering
+            - core_pure/scan_gates_state
+            - core_pure/settings_policies
+            - core_pure/shortcut_chord_matching
+        depends_on: []
+        related_to: []
+    core_pure/catalog_scanning:
+        dir_name: 目录扫描与搜索索引
+        title: 目录扫描与搜索索引
+        scope:
+            - Kaname/Core/Pure/AlfredScanner.swift
+            - Kaname/Core/Pure/BetterTouchToolScanner.swift
+            - Kaname/Core/Pure/BuiltInCatalog.swift
+            - Kaname/Core/Pure/CatalogQuery.swift
+            - Kaname/Core/Pure/ConfigFileScanner.swift
+            - Kaname/Core/Pure/HammerspoonScanner.swift
+            - Kaname/Core/Pure/KarabinerScanner.swift
+            - Kaname/Core/Pure/KeyboardMaestroScanner.swift
+            - Kaname/Core/Pure/SearchIndex.swift
+            - Kaname/Core/Pure/SearchSnapshot.swift
+            - Kaname/Core/Pure/SearchScopePlan.swift
+            - Kaname/Core/Pure/SkhdScanner.swift
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    core_pure/diagnostics_logging:
+        dir_name: 诊断日志与使用统计纯函数库
+        title: 诊断日志与使用统计纯函数库
+        scope:
+            - Kaname/Core/Pure/CrashLogFormatter.swift
+            - Kaname/Core/Pure/DiagModel.swift
+            - Kaname/Core/Pure/DiagnosticsRedactor.swift
+            - Kaname/Core/Pure/DiagnosticsReportBuilder.swift
+            - Kaname/Core/Pure/LogLevelFilter.swift
+            - Kaname/Core/Pure/LogRotationPolicy.swift
+            - Kaname/Core/Pure/LogTailResult.swift
+            - Kaname/Core/Pure/LiveTestVerdict.swift
+            - Kaname/Core/Pure/MarkdownExporter.swift
+            - Kaname/Core/Pure/UsageBreakdown.swift
+            - Kaname/Core/Pure/UsageSorting.swift
+            - Kaname/Core/Pure/UsageStatistics.swift
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    core_pure/hotkey_panel_signals:
+        dir_name: 纯 Swift 核心工具与状态机
+        title: 纯 Swift 核心工具与状态机
+        scope:
+            - Kaname/Core/Pure/AppVersion.swift
+            - Kaname/Core/Pure/ConfigTool.swift
+            - Kaname/Core/Pure/HotkeyMatcher.swift
+            - Kaname/Core/Pure/KarabinerPanelSignal.swift
+            - Kaname/Core/Pure/ShortcutTestSession.swift
+            - Kaname/Core/Pure/SemanticVersion.swift
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    core_pure/key_event_routing:
+        dir_name: 键盘事件纯函数路由与输入通道
+        title: 键盘事件纯函数路由与输入通道
+        scope:
+            - Kaname/Core/Pure/KeyEvent.swift
+            - Kaname/Core/Pure/KeyEventRouter.swift
+            - Kaname/Core/Pure/KeyFormatter.swift
+            - Kaname/Core/Pure/KeyMapper.swift
+            - Kaname/Core/Pure/KeySwallowRules.swift
+            - Kaname/Core/Pure/InputMailbox.swift
+            - Kaname/Core/Pure/InputWatchdog.swift
+            - Kaname/Core/Pure/SearchKeyRouter.swift
+            - Kaname/Core/Pure/SentinelState.swift
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    core_pure/panel_rendering:
+        dir_name: 面板渲染纯态与行构建
+        title: 面板渲染纯态与行构建
+        scope:
+            - Kaname/Core/Pure/PanelAnchorCache.swift
+            - Kaname/Core/Pure/PanelBudget.swift
+            - Kaname/Core/Pure/PanelColumnFill.swift
+            - Kaname/Core/Pure/PanelEmptyKind.swift
+            - Kaname/Core/Pure/PanelFilter.swift
+            - Kaname/Core/Pure/PanelFilterPlan.swift
+            - Kaname/Core/Pure/PanelHighlighter.swift
+            - Kaname/Core/Pure/PanelKeyIntake.swift
+            - Kaname/Core/Pure/PanelOrdering.swift
+            - Kaname/Core/Pure/PanelPlacement.swift
+            - Kaname/Core/Pure/PanelRowBuilder.swift
+            - Kaname/Core/Pure/PanelSections.swift
+            - Kaname/Core/Pure/PanelSelection.swift
+            - Kaname/Core/Pure/PanelSortOrder.swift
+            - Kaname/Core/Pure/PanelState.swift
+            - Kaname/Core/Pure/PanelTheme.swift
+            - Kaname/Core/Pure/PanelTriggerAudit.swift
+            - Kaname/Core/Pure/HeaderLayout.swift
+            - Kaname/Core/Pure/RowKeys.swift
+            - Kaname/Core/Pure/RowLayout.swift
+            - Kaname/Core/Pure/OverlayMetrics.swift
+            - Kaname/Core/Pure/OverlayPlacement.swift
+            - Kaname/Core/Pure/ShiftHintLayer.swift
+            - Kaname/Core/Pure/ShortcutLayer.swift
+            - Kaname/Core/Pure/ToolSectionFold.swift
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    core_pure/scan_gates_state:
+        dir_name: 菜单扫描纯数据与状态机
+        title: 菜单扫描纯数据与状态机
+        scope:
+            - Kaname/Core/Pure/ArtifactRetentionPolicy.swift
+            - Kaname/Core/Pure/BindingItem.swift
+            - Kaname/Core/Pure/ConflictDetector.swift
+            - Kaname/Core/Pure/DisabledNoticeGate.swift
+            - Kaname/Core/Pure/FocusChangeGate.swift
+            - Kaname/Core/Pure/IgnoredCommands.swift
+            - Kaname/Core/Pure/L10n.swift
+            - Kaname/Core/Pure/LatchedTicks.swift
+            - Kaname/Core/Pure/PaginationPlan.swift
+            - Kaname/Core/Pure/PagingKeyPlan.swift
+            - Kaname/Core/Pure/PrefixResolver.swift
+            - Kaname/Core/Pure/RingBuffer.swift
+            - Kaname/Core/Pure/RunFailureNotice.swift
+            - Kaname/Core/Pure/Sanitizer.swift
+            - Kaname/Core/Pure/ScanRequestGate.swift
+            - Kaname/Core/Pure/ScanState.swift
+            - Kaname/Core/Pure/SpaceRescanGate.swift
+            - Kaname/Core/Pure/TapRecoveryGate.swift
+            - Kaname/Core/Pure/TriggerNarrowGate.swift
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    core_pure/settings_policies:
+        dir_name: 设置模型与纯策略枚举
+        title: 设置模型与纯策略枚举
+        scope:
+            - Kaname/Core/Pure/AppSettingsModel.swift
+            - Kaname/Core/Pure/EnginePhase.swift
+            - Kaname/Core/Pure/EnginePolicy.swift
+            - Kaname/Core/Pure/FavoritesPolicy.swift
+            - Kaname/Core/Pure/InjectionTargetPolicy.swift
+            - Kaname/Core/Pure/MenuCachePolicy.swift
+            - Kaname/Core/Pure/MenuContentPolicy.swift
+            - Kaname/Core/Pure/MenuShortcutModifiers.swift
+            - Kaname/Core/Pure/NumericSettingInput.swift
+            - Kaname/Core/Pure/OutsideClickPolicy.swift
+            - Kaname/Core/Pure/PermissionGuideFlight.swift
+            - Kaname/Core/Pure/PermissionGuidePlacement.swift
+            - Kaname/Core/Pure/PermissionGuideState.swift
+            - Kaname/Core/Pure/RecordingPolicy.swift
+            - Kaname/Core/Pure/RestrictedActionPolicy.swift
+            - Kaname/Core/Pure/SettingsPaneProbe.swift
+            - Kaname/Core/Pure/SettingsPayload.swift
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    core_pure/shortcut_chord_matching:
+        dir_name: 快捷键复合与手势纯逻辑层
+        title: 快捷键复合与手势纯逻辑层
+        scope:
+            - Kaname/Core/Pure/ChordComposition.swift
+            - Kaname/Core/Pure/ComboLookup.swift
+            - Kaname/Core/Pure/CommandDoubleTap.swift
+            - Kaname/Core/Pure/ComposedSwallow.swift
+            - Kaname/Core/Pure/DoubleTapTiming.swift
+            - Kaname/Core/Pure/FilterChordCompletion.swift
+            - Kaname/Core/Pure/HyperEscape.swift
+            - Kaname/Core/Pure/KeyChord.swift
+            - Kaname/Core/Pure/ModifierTapTracker.swift
+            - Kaname/Core/Pure/NavigationKey.swift
+            - Kaname/Core/Pure/PendingModifiers.swift
+            - Kaname/Core/Pure/SystemHotkeyNames.swift
+            - Kaname/Core/Pure/TapDiagnostics.swift
+            - Kaname/Core/Pure/TapHealth.swift
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    core_services:
+        dir_name: 诊断、崩溃报告与系统桥接服务
+        title: 诊断、崩溃报告与系统桥接服务
+        scope:
+            - Kaname/Core/Services/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: core_ax
+              reason: core_services 桥接 Karabiner-Elements CLI，与 core_ax 管理的辅助功能/输入监控权限共同完成快捷键拦截的环境准备
+    core_storage:
+        dir_name: 应用数据与设置持久化
+        title: 应用数据与设置持久化
+        scope:
+            - Kaname/Core/Storage/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: core_ax
+              reason: core_ax 将 Accessibility 扫描结果持久化为设置快照，与 core_storage 的 SettingsModel/AppSettings 同属数据落盘环节
+    root:
+        dir_name: Kaname macOS 菜单栏快捷键发现与触发应用
+        title: Kaname macOS 菜单栏快捷键发现与触发应用
+        scope:
+            - README.md
+            - AGENTS.md
+            - Package.swift
+            - .gitignore
+            - .freebuff/
+            - .github/
+            - Distribution/
+            - docs/
+            - scripts/
+        source_files: []
+        children:
+            - app_entry
+            - core_ax
+            - core_engine
+            - core_input
+            - core_pure
+            - core_services
+            - core_storage
+            - tests
+            - ui_design
+            - ui_panel
+            - ui_settings_permissions
+        depends_on: []
+        related_to: []
+    tests:
+        dir_name: KanameCore 单元测试套件
+        title: KanameCore 单元测试套件
+        scope:
+            - Tests/KanameCoreTests/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: core_pure/scan_gates_state
+              reason: tests 校验菜单扫描管线中的门控、分页与 ConflictDetector 逻辑，直接依赖 ScanGates 值类型
+            - path: core_pure/key_event_routing
+              reason: tests 通过 XCTest 覆盖 KeyEvent、PanelState、BindingItem 等纯子模块的行为契约
+    ui_design:
+        dir_name: 面板视觉主题与交互原语
+        title: 面板视觉主题与交互原语
+        scope:
+            - Kaname/UI/Design/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: ui_panel
+              reason: ui_design 提供 keycap、滚动文本等组件被 ui_panel/Overlay/Settings 复用，构成面板视觉统一层
+    ui_panel:
+        dir_name: 面板与 HUD 界面层
+        title: 面板与 HUD 界面层
+        scope:
+            - Kaname/UI/HUD/
+            - Kaname/UI/Surface/
+            - Kaname/UI/Overlay/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: core_pure/panel_rendering
+              reason: core_engine 将 PanelState 传给 SurfacePanelController，后者用 PanelBudget/ColumnFill 等纯态驱动 SwiftUI 渲染
+    ui_settings_permissions:
+        dir_name: 设置与权限引导窗口
+        title: 设置与权限引导窗口
+        scope:
+            - Kaname/UI/Settings/
+            - Kaname/UI/Permissions/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []

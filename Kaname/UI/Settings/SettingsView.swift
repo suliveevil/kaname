@@ -42,9 +42,6 @@ struct SettingsView: View {
     @State private var findingPageSize = SettingsView.findingPageStep
     @State private var confirmResetUsage = false
     @State private var confirmRestoreDefaults = false
-    /// Layout controls most users touch once, if at all. The two that change everyday
-    /// appearance — theme and column count — stay outside the disclosure.
-    @State private var showLayoutDetails = false
     /// Diagnostics are a one-time or bug-report-only group: they sit at the end of General,
     /// folded away, instead of claiming a sidebar row of their own.
     @State private var showDiagnostics = false
@@ -66,11 +63,16 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        // A sidebar, not a segmented picker: at 680 pt each segment had about 80 pt,
-        // which already crowded the longest label and would have broken at the first
-        // word longer than it. Seven pages cannot share one row; a list holds them, and
-        // it is the shape macOS 14 users expect from a settings window.
-        NavigationSplitView {
+        // A plain two-column layout, not a `NavigationSplitView`. The sidebar was hidden in
+        // a screenshot taken from the installed build: `.toolbar(removing: .sidebarToggle)`
+        // removes the toolbar button and nothing else, so the View menu, ⌃⌘S and dragging
+        // the divider to zero all still collapsed it — and with the toggle gone there was no
+        // way back. A collapsed sidebar is an empty window with no navigation in it.
+        //
+        // A fixed-width column cannot be collapsed or resized at all, which is the requirement:
+        // the width is computed from the longest label in the current language
+        // (`SettingsSidebar.width`) instead of being a number that happens to fit English.
+        HStack(spacing: 0) {
             // `List` selection is optional by default; this window always shows one page, so
             // clearing the selection is ignored instead of blanking the detail column.
             List(selection: tabSelection) {
@@ -80,16 +82,15 @@ struct SettingsView: View {
                 }
             }
             .listStyle(.sidebar)
-            .navigationSplitViewColumnWidth(min: 168, ideal: 188, max: 240)
-            // The list is the only navigation, so a collapsed sidebar would be an empty
-            // window with no way back. The window is resizable; that is enough control.
-            .toolbar(removing: .sidebarToggle)
-        } detail: {
+            .frame(width: SettingsSidebar.width(for: localization))
+            .accessibilityLabel(localization.text(.settingsSidebarLabel))
+
+            Divider()
+
             // The page content is unchanged: only the container around it moved.
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .navigationSplitViewStyle(.balanced)
         // 720, not the 680 it was: the sidebar takes 188 of it, and the widest fixed row
         // in the pages — the English permission row, "Input Monitoring" + "Not granted" +
         // "Request" + "Open System Settings" — measures 429 pt. A 531 pt detail column
@@ -522,8 +523,13 @@ struct SettingsView: View {
                 )
 
             Text(localization.text(title))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                // This heading is the card's on/off, so it is the control the reader has to
+                // find first. At `.caption` in secondary it was the faintest text on the
+                // page — quieter than the hint paragraphs inside the card it switches on.
+                // The size stays a step under the page's own section headings, which is what
+                // keeps the card reading as a card; the weight and colour carry the rest.
+                .font(.system(size: TypeScale.callout, weight: .medium))
+                .foregroundStyle(.primary)
                 .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -655,7 +661,12 @@ struct SettingsView: View {
 
     private var appearanceTab: some View {
         Form {
-            Section(localization.text(.appearanceLayoutSection)) {
+            // Three groups, one per owner. Before, every layout control sat in one section and
+            // applied to both surfaces — a "Key style" switch that moved the hint panel and the
+            // palette together, and a "Columns" switch whose label never said which surface it
+            // meant. The grouping now states the owner, so a control cannot be read as
+            // affecting a surface it does not touch.
+            Section(localization.text(.appearanceSharedSection)) {
                 Picker(localization.text(.appearanceTheme), selection: $store.settings.panelTheme) {
                     ForEach(PanelTheme.allCases, id: \.self) { theme in
                         Text(localization.text(theme.titleKey)).tag(theme)
@@ -663,6 +674,22 @@ struct SettingsView: View {
                 }
                 .pickerStyle(.segmented)
 
+                // Shared, because a page of the hint panel and a card of the palette are the
+                // same kind of list: a person who wants shorter rows wants them everywhere.
+                NumericSettingRow(title: .appearanceMaxItems,
+                                  value: $store.settings.maxItemsPerPage,
+                                  range: AppSettingsSnapshot.maxItemsPerPageRange)
+
+                NumericSettingRow(title: .appearanceMaxDescription,
+                                  value: $store.settings.maxDescriptionLength,
+                                  range: AppSettingsSnapshot.maxDescriptionLengthRange)
+
+                Toggle(localization.text(.appearanceShowDisabled), isOn: $store.settings.showDisabledItems)
+            }
+
+            Section(localization.text(.appearanceHintPanelSection)) {
+                // The only surface with a column count: the palette is one column of cards at
+                // any width, so a column count there would be a setting that does nothing.
                 Picker(localization.text(.appearanceColumns), selection: $store.settings.columnCount) {
                     Text("1").tag(1)
                     Text("2").tag(2)
@@ -670,62 +697,84 @@ struct SettingsView: View {
                 }
                 .pickerStyle(.segmented)
 
-                // Five segmented rows in a column is the bulk of this page, and only the
-                // theme and the column count are changed with any regularity. The rest keep
-                // their labels and controls; the disclosure just stops them from competing
-                // with the two that matter.
-                DisclosureGroup(isExpanded: $showLayoutDetails) {
-                    Picker(localization.text(.appearanceKeyStyle), selection: $store.settings.keyStyle) {
-                        ForEach(KeyFormatter.Style.allCases, id: \.self) { style in
-                            Text(localization.text(style.l10nKey)).tag(style)
+                // Five rows, seven when the placement is a fixed size, all of them the hint
+                // panel's own. They used to sit behind a "Layout details" disclosure, whose
+                // own row drew over the top edge of the section's rounded rectangle once it
+                // was open — and a control behind a fold is one a person has to go looking
+                // for.
+                Picker(localization.text(.appearanceKeyStyle), selection: $store.settings.keyStyle) {
+                    ForEach(KeyFormatter.Style.allCases, id: \.self) { style in
+                        Text(localization.text(style.l10nKey)).tag(style)
+                    }
+                }
+                .pickerStyle(.segmented)
+
+                Picker(localization.text(.appearanceKeyPosition), selection: $store.settings.keyPosition) {
+                    ForEach(KeyPosition.allCases, id: \.self) { position in
+                        Text(localization.text(position.titleKey)).tag(position)
+                    }
+                }
+                .pickerStyle(.segmented)
+
+                Picker(localization.text(.appearancePanelOrder), selection: $store.settings.panelOrder) {
+                    ForEach(PanelSortOrder.allCases, id: \.self) { order in
+                        Text(localization.text(order.titleKey)).tag(order)
+                    }
+                }
+                .pickerStyle(.segmented)
+
+                Picker(localization.text(.appearancePlacement), selection: $store.settings.panelPlacement) {
+                    ForEach(PanelPlacement.allCases, id: \.self) { placement in
+                        Text(localization.text(placement.titleKey)).tag(placement)
+                    }
+                }
+
+                if settings.panelPlacement == .fixedSize {
+                    LabeledContent(localization.text(.appearanceFixedWidth)) {
+                        Stepper(value: $store.settings.fixedPanelWidth, in: 320...4000, step: 20) {
+                            Text("\(Int(settings.fixedPanelWidth))").monospacedDigit()
                         }
                     }
-                    .pickerStyle(.segmented)
-
-                    Picker(localization.text(.appearanceKeyPosition), selection: $store.settings.keyPosition) {
-                        ForEach(KeyPosition.allCases, id: \.self) { position in
-                            Text(localization.text(position.titleKey)).tag(position)
+                    LabeledContent(localization.text(.appearanceFixedHeight)) {
+                        Stepper(value: $store.settings.fixedPanelHeight, in: 240...3000, step: 20) {
+                            Text("\(Int(settings.fixedPanelHeight))").monospacedDigit()
                         }
                     }
-                    .pickerStyle(.segmented)
+                }
+            }
 
-                    Picker(localization.text(.appearancePanelOrder), selection: $store.settings.panelOrder) {
-                        ForEach(PanelSortOrder.allCases, id: \.self) { order in
-                            Text(localization.text(order.titleKey)).tag(order)
-                        }
+            Section(localization.text(.appearanceSearchPanelSection)) {
+                // Four rows, all of them the palette's own. The two sections read the same
+                // way on purpose: one row per control, no fold in either.
+                Picker(localization.text(.appearanceKeyStyle), selection: $store.settings.searchKeyStyle) {
+                    ForEach(KeyFormatter.Style.allCases, id: \.self) { style in
+                        Text(localization.text(style.l10nKey)).tag(style)
                     }
-                    .pickerStyle(.segmented)
+                }
+                .pickerStyle(.segmented)
 
-                    NumericSettingRow(title: .appearanceMaxItems,
-                                      value: $store.settings.maxItemsPerPage,
-                                      range: AppSettingsSnapshot.maxItemsPerPageRange)
-
-                    NumericSettingRow(title: .appearanceMaxDescription,
-                                      value: $store.settings.maxDescriptionLength,
-                                      range: AppSettingsSnapshot.maxDescriptionLengthRange)
-
-                    Toggle(localization.text(.appearanceShowDisabled), isOn: $store.settings.showDisabledItems)
-
-                    Picker(localization.text(.appearancePlacement), selection: $store.settings.panelPlacement) {
-                        ForEach(PanelPlacement.allCases, id: \.self) { placement in
-                            Text(localization.text(placement.titleKey)).tag(placement)
-                        }
+                Picker(localization.text(.appearanceKeyPosition), selection: $store.settings.searchKeyPosition) {
+                    ForEach(KeyPosition.allCases, id: \.self) { position in
+                        Text(localization.text(position.titleKey)).tag(position)
                     }
+                }
+                .pickerStyle(.segmented)
 
-                    if settings.panelPlacement == .fixedSize {
-                        LabeledContent(localization.text(.appearanceFixedWidth)) {
-                            Stepper(value: $store.settings.fixedPanelWidth, in: 320...4000, step: 20) {
-                                Text("\(Int(settings.fixedPanelWidth))").monospacedDigit()
-                            }
-                        }
-                        LabeledContent(localization.text(.appearanceFixedHeight)) {
-                            Stepper(value: $store.settings.fixedPanelHeight, in: 240...3000, step: 20) {
-                                Text("\(Int(settings.fixedPanelHeight))").monospacedDigit()
-                            }
-                        }
+                // Three orders, not two: relevance is the palette's own ranking and the
+                // default, and the two panel orders are overrides.
+                Picker(localization.text(.appearancePanelOrder), selection: $store.settings.searchOrder) {
+                    ForEach(SearchSortOrder.allCases, id: \.self) { order in
+                        Text(localization.text(order.titleKey)).tag(order)
                     }
-                } label: {
-                    Text(localization.text(.appearanceLayoutAdvanced))
+                }
+                .pickerStyle(.segmented)
+
+                // No "fixed size" row: the palette's width is decided by its results
+                // (`SearchPaletteWidth`), so `SearchPlacement` has no such case to offer.
+                Picker(localization.text(.appearancePlacement), selection: $store.settings.searchPlacement) {
+                    ForEach(SearchPlacement.allCases, id: \.self) { placement in
+                        Text(localization.text(placement.titleKey)).tag(placement)
+                    }
                 }
             }
 

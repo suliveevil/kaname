@@ -1,0 +1,24 @@
+schema_version: 1
+module_path: ui_settings_permissions
+title: 设置与权限引导窗口
+scope:
+    - Kaname/UI/Settings/
+    - Kaname/UI/Permissions/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: fa8c2553-5aad-4ab5-86ea-f3704550f7db
+kk_ordinal: 8
+kk_cards:
+    architecture_design:
+        id: 142356d8-7557-4718-9ba1-92b7a8201b06
+        title: 设置与权限引导窗口
+    coding_conventions:
+        id: f40f2e80-b3ba-4a5c-bc91-4240d1b66620
+        title: 设置与权限引导窗口
+    overview:
+        id: 5d07033a-959d-448f-9deb-2fe25ce08f70
+        title: 设置与权限引导窗口
+    tech_stack:
+        id: 6713caae-bd01-45d9-8649-6caa8f9a003c
+        title: 设置与权限引导窗口

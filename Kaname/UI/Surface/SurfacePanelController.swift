@@ -75,11 +75,14 @@ final class SurfacePanelController: PanelPresenting {
     private var settleWork: DispatchWorkItem?
     /// Limits the off-Space self-heal to one attempt per panel session.
     private var didAttemptReanchor = false
+    /// The width the palette window was last given, so a result list whose ninetieth
+    /// percentile wobbles by a point does not move the window on every keystroke.
+    private var appliedSearchWidth: CGFloat = OverlayPlacement.searchMaximumWidth
 
     init(engine: ShortcutEngine) {
         self.engine = engine
         panel = SurfacePanel(
-            contentRect: NSRect(x: 0, y: 0, width: 680, height: 460),
+            contentRect: NSRect(x: 0, y: 0, width: OverlayPlacement.searchMaximumWidth, height: 460),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
@@ -187,14 +190,16 @@ final class SurfacePanelController: PanelPresenting {
     private func drawPanel(state: PanelState, settings: AppSettingsSnapshot) {
         let screen = targetScreen()
         let size = panelSize(for: state, settings: settings, screen: screen)
-        panel.setContentSize(size)
         let frame = panelFrame(size: size, settings: settings, screen: screen)
         // Every keystroke rebuilds the page, but the frame usually does not move. Skipping
-        // an identical `setFrame` avoids a whole-window redraw per key. The comparison is
-        // the full rect on purpose: with `besideWindow` the size stays the same while the
-        // origin follows the anchor window, and a size-only check would leave the panel
-        // behind the app it was meant to sit next to.
+        // an identical `setFrame` avoids a whole-window redraw per key, so the size goes
+        // inside the same comparison: `setContentSize` dirties the layout on its own, and a
+        // borderless panel's frame is its content rect, so an unchanged frame means an
+        // unchanged size. The comparison is the full rect on purpose: with `besideWindow`
+        // the size stays the same while the origin follows the anchor window, and a
+        // size-only check would leave the panel behind the app it was meant to sit next to.
         if panel.frame != frame {
+            panel.setContentSize(size)
             panel.setFrame(frame, display: true)
         }
         orderFrontOnActiveSpace()
@@ -310,9 +315,9 @@ final class SurfacePanelController: PanelPresenting {
         guard mode == .panel, let settings = lastPanelSettings else { return }
         let screen = targetScreen()
         let size = panelSize(for: engine.state.panel, settings: settings, screen: screen)
-        panel.setContentSize(size)
         let frame = panelFrame(size: size, settings: settings, screen: screen)
         if panel.frame != frame {
+            panel.setContentSize(size)
             panel.setFrame(frame, display: true)
         }
         // Do not order front again: a re-anchor may already have put `.moveToActiveSpace` on
@@ -375,12 +380,7 @@ final class SurfacePanelController: PanelPresenting {
                 // The frame arrived after the palette was placed from the fallback; move it
                 // onto the window now that the real frame is known.
                 guard let visible = self.targetScreen()?.visibleFrame else { return }
-                let size = OverlayPlacement.searchSize(windowFrame: self.anchor.windowFrame, visible: visible)
-                self.panel.setContentSize(size)
-                self.panel.setFrame(
-                    OverlayPlacement.searchFrame(windowFrame: self.anchor.windowFrame, visible: visible, size: size),
-                    display: true
-                )
+                self.applySearchSize(visible: visible)
             case .hidden:
                 break
             }
@@ -388,6 +388,54 @@ final class SurfacePanelController: PanelPresenting {
     }
 
     // MARK: - Search palette
+
+    /// The width the palette's current results ask for.
+    ///
+    /// `SearchRowMetrics` measures the rows with AppKit; `SearchPaletteWidth` decides what
+    /// to do with those numbers. The settled step is what keeps a nearly-unchanged list
+    /// from moving the window.
+    private func searchContentWidth() -> CGFloat {
+        let candidate = SearchRowMetrics.contentWidth(
+            for: engine.state.search.results,
+            titleFor: { engine.displayName(of: $0) },
+            localization: engine.localization
+        )
+        return CGFloat(SearchPaletteWidth.settled(Double(candidate), current: Double(appliedSearchWidth)))
+    }
+
+    /// Size and place the palette for the results it is showing right now.
+    private func applySearchSize(visible: CGRect) {
+        // The palette's own placement, not the hint panel's: the two are configured
+        // separately since schema 13. `fillScreen` is the one case where the results do not
+        // decide the width, so the settled width is only recorded for the other two.
+        let placement = engine.settingsStore.settings.searchPlacement
+        let size = OverlayPlacement.searchSize(
+            windowFrame: anchor.windowFrame,
+            visible: visible,
+            contentWidth: searchContentWidth(),
+            placement: placement
+        )
+        appliedSearchWidth = size.width
+        panel.setContentSize(size)
+        panel.setFrame(
+            OverlayPlacement.searchFrame(
+                windowFrame: anchor.windowFrame,
+                visible: visible,
+                size: size,
+                placement: placement
+            ),
+            display: true
+        )
+    }
+
+    /// The results changed and the palette wants a different width.
+    ///
+    /// Called by the engine after its debounce, never per keystroke: moving a window the
+    /// user is reading is itself a disturbance, and by then the list has stopped changing.
+    func resizeSearch() {
+        guard mode == .search, let visible = targetScreen()?.visibleFrame else { return }
+        applySearchSize(visible: visible)
+    }
 
     func presentSearch() {
         cancelSettleWork()
@@ -404,18 +452,14 @@ final class SurfacePanelController: PanelPresenting {
         if anchor.beginRead(pid: pid) {
             refreshGeometry(for: pid)
         }
-        let screen = targetScreen()
-        let size: CGSize
-        let frame: CGRect
-        if let visible = screen?.visibleFrame {
-            size = OverlayPlacement.searchSize(windowFrame: anchor.windowFrame, visible: visible)
-            frame = OverlayPlacement.searchFrame(windowFrame: anchor.windowFrame, visible: visible, size: size)
+        if let visible = targetScreen()?.visibleFrame {
+            applySearchSize(visible: visible)
         } else {
-            size = CGSize(width: OverlayPlacement.searchWidth, height: OverlayPlacement.searchMinHeight)
-            frame = CGRect(origin: .zero, size: size)
+            let size = CGSize(width: OverlayPlacement.searchMaximumWidth, height: OverlayPlacement.searchMinHeight)
+            appliedSearchWidth = size.width
+            panel.setContentSize(size)
+            panel.setFrame(CGRect(origin: .zero, size: size), display: true)
         }
-        panel.setContentSize(size)
-        panel.setFrame(frame, display: true)
         NSApp.activate()
         panel.makeKeyAndOrderFront(nil)
         installSearchKeyMonitor()

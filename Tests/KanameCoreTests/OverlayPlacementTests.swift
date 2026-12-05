@@ -84,31 +84,70 @@ nonisolated final class OverlayPlacementTests: XCTestCase {
 
     // MARK: - Search palette
 
+    /// The width the results asked for is what the window gets.
+    func testSearchSizeTakesTheWidthItsResultsAskedFor() {
+        let window = CGRect(x: 200, y: 50, width: 800, height: 760)
+        let size = OverlayPlacement.searchSize(windowFrame: window, visible: visible, contentWidth: 820)
+
+        XCTAssertEqual(size.width, 820)
+        XCTAssertEqual(size.height, 760, "the palette spans the window instead of a fixed 460")
+    }
+
+    /// The widest palette is the field's sixty characters; it is a ceiling, not the width.
     func testSearchSizeFollowsTheWindowHeightAndKeepsItsWidth() {
         let window = CGRect(x: 200, y: 50, width: 800, height: 760)
-        let size = OverlayPlacement.searchSize(windowFrame: window, visible: visible)
+        let size = OverlayPlacement.searchSize(
+            windowFrame: window,
+            visible: visible,
+            contentWidth: OverlayPlacement.searchMaximumWidth
+        )
 
-        XCTAssertEqual(size.width, OverlayPlacement.searchWidth)
+        XCTAssertEqual(size.width, OverlayPlacement.searchMaximumWidth)
         XCTAssertEqual(size.height, 760, "the palette spans the window instead of a fixed 460")
     }
 
     func testSearchSizeFallsBackToTheMinimumWithoutAWindow() {
-        let size = OverlayPlacement.searchSize(windowFrame: nil, visible: visible)
+        let size = OverlayPlacement.searchSize(
+            windowFrame: nil,
+            visible: visible,
+            contentWidth: OverlayPlacement.searchMaximumWidth
+        )
 
-        XCTAssertEqual(size.width, OverlayPlacement.searchWidth)
+        XCTAssertEqual(size.width, OverlayPlacement.searchMaximumWidth)
         XCTAssertEqual(size.height, OverlayPlacement.searchMinHeight)
     }
 
     func testSearchSizeIsCappedToTheVisibleFrame() {
         let window = CGRect(x: 0, y: 0, width: 1440, height: 1400)
-        let size = OverlayPlacement.searchSize(windowFrame: window, visible: visible)
+        let size = OverlayPlacement.searchSize(
+            windowFrame: window,
+            visible: visible,
+            contentWidth: OverlayPlacement.searchMaximumWidth
+        )
 
         XCTAssertEqual(size.height, visible.height)
     }
 
+    /// A screen too narrow for the palette wins: the window cannot be wider than the display.
+    func testSearchSizeNeverExceedsTheVisibleWidth() {
+        let narrow = CGRect(x: 0, y: 0, width: 640, height: 900)
+        let size = OverlayPlacement.searchSize(
+            windowFrame: nil,
+            visible: narrow,
+            contentWidth: OverlayPlacement.searchMaximumWidth
+        )
+
+        XCTAssertEqual(size.width, narrow.width)
+    }
+
     func testSearchFrameIsCentredOnTheWindowNotTheScreen() {
-        let window = CGRect(x: 100, y: 100, width: 700, height: 600)
-        let size = OverlayPlacement.searchSize(windowFrame: window, visible: visible)
+        // 窗口中心落在 600：调色板有 1000 宽，居中于它仍然整个留在 1440 的可见帧里。
+        let window = CGRect(x: 250, y: 100, width: 700, height: 600)
+        let size = OverlayPlacement.searchSize(
+            windowFrame: window,
+            visible: visible,
+            contentWidth: OverlayPlacement.searchMaximumWidth
+        )
         let frame = OverlayPlacement.searchFrame(windowFrame: window, visible: visible, size: size)
 
         XCTAssertEqual(frame.midX, window.midX)
@@ -119,16 +158,27 @@ nonisolated final class OverlayPlacementTests: XCTestCase {
 
     func testSearchFrameStaysInsideTheVisibleFrameWhenTheWindowHugsAnEdge() {
         let window = CGRect(x: 0, y: 0, width: 700, height: 300)
-        let size = OverlayPlacement.searchSize(windowFrame: window, visible: visible)
+        let size = OverlayPlacement.searchSize(
+            windowFrame: window,
+            visible: visible,
+            contentWidth: OverlayPlacement.searchMaximumWidth
+        )
         let frame = OverlayPlacement.searchFrame(windowFrame: window, visible: visible, size: size)
 
         XCTAssertTrue(visible.contains(frame))
-        XCTAssertEqual(frame.minX, window.midX - OverlayPlacement.searchWidth / 2)
+        // 居中于这个窗口会让调色板左边出屏，所以横向被钳进可见帧——它保持自己要的宽度，
+        // 宁可贴着屏幕边，也不缩窄查询框。
+        XCTAssertEqual(frame.minX, visible.minX)
+        XCTAssertEqual(frame.width, OverlayPlacement.searchMaximumWidth)
         XCTAssertEqual(frame.minY, visible.minY, "the bottom edge is the part that gets clamped")
     }
 
     func testSearchFrameCentresOnTheScreenWithoutAWindow() {
-        let size = OverlayPlacement.searchSize(windowFrame: nil, visible: visible)
+        let size = OverlayPlacement.searchSize(
+            windowFrame: nil,
+            visible: visible,
+            contentWidth: OverlayPlacement.searchMaximumWidth
+        )
         let frame = OverlayPlacement.searchFrame(windowFrame: nil, visible: visible, size: size)
 
         XCTAssertEqual(frame.midX, screenCentre.x)
@@ -137,10 +187,14 @@ nonisolated final class OverlayPlacementTests: XCTestCase {
 
     func testSearchPaletteFillsTheHeightOfAFullscreenWindow() {
         let screen = CGRect(x: 0, y: 0, width: 1440, height: 900)
-        let size = OverlayPlacement.searchSize(windowFrame: screen, visible: screen)
+        let size = OverlayPlacement.searchSize(
+            windowFrame: screen,
+            visible: screen,
+            contentWidth: OverlayPlacement.searchMaximumWidth
+        )
         let frame = OverlayPlacement.searchFrame(windowFrame: screen, visible: screen, size: size)
 
-        XCTAssertEqual(size.width, OverlayPlacement.searchWidth)
+        XCTAssertEqual(size.width, OverlayPlacement.searchMaximumWidth)
         XCTAssertEqual(size.height, screen.height)
         XCTAssertEqual(frame.minY, screen.minY)
         XCTAssertEqual(frame.midY, screen.midY)

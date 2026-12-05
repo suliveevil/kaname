@@ -957,14 +957,23 @@ Esc 无论有无修饰键都关闭。按下一个没有匹配的键会让面板�
   `SpaceRescanGate`（0.75 秒，按 pid）丢掉重复通知并强制重扫现在在前台的那个 App（`space changed → forced rescan <app>`）。
   `CatalogCoordinator.reload(force:preserveOnEmpty:)` 把结果过一遍 `CatalogPublishPolicy`：已经在显示非空列表时，一个没有菜单栏的空结果不被发布——
   上一个目录留着、加载状态复位——因为菜单栏可能还没重新挂上。一个真的没有菜单栏的 App、或者被撤销的权限，仍会发布空结果。
-- **搜索面板坐在前台窗口上，不是坐在屏幕上。** 它的宽度固定 680 pt，高度至少等于窗口高度（钳到可见帧），所以它纵向跨过前台窗口，
+- **搜索面板坐在前台窗口上，不是坐在屏幕上。** 它的高度至少等于窗口高度（钳到可见帧），所以它纵向跨过前台窗口，
   而不是在顶边附近的一条固定 460 pt。边框居中于窗口中心并钳进可见帧；没有窗口边框时退回到屏幕中心。前台 App 的 pid 在 `NSApp.activate()` 之前读，
   因为之后前台 App 就是 Kaname 自己了。
+- **搜索面板的宽度由结果内容决定，查询框在其中占 20 到 60 个字符。** 一条查询是按短语读的——"screenshot full screen"、"move to end of document"——只显示一半的输入框等于让用户盲打后半句；
+  但把面板钉死在 60 字符，是让三个字的标题住进一间够写一段话的屋子。`SearchPaletteWidth` 把这件事写成算术：行宽取结果行宽度的第 90 百分位，
+  夹在 `HeaderLayout.searchMinimumWidth`（20 字符 × 7 pt ＋ 框内 64 pt ＋ 标题栏其余 516 pt ＝ 720 pt）与 `HeaderLayout.searchMaximumWidth`（60 字符，同一套 chrome ＝ 1000 pt）之间；
+  查询框吃掉标题栏剩下的全部空间（`HeaderLayout.searchFieldWidth(forPaletteWidth:)`），所以窗口多宽它就多宽。行宽本身由 AppKit 测量（`SearchRowMetrics`），
+  `SearchResultRow` 用同一组常量绘制，窗口与行不会各算各的。超长标题交给 `MarqueeText` 悬停滚动，不把面板撑满。
+  打字时窗口不跟着跳：引擎防抖 280 ms 后才调 `PanelPresenting.resizeSearch()`，且变化不足 `settleTolerance`（12 pt）时根本不动窗口。屏幕窄到放不下 720 pt 时面板被钳到可见宽度，查询框缩到 `searchFieldFloor`。
 - **面板按会话里最宽的列表定尺寸，而不是按屏幕上这一页。** 按修饰键按定义就在收窄列表，所以按当前页定尺寸的窗口会在每次按下时变高、松开时又变回去——
   在屏幕上读起来就是面板在跳。`PanelState.rowBudget` / `headingBudget` 携带未收窄列表显示多少行、多少标题（什么都不拼、已分页，每个非空分区一个标题——
-  App、系统热键，以及显示开关开着时每个有行的配置工具；筛选生效时每张工具卡都算展开），`OverlayMetrics` 从那预算与实际画出的行里取大者定尺寸，
+  App、系统热键，以及显示开关开着时每个有行的配置工具；筛选生效时每张工具卡都算展开），`OverlayMetrics` 把这份预算与当前页都交给 `PanelPageFlow` 排进同一套列网格，取两者高度的大者定尺寸，
   所以边框保持不动、列表在它内部移动、永不会裁掉一行。`PanelState.cardBudget` 是第三条预算：每个分区都是一张卡片，靠后的页可能比第一页多一张，所以卡片内边距、标题下的细线与卡片间距也按会话里最宽的列表计数——卡片数来自同一个 `PanelSections.cardAndHeadingBudget()` 账本，它同时也供分页容量使用。预算还没算出来时，三者都退回当前页实际画出的数量。预算在目录、芯片、只显示收藏开关、被忽略的标题或页大小变化时重算——绝不每敲一键重算。
   内联筛选过去有自己的预算；那个筛选没了，随之没了的还有"查询之前那张列表"到底指什么的那个问题。
+- **一页的卡片流进同一套列网格，不再各占一整行。** 每张卡片按行数取它需要的列数（`PanelPageFlow`），下一张卡片接着后面的列排——App 快捷键占前两列、系统热键占第三列就是这样排出来的。
+  放不下的卡片换到下一带，而不是被挤进更少的列（挤进去会把行顶出带外）。窗口高度由同一套算术给出：`PanelPageFlow.fittedHeight` 从"每张卡片各占一行"的高度出发，迭代到视图在这个高度上画出来的布局正好填满它，
+  所以窗口既不会比内容高、留出一条空玻璃，也不会比内容矮、逼出滚动。空出来的列对半分到两侧——最后一页只剩几行时，卡片落在中间而不是贴着左边。
 - `PanelTheme` 存跟随系统 / 浅色 / 深色，对着窗口的 `effectiveAppearance` 解析，并把旧的 Graphite / Midnight / Paper 文件解码到深色与浅色配色上，
   所以已有的面板不会变样。
 - `Theme` 给面板 12 pt 圆角与 16 pt 外边距，内容区第一张卡上方 8 pt、最后一张卡下方 10 pt。背景跟随主题：一个 `NSVisualEffectView` 为浅色配色渲染
@@ -1034,7 +1043,10 @@ v2.1.0 加了 `panelPlacement`（默认 `.coverWindow`）、`fixedPanelWidth`（
 v8 加了 `pagingPairs`（v7 文件得到默认 `;` / `'` 对，集合里未知的成员被丢弃而不是重置整个文件），v9 加了 `showConfigToolsInPanel`
 （更早的文件被钉到新默认 `false`，因为旧的无条件卡片从来不是一个选择），v10 加了 `usageSortField` 并移除 `sortMode`
 （旧文件没有这个键，所以默认的**快捷键**顺序生效，被移除的键在下一次保存时丢掉），v11 加了 `karabinerPanelSignalEnabled`（默认 `true`），
-v12 加了 `autoAuditUnreachableShortcuts`（默认 `true`）。旧文件缺少这些键时直接采用默认值。
+v12 加了 `autoAuditUnreachableShortcuts`（默认 `true`），v13 把布局设置按面板拆开：新增 `searchPlacement` / `searchKeyStyle` / `searchKeyPosition` / `searchOrder`，
+`keyStyle` / `keyPosition` / `panelOrder` / `panelPlacement` / `columnCount` 归提示面板，`maxItemsPerPage` / `maxDescriptionLength` / `showDisabledItems` / `panelTheme` 两个面板共用。
+`searchKeyStyle` 与 `searchKeyPosition` 有一步迁移——搜索面板以前读的就是提示面板那两个值，所以把存的值复制过去，否则存了 `words` 的文件升级后搜索面板会变回符号；
+`searchPlacement`（默认 `.coverWindow`）与 `searchOrder`（默认 `.byRelevance`）不需要步骤，因为它们的默认就是拆分前搜索面板的行为。旧文件缺少这些键时直接采用默认值。
 
 **移除一个键不需要迁移步骤。** `AppSettingsSnapshot` 只实现 `init(from:)`，那里每个字段都是带默认值兜底的 `decodeIfPresent`，
 所以旧载荷能解码，未知键被 `CodingKeys` 忽略，下一次保存把它丢掉。`SettingsPayload`/`SettingsMigrator` 的存在是为了让*版本*被读而不只是被写：

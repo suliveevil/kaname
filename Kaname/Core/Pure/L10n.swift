@@ -70,10 +70,13 @@ nonisolated enum L10nKey: String, CaseIterable, Sendable {
     case triggerKarabinerSignalMissing
 
     // Appearance
-    case appearanceTitle, appearanceLayoutSection, appearanceLayoutAdvanced, appearanceKeyStyle, appearanceStyleSymbols, appearanceStyleWords
+    case appearanceTitle, appearanceLayoutSection, appearanceKeyStyle, appearanceStyleSymbols, appearanceStyleWords
     case appearanceColumns, appearanceMaxItems, appearanceMaxDescription, appearanceShowDisabled
     case appearanceLanguage, appearancePlacement, appearanceFixedWidth, appearanceFixedHeight
     case appearanceNumberInvalidFormat
+    case appearanceSharedSection, appearanceHintPanelSection, appearanceSearchPanelSection
+    case settingsSidebarLabel
+    case searchOrderByRelevance
     case placementCoverWindow, placementFixedSize, placementFillScreen, placementBesideWindow
     case languageSystem, languageEnglish, languageChinese
 
@@ -494,7 +497,10 @@ nonisolated enum L10n {
 
         .appearanceTitle: ("Appearance", "外观"),
         .appearanceLayoutSection: ("Panel layout", "面板布局"),
-        .appearanceLayoutAdvanced: ("Layout details", "布局细节"),
+        .appearanceSharedSection: ("General", "通用"),
+        .appearanceHintPanelSection: ("Shortcut panel", "提示面板"),
+        .appearanceSearchPanelSection: ("Search palette", "搜索面板"),
+        .settingsSidebarLabel: ("Settings sections", "设置分组"),
         .appearanceKeyStyle: ("Key style", "按键显示"),
         .appearanceStyleSymbols: ("Symbols (⌘)", "符号（⌘）"),
         .appearanceStyleWords: ("Words (command)", "文字（command）"),
@@ -503,6 +509,7 @@ nonisolated enum L10n {
         .appearanceMaxDescription: ("Max description length", "说明文字最大长度"),
         .appearanceShowDisabled: ("Show unavailable menu items", "显示当前不可用的菜单项"),
         .appearancePlacement: ("Panel placement", "面板位置"),
+        .searchOrderByRelevance: ("By relevance", "按相关度"),
         .placementCoverWindow: ("Cover the front window", "覆盖前台窗口"),
         .placementFixedSize: ("Fixed size", "固定长宽"),
         .placementFillScreen: ("Fill the screen", "铺满屏幕"),

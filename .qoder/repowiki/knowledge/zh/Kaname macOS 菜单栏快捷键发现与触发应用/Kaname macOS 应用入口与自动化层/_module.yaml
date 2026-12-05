@@ -1,0 +1,25 @@
+schema_version: 1
+module_path: app_entry
+title: Kaname macOS 应用入口与自动化层
+scope:
+    - Kaname/App/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 4690b5e9-8904-458f-8c42-471bba50c96e
+kk_cards:
+    architecture_design:
+        id: 51084f40-7693-4ad0-9f60-53c77c097dcc
+        title: Kaname macOS 应用入口与自动化层
+    coding_conventions:
+        id: f8af7bbd-1a27-44aa-855d-77bb1f46862b
+        title: Kaname macOS 应用入口与自动化层
+    overview:
+        id: 5603b846-1e10-423f-bd8d-0ec3af840ed2
+        title: Kaname macOS 应用入口与自动化层
+    tech_stack:
+        id: f21efa8f-0b63-4bd1-8d85-944ddb9420b0
+        title: Kaname macOS 应用入口与自动化层
+    unique_setup_and_commands:
+        id: 658a60ab-33d2-4958-bdae-bdc8797561d1
+        title: Kaname macOS 应用入口与自动化层

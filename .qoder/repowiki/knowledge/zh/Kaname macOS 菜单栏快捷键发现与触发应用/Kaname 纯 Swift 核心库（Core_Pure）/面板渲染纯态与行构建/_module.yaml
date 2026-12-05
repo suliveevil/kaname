@@ -1,0 +1,46 @@
+schema_version: 1
+module_path: core_pure/panel_rendering
+title: 面板渲染纯态与行构建
+scope:
+    - Kaname/Core/Pure/PanelAnchorCache.swift
+    - Kaname/Core/Pure/PanelBudget.swift
+    - Kaname/Core/Pure/PanelColumnFill.swift
+    - Kaname/Core/Pure/PanelEmptyKind.swift
+    - Kaname/Core/Pure/PanelFilter.swift
+    - Kaname/Core/Pure/PanelFilterPlan.swift
+    - Kaname/Core/Pure/PanelHighlighter.swift
+    - Kaname/Core/Pure/PanelKeyIntake.swift
+    - Kaname/Core/Pure/PanelOrdering.swift
+    - Kaname/Core/Pure/PanelPlacement.swift
+    - Kaname/Core/Pure/PanelRowBuilder.swift
+    - Kaname/Core/Pure/PanelSections.swift
+    - Kaname/Core/Pure/PanelSelection.swift
+    - Kaname/Core/Pure/PanelSortOrder.swift
+    - Kaname/Core/Pure/PanelState.swift
+    - Kaname/Core/Pure/PanelTheme.swift
+    - Kaname/Core/Pure/PanelTriggerAudit.swift
+    - Kaname/Core/Pure/HeaderLayout.swift
+    - Kaname/Core/Pure/RowKeys.swift
+    - Kaname/Core/Pure/RowLayout.swift
+    - Kaname/Core/Pure/OverlayMetrics.swift
+    - Kaname/Core/Pure/OverlayPlacement.swift
+    - Kaname/Core/Pure/ShiftHintLayer.swift
+    - Kaname/Core/Pure/ShortcutLayer.swift
+    - Kaname/Core/Pure/ToolSectionFold.swift
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: e690a596-5b8e-4e30-be0c-295492d5a4e9
+kk_cards:
+    architecture_design:
+        id: 4dc7992f-fdee-4e75-8a00-8b03c475c68c
+        title: 面板渲染纯态与行构建
+    coding_conventions:
+        id: 5a2b1b8f-ea4c-4797-8311-e2ceebcdf0a4
+        title: 面板渲染纯态与行构建
+    overview:
+        id: 676088e5-8ff3-43c5-ba42-8d42cdcb9b2a
+        title: 面板渲染纯态与行构建
+    tech_stack:
+        id: 44d0144e-921e-4d8b-b089-98a23b762a16
+        title: 面板渲染纯态与行构建

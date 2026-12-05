@@ -1,0 +1,34 @@
+schema_version: 1
+module_path: core_pure/diagnostics_logging
+title: 诊断日志与使用统计纯函数库
+scope:
+    - Kaname/Core/Pure/CrashLogFormatter.swift
+    - Kaname/Core/Pure/DiagModel.swift
+    - Kaname/Core/Pure/DiagnosticsRedactor.swift
+    - Kaname/Core/Pure/DiagnosticsReportBuilder.swift
+    - Kaname/Core/Pure/LogLevelFilter.swift
+    - Kaname/Core/Pure/LogRotationPolicy.swift
+    - Kaname/Core/Pure/LogTailResult.swift
+    - Kaname/Core/Pure/LiveTestVerdict.swift
+    - Kaname/Core/Pure/MarkdownExporter.swift
+    - Kaname/Core/Pure/UsageBreakdown.swift
+    - Kaname/Core/Pure/UsageSorting.swift
+    - Kaname/Core/Pure/UsageStatistics.swift
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: e1bb0eb1-ebff-47f3-b302-39af0e66c77e
+kk_ordinal: 4
+kk_cards:
+    architecture_design:
+        id: d1386950-2dc1-4512-a63c-0cf166a75c6e
+        title: 诊断日志与使用统计纯函数库
+    coding_conventions:
+        id: 58e37d12-6326-473c-bc60-6b22e65863f7
+        title: 诊断日志与使用统计纯函数库
+    overview:
+        id: 0958a5dd-1e77-4b03-b23c-531011c95ba1
+        title: 诊断日志与使用统计纯函数库
+    tech_stack:
+        id: 67211f52-3c8c-442c-a3fe-747ada1fe61e
+        title: 诊断日志与使用统计纯函数库

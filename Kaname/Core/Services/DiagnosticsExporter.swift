@@ -209,6 +209,13 @@ nonisolated enum DiagnosticsExporter {
             "keyStyle": settings.keyStyle.rawValue,
             "keyPosition": settings.keyPosition.rawValue,
             "columnCount": String(settings.columnCount),
+            // The palette's own four. A bug report that says "the palette looks wrong" is
+            // only answerable if the report carries the palette's settings and not just the
+            // panel's — before the split they were the same four lines.
+            "searchPlacement": settings.searchPlacement.rawValue,
+            "searchKeyStyle": settings.searchKeyStyle.rawValue,
+            "searchKeyPosition": settings.searchKeyPosition.rawValue,
+            "searchOrder": settings.searchOrder.rawValue,
             "maxItemsPerPage": String(settings.maxItemsPerPage),
             "language": settings.language.rawValue,
             "usageSortField": settings.usageSortField.rawValue,
