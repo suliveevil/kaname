@@ -44,8 +44,14 @@ nonisolated enum OverlayMetrics {
     /// any row is counted.
     static let screenVerticalReserve: CGFloat = 150
 
-    /// Gap between adjacent grid columns, kept in sync with `RowLayout.columnSpacing`.
-    static let columnSpacing: CGFloat = 18
+    /// Gap between adjacent grid columns.
+    ///
+    /// The number itself lives in `RowLayout`, which is where the rows lay it out. This used
+    /// to be a second literal (18) with a comment asking the two to stay in sync: the window
+    /// width was computed with 18 and the view spaced its `HStack` with 28, so every column
+    /// was 5–7.5 pt narrower than the width it had been sized for, and at the narrow end
+    /// `columns(forWidth:)` and the real layout could disagree about how many columns fit.
+    static let columnSpacing: CGFloat = CGFloat(RowLayout.columnSpacing)
 
     /// How many rows one page holds when the panel fills the screen: the page grows with the
     /// display instead of sticking to the small-window limit.

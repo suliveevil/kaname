@@ -23,6 +23,20 @@ if ! gh auth status >/dev/null 2>&1; then
     exit 1
 fi
 
+# STATUS is what AGENTS.md tells anyone to read before deciding whether something is verified,
+# and a release commit has to name its own tag there. Publishing a tag STATUS does not name
+# would ship a release whose own verification record points at the previous build.
+for pair in "docs/zh-CN/STATUS.md:代码 HEAD：\`${TAG}\`" "docs/en/STATUS.md:Code HEAD: \`${TAG}\`"; do
+    STATUS_FILE="${pair%%:*}"
+    STATUS_LINE="${pair#*:}"
+    if ! grep -qF "$STATUS_LINE" "$STATUS_FILE"; then
+        echo "error: $STATUS_FILE does not record $TAG" >&2
+        echo "       re-run every check in its table, then:" >&2
+        echo "       python3 scripts/update_status.py . --tag $TAG --verified" >&2
+        exit 1
+    fi
+done
+
 # A DMG that merely exists is not a DMG for *this* commit: the version number is what names
 # the file, so an unchanged version after a fix would publish the previous build under the
 # new tag. `build_release.sh` stamps its output with the version and the commit it was built

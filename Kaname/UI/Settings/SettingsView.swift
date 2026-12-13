@@ -1151,7 +1151,7 @@ struct SettingsView: View {
             Section {
                 LabeledContent(localization.text(.statusLabel)) {
                     Text(state.isListening ? localization.text(.statusReady) : localization.text(.statusNoPermission))
-                        .foregroundStyle(state.isListening ? .green : Theme.warning)
+                        .foregroundStyle(state.isListening ? Theme.statusReady : Theme.warning)
                 }
                 LabeledContent(localization.text(.appName)) {
                     Text(state.appName.isEmpty ? "—" : state.appName).foregroundStyle(.secondary)
@@ -1179,8 +1179,8 @@ struct SettingsView: View {
                     .font(.system(size: TypeScale.caption, weight: .semibold))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)
-                    .background(Capsule().fill(granted ? Color.green.opacity(0.18) : Theme.warning.opacity(0.18)))
-                    .foregroundStyle(granted ? .green : Theme.warning)
+                    .background(Capsule().fill(granted ? Theme.statusReady.opacity(Theme.badgeFill) : Theme.warning.opacity(Theme.badgeFill)))
+                    .foregroundStyle(granted ? Theme.statusReady : Theme.warning)
                 Spacer()
                 if !granted {
                     Button(localization.text(.permissionRequest), action: request)

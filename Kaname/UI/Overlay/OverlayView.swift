@@ -67,7 +67,7 @@ struct OverlayView: View {
         .clipShape(RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous)
-                .stroke(palette.border, lineWidth: Theme.increaseContrast ? 1.5 : 0.8)
+                .stroke(palette.border, lineWidth: Theme.windowBorderWidth(palette))
                 .decorative()
         )
         .environment(\.colorScheme, palette.isLight ? .light : .dark)
@@ -85,7 +85,14 @@ struct PanelSurfaceView: NSViewRepresentable {
     func makeNSView(context: Context) -> NSVisualEffectView {
         let view = NSVisualEffectView()
         view.blendingMode = .behindWindow
-        view.state = .followsWindowActiveState
+        // `.active`, not `.followsWindowActiveState`. The panel never becomes the key window
+        // (`SurfacePanel.canBecomeKey` is false, so the app behind it keeps typing), which
+        // means "follows the window" resolves to the *inactive* material every time the
+        // panel is on screen — the glass came out one shade dimmer than the palette was
+        // tuned against, permanently. The HUD and the permission guide already force
+        // `.active` for exactly this reason; the panel is the surface that shows the
+        // difference most often.
+        view.state = .active
         return view
     }
 

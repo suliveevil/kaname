@@ -282,10 +282,19 @@ final class RowRunner {
             return
         }
         guard state.surfaceSessionToken == session else { return }
+        // Everything a 3 a.m. reader needs is on the failure line itself: the surface, the
+        // row, the app the chord was meant for. Debug lines are off in the field, so a
+        // failure that only says "targetNotFrontmost" forces a reproduction instead of a
+        // diagnosis.
+        let subject = """
+            origin=\(String(describing: origin)) row=\(rowID) \
+            app=\(item.appBundleID ?? "?") \
+            chord=\(KeyFormatter.render(item.chord, style: .symbols))
+            """
         // No caller may silently fall back to whichever app is frontmost now. The target was
         // captured before the element walk; if that process could not be named, fail the run.
         guard let target else {
-            reportInjectionFailure(.targetMissing)
+            reportInjectionFailure(.targetMissing, subject: subject)
             return
         }
         switch origin {
@@ -301,7 +310,7 @@ final class RowRunner {
             if outcome == .sent {
                 showExecutedNotice(chord: rendered, title: item.title)
             } else {
-                reportInjectionFailure(outcome)
+                reportInjectionFailure(outcome, subject: subject)
             }
         case .search:
             Diag.debug(.run, "search replay \(KeyFormatter.render(item.chord, style: .symbols)) row=\(rowID) titleLen=\(item.title.count)")
@@ -312,7 +321,7 @@ final class RowRunner {
             if outcome == .sent {
                 usageStore.record(usageKey: item.usageKey)
             } else {
-                reportInjectionFailure(outcome)
+                reportInjectionFailure(outcome, subject: subject)
             }
         }
     }
@@ -324,20 +333,36 @@ final class RowRunner {
     func runSystemHotkey(_ system: BindingItem) {
         guard !refusesExecution(system) else { return }
         let target = injectionTargetForFrontmost()
-        usageStore.record(usageKey: system.usageKey)
         dismissPanel()
+        let subject = """
+            origin=system app=? chord=\(KeyFormatter.render(system.chord, style: .symbols))
+            """
         guard let target else {
-            reportInjectionFailure(.targetMissing)
+            reportInjectionFailure(.targetMissing, subject: subject)
             return
         }
-        Diag.info(.inject, "replaying system hotkey into the captured front app")
-        showExecutedNotice(
-            chord: KeyFormatter.render(system.chord, style: state.settings.keyStyle),
-            title: system.title
-        )
+        Diag.info(.inject, """
+            replaying system hotkey \
+            \(KeyFormatter.render(system.chord, style: .symbols)) into the captured front app
+            """)
+        // The toast and the usage record both claim "this ran", so both wait for the event to
+        // be posted. The previous order announced success and counted a use before the chord
+        // had been handed to the tap — a replay the tap never delivered still read as a run.
         // One pending replay at a time: a second hotkey pressed before the first one has
         // posted would otherwise leave two chords racing into the same app.
-        state.enqueueInjection(system.chord, to: target)
+        let task = state.enqueueInjection(system.chord, to: target)
+        Task { @MainActor in
+            let outcome = await task.value
+            guard outcome == .sent else {
+                reportInjectionFailure(outcome, subject: subject)
+                return
+            }
+            usageStore.record(usageKey: system.usageKey)
+            showExecutedNotice(
+                chord: KeyFormatter.render(system.chord, style: state.settings.keyStyle),
+                title: system.title
+            )
+        }
     }
 
     /// The panel has to show the toast too: the setting promises a confirmation and a run
@@ -349,7 +374,7 @@ final class RowRunner {
 
     /// A replay that never posted a key has to say so: the success toast is the opposite
     /// outcome, and closing quietly is what made "nothing happened" unreadable.
-    private func reportInjectionFailure(_ outcome: InjectionOutcome) {
+    private func reportInjectionFailure(_ outcome: InjectionOutcome, subject: String) {
         switch outcome {
         case .sent:
             return
@@ -357,16 +382,16 @@ final class RowRunner {
             // Neither success nor failure: the engine stopped the hand-off. A "run failed"
             // notice here would blame the target app for the engine's own decision, and a
             // success toast would claim a chord that was never posted.
-            Diag.info(.inject, "replay cancelled, no failure reported")
+            Diag.info(.inject, "replay cancelled, no failure reported \(subject)")
             return
         case .targetMissing, .targetNotFrontmost:
-            Diag.error(.inject, "replay ended without a key event: \(outcome)")
+            Diag.error(.inject, "replay ended without a key event: \(outcome) \(subject)")
             presenters.notices.showNotice(
                 text: localization.text(.injectTargetUnavailable),
                 kind: .failure
             )
         case .emptyChord, .eventCreationFailed:
-            Diag.error(.inject, "replay ended without a key event: \(outcome)")
+            Diag.error(.inject, "replay ended without a key event: \(outcome) \(subject)")
             presenters.notices.showNotice(
                 text: localization.text(.panelRunFailed),
                 kind: .failure

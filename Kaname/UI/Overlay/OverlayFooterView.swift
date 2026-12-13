@@ -61,18 +61,89 @@ struct OverlayFooterView: View {
             }
 
             Spacer()
-            Text(footerHint(layout: layout))
-                .font(.system(size: TypeScale.caption))
-                // This line is the only place the panel teaches its own keys; at 32 % white
-                // it measured 2.5:1, the faintest text on the surface. While the hint layer
-                // is up it borrows the same accent the row labels use, so the footer and the
-                // labelled rows read as one mode.
-                .foregroundStyle(state.panel.shiftHintActive ? palette.keyHighlight : palette.secondaryText)
-                .lineLimit(1)
-                .truncationMode(.tail)
+            footerHintView(
+                footerHint(layout: layout),
+                color: state.panel.shiftHintActive ? palette.keyHighlight : palette.secondaryText
+            )
+            // This line is the only place the panel teaches its own keys; at 32 % white it
+            // measured 2.5:1, the faintest text on the surface. While the hint layer is up it
+            // borrows the same accent the row labels use, so the footer and the labelled rows
+            // read as one mode.
+            .layoutPriority(1)
         }
         .padding(.horizontal, 16)
     }
+
+    /// The hint line, with its keys drawn as keycaps.
+    ///
+    /// The line used to be one `Text`: `⇧ hints · ↑↓ select · ⏎ run` at 11 pt, while the rows
+    /// it describes drew every key as a 20 pt cap — the same information in two faces, in the
+    /// one place the app explains itself. Each `·`-separated phrase is now split into the key
+    /// run at its head and the words after it; the run gets an 18 pt cap, the words stay text.
+    /// The string itself still comes from the localisation table, so a translated hint renders
+    /// with the same rule and no per-language markup.
+    private func footerHintView(_ text: String, color: Color) -> some View {
+        let phrases = text.components(separatedBy: " · ")
+        return HStack(spacing: 6) {
+            ForEach(Array(phrases.enumerated()), id: \.offset) { index, phrase in
+                if index > 0 {
+                    Text("·")
+                        .font(.system(size: TypeScale.micro))
+                        .foregroundStyle(palette.tertiaryText)
+                }
+                let parts = Self.splitKeyPrefix(phrase)
+                if parts.key.isEmpty {
+                    Text(phrase)
+                        .font(.system(size: TypeScale.caption))
+                        .lineLimit(1)
+                } else {
+                    KeycapSequence(
+                        text: parts.key,
+                        font: .system(size: TypeScale.micro, weight: .bold, design: .rounded),
+                        foreground: color,
+                        fill: palette.surfaceField,
+                        border: palette.border,
+                        cornerRadius: Theme.radiusTag,
+                        edge: 18
+                    )
+                    if !parts.rest.isEmpty {
+                        Text(parts.rest)
+                            .font(.system(size: TypeScale.caption))
+                            .lineLimit(1)
+                    }
+                }
+            }
+        }
+        .foregroundStyle(color)
+    }
+
+    /// Splits one phrase into the keys at its head and the words that follow.
+    ///
+    /// A key is a modifier or special glyph (`⇧`, `⏎`, `↑`), optionally followed by one
+    /// alphanumeric key name (`⌘A`, `⇧⌘4`). Anything else is prose — a words-style chord
+    /// (`cmd K`), a sentence, a translated label — and is left as text.
+    private static func splitKeyPrefix(_ phrase: String) -> (key: String, rest: String) {
+        var key = ""
+        var rest = Substring(phrase)
+        for character in phrase {
+            if keyGlyphs.contains(character) {
+                key.append(character)
+                rest = rest.dropFirst()
+            } else if !key.isEmpty, character.isASCII, character.isLetter || character.isNumber {
+                key.append(character)
+                rest = rest.dropFirst()
+            } else {
+                break
+            }
+        }
+        return (key, rest.trimmingCharacters(in: .whitespaces))
+    }
+
+    /// The glyphs a hint line may start a phrase with. Deliberately not every symbol: a
+    /// phrase that starts with a letter is prose.
+    private static let keyGlyphs: Set<Character> = [
+        "⌘", "⌥", "⌃", "⇧", "⇪", "⏎", "↩", "⎋", "⌫", "⌦", "⇥", "↑", "↓", "←", "→", "␣"
+    ]
 
     /// The hint spells out what the two keys actually do right now, so remapping Return in
     /// Settings cannot leave the footer lying.

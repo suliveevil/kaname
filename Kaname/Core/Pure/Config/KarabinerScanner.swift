@@ -12,13 +12,24 @@ import Foundation
 nonisolated enum KarabinerScanner {
 
     static func scan(homeDirectory: URL, fileManager: FileManager = .default) -> [ConfigBinding] {
+        scanOutcome(homeDirectory: homeDirectory, fileManager: fileManager).bindings
+    }
+
+    static func scanOutcome(homeDirectory: URL, fileManager: FileManager = .default) -> ConfigToolScan {
         guard let path = ConfigFileScanner.firstExistingPath(
             ConfigTool.karabiner.relativeSearchPaths,
             homeDirectory: homeDirectory,
             fileManager: fileManager
-        ) else { return [] }
-        guard let data = ConfigFileScanner.readData(atPath: path, fileManager: fileManager) else { return [] }
-        return bindings(fromJSON: data)
+        ) else { return ConfigToolScan() }
+        guard let data = ConfigFileScanner.readData(atPath: path, fileManager: fileManager) else {
+            return ConfigToolScan(unreadable: true)
+        }
+        // A file that is not valid JSON is unreadable; a valid JSON without complex
+        // modifications is readable and simply has no shortcuts.
+        guard ConfigFileScanner.jsonObject(from: data) != nil else {
+            return ConfigToolScan(unreadable: true)
+        }
+        return ConfigToolScan(bindings: bindings(fromJSON: data))
     }
 
     static func bindings(fromJSON data: Data) -> [ConfigBinding] {

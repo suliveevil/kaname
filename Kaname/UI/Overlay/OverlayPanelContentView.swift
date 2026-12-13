@@ -21,6 +21,9 @@ struct OverlayPanelContentView: View {
     @State private var pressedRowID: String?
     @State private var hoveredStarID: String?
     @Environment(\.colorScheme) private var systemColorScheme
+    /// Every colour change in this view is decoration; when Reduce Motion is on it happens
+    /// instantly instead of over 0.1–0.18 s.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var settings: AppSettingsSnapshot { settingsStore.settings }
     private var palette: PanelPalette {
@@ -250,11 +253,11 @@ struct OverlayPanelContentView: View {
         .frame(width: cardWidth, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: Theme.radiusCard, style: .continuous)
-                .fill(palette.hover)
+                .fill(palette.surfaceCard)
         )
         .overlay(
             RoundedRectangle(cornerRadius: Theme.radiusCard, style: .continuous)
-                .stroke(palette.border, lineWidth: Theme.increaseContrast ? 1.5 : 1)
+                .stroke(palette.border, lineWidth: Theme.cardBorderWidth(palette))
                 .decorative()
         )
         .clipShape(RoundedRectangle(cornerRadius: Theme.radiusCard, style: .continuous))
@@ -274,7 +277,10 @@ struct OverlayPanelContentView: View {
                     .accessibilityHidden(true)
             }
             Text(group.title)
-                .font(.system(size: TypeScale.callout, weight: .medium))
+                .font(.system(size: TypeScale.callout, weight: .semibold))
+                // A touch of tracking: at 12 pt semibold the strip reads as a label rather
+                // than as a row that happens to be heavier.
+                .tracking(0.3)
                 .lineLimit(1)
                 .foregroundStyle(palette.secondaryText)
             // The count is a property of the heading, not a second heading: at the same
@@ -378,9 +384,17 @@ struct OverlayPanelContentView: View {
             .accessibilityAddTraits(isSelected ? .isSelected : [])
             .accessibilityAction { engine.performPanelRow(rowID: row.id, action: .execute) }
             .onHover { inside in
-                hoveredRowID = inside ? row.id : (hoveredRowID == row.id ? nil : hoveredRowID)
+                // Hover tints the row at once and arms the selection: the engine waits out
+                // `HoverSelectionGate.dwell` before the row becomes what Return acts on. The
+                // gate also refuses a hover the pointer did not travel to (a panel opening
+                // under a resting cursor, a list scrolling under one) and drops whatever was
+                // pending as soon as a key moves the selection.
                 if inside {
-                    engine.select(rowID: row.id)
+                    hoveredRowID = row.id
+                    engine.hoverPanelRow(rowID: row.id, at: NSEvent.mouseLocation)
+                } else {
+                    if hoveredRowID == row.id { hoveredRowID = nil }
+                    engine.endHoverPanelRow(rowID: row.id)
                 }
             }
             .onTapGesture {
@@ -389,7 +403,7 @@ struct OverlayPanelContentView: View {
                 // the plan decides, so the view does not have to special-case either.
                 engine.clickPanelRow(rowID: row.id)
             }
-            .animation(.easeOut(duration: 0.1), value: isSelected)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.1), value: isSelected)
             .contextMenu { rowMenu(row) }
     }
 
@@ -428,7 +442,7 @@ struct OverlayPanelContentView: View {
         if row.isCompleted { return Color.accentColor.opacity(Theme.completedRowEmphasis) }
         if pressedRowID == row.id { return Color.accentColor.opacity(Theme.pressedRowEmphasis) }
         if isSelected { return palette.selection }
-        if hoveredRowID == row.id { return palette.hover }
+        if hoveredRowID == row.id { return palette.rowHover }
         return .clear
     }
 
@@ -520,7 +534,11 @@ struct OverlayPanelContentView: View {
             .foregroundStyle(row.isFavorite ? Theme.favoriteStar : palette.tertiaryText)
             .scaleEffect(lit ? 1.2 : 1)
             .frame(width: 14, height: 14)
+            // A 14 pt glyph is a smaller target than the 24 pt floor; the padded shape adds
+            // 3 pt a side, inside the reserved 44 pt gutter.
+            .padding(3)
             .contentShape(Rectangle())
+            .padding(-3)
             .opacity(visible ? 1 : 0)
             .allowsHitTesting(visible)
             .onHover { inside in
@@ -529,7 +547,7 @@ struct OverlayPanelContentView: View {
             .highPriorityGesture(TapGesture().onEnded {
                 engine.toggleFavorite(rowID: row.id)
             })
-            .animation(.easeOut(duration: 0.1), value: lit)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.1), value: lit)
             .help(localization.text(row.isFavorite ? .panelUnpin : .panelPin))
             .accessibilityHidden(!visible)
             .accessibilityLabel(Text(localization.text(row.isFavorite ? .panelUnpin : .panelPin)))
@@ -542,7 +560,7 @@ struct OverlayPanelContentView: View {
     private func press(_ id: String) {
         pressedRowID = id
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
-            withAnimation(.easeOut(duration: 0.18)) {
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
                 if pressedRowID == id { pressedRowID = nil }
             }
         }
@@ -582,7 +600,10 @@ struct OverlayPanelContentView: View {
                     // likely to land on the row above or below and run the wrong command.
                     // `hintLabel` is non-nil only while the hint layer is up.
                     .underline(row.hintLabel != nil, color: Color.accentColor.opacity(0.65))
-                    .font(.system(size: TypeScale.body, weight: row.isCompleted ? .semibold : .regular))
+                    // 500, not 400: the title is 2 pt larger than the row below it and
+                    // weight is the only thing left to separate a heading from a list when
+                    // the sizes are this close. Completed rows keep the heavier 600.
+                    .font(.system(size: TypeScale.body, weight: row.isCompleted ? .semibold : .medium))
                     .foregroundStyle(rowTitleColor(row)),
                 isActive: hoveredRowID == row.id
             )
@@ -686,10 +707,18 @@ struct OverlayPanelContentView: View {
     private func executionStatusDot(_ row: PanelRow) -> some View {
         Group {
             if let verdict = row.executionVerdict {
-                Circle()
-                    .fill(executionStatusColor(verdict.status))
-                    .help(executionStatusHelp(verdict))
-                    .accessibilityLabel(Text(executionStatusHelp(verdict)))
+                // Shape, not just colour: a 6 pt red dot and a 6 pt amber dot are the same
+                // dot to a red-green colour-blind eye, and this one means "the shortcut
+                // exists but Kaname will not run it". Unreachable rows get a ring.
+                Group {
+                    if verdict.status == .unreachable {
+                        Circle().strokeBorder(executionStatusColor(verdict.status), lineWidth: 1.5)
+                    } else {
+                        Circle().fill(executionStatusColor(verdict.status))
+                    }
+                }
+                .help(executionStatusHelp(verdict))
+                .accessibilityLabel(Text(executionStatusHelp(verdict)))
             } else {
                 Circle().fill(Color.clear)
             }
@@ -799,7 +828,7 @@ struct OverlayPanelContentView: View {
                             )
                             // Separators are spacing, labels are notes: neither is a key.
                             .keycap(
-                                fill: palette.hover,
+                                fill: palette.surfaceField,
                                 border: palette.border,
                                 cornerRadius: Theme.radiusTag,
                                 horizontalSpread: 0,

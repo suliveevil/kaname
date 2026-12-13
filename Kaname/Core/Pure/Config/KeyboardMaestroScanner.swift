@@ -14,14 +14,20 @@ import Foundation
 nonisolated enum KeyboardMaestroScanner {
 
     static func scan(homeDirectory: URL, fileManager: FileManager = .default) -> [ConfigBinding] {
+        scanOutcome(homeDirectory: homeDirectory, fileManager: fileManager).bindings
+    }
+
+    static func scanOutcome(homeDirectory: URL, fileManager: FileManager = .default) -> ConfigToolScan {
         guard let path = ConfigFileScanner.firstExistingPath(
             ConfigTool.keyboardMaestro.relativeSearchPaths,
             homeDirectory: homeDirectory,
             fileManager: fileManager
-        ) else { return [] }
+        ) else { return ConfigToolScan() }
         guard let data = ConfigFileScanner.readData(atPath: path, fileManager: fileManager),
-              let plist = ConfigFileScanner.propertyList(from: data) else { return [] }
-        return bindings(fromPlist: plist)
+              let plist = ConfigFileScanner.propertyList(from: data) else {
+            return ConfigToolScan(unreadable: true)
+        }
+        return ConfigToolScan(bindings: bindings(fromPlist: plist))
     }
 
     /// Accepts both the on-disk shape (a dictionary with `MacroGroups`) and the bare

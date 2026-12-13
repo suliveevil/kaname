@@ -22,6 +22,18 @@ nonisolated struct ConfigScanResult: Sendable, Equatable {
     var totalCount: Int { items.count }
 }
 
+/// What one tool's file access produced.
+///
+/// A scanner that returns `[]` cannot tell "this tool is not installed" from "this tool is
+/// installed and its file could not be read" — and the two need different answers. The
+/// first is silence; the second is a row of zeroes that looks like a scan of an empty
+/// config, and the user has no reason to suspect their 40 skhd bindings were skipped.
+nonisolated struct ConfigToolScan: Sendable {
+    var bindings: [ConfigBinding] = []
+    /// The tool's file exists, but reading or decoding it failed.
+    var unreadable = false
+}
+
 /// Reads the shortcut definitions third-party keyboard tools keep in config files.
 ///
 /// These matter for a reason a menu scan cannot see: every tool here hooks the keyboard
@@ -58,28 +70,42 @@ nonisolated enum ConfigFileScanner {
     ) -> ConfigScanResult {
         var result = ConfigScanResult()
         for tool in tools {
-            let bindings = bindings(for: tool, homeDirectory: homeDirectory)
-            result.counts[tool] = bindings.count
-            result.items.append(contentsOf: bindings.map { Self.item($0, tool: tool) })
+            let outcome = toolScan(for: tool, homeDirectory: homeDirectory)
+            result.counts[tool] = outcome.bindings.count
+            if outcome.unreadable { result.unreadable.insert(tool) }
+            result.items.append(contentsOf: outcome.bindings.map { Self.item($0, tool: tool) })
         }
         result.scannedAt = Date()
         return result
     }
 
+    /// The bindings a tool contributes, without the readability verdict.
+    ///
+    /// Kept for callers that only need the rows. Everything that reports status must use
+    /// `toolScan` — collapsing the outcome back to `[]` here is exactly how an unreadable
+    /// file became indistinguishable from an uninstalled tool.
     static func bindings(for tool: ConfigTool, homeDirectory: URL) -> [ConfigBinding] {
+        toolScan(for: tool, homeDirectory: homeDirectory).bindings
+    }
+
+    static func toolScan(
+        for tool: ConfigTool,
+        homeDirectory: URL,
+        fileManager: FileManager = .default
+    ) -> ConfigToolScan {
         switch tool {
         case .karabiner:
-            return KarabinerScanner.scan(homeDirectory: homeDirectory)
+            return KarabinerScanner.scanOutcome(homeDirectory: homeDirectory, fileManager: fileManager)
         case .skhd:
-            return SkhdScanner.scan(homeDirectory: homeDirectory)
+            return SkhdScanner.scanOutcome(homeDirectory: homeDirectory, fileManager: fileManager)
         case .keyboardMaestro:
-            return KeyboardMaestroScanner.scan(homeDirectory: homeDirectory)
+            return KeyboardMaestroScanner.scanOutcome(homeDirectory: homeDirectory, fileManager: fileManager)
         case .betterTouchTool:
-            return BetterTouchToolScanner.scan(homeDirectory: homeDirectory)
+            return BetterTouchToolScanner.scanOutcome(homeDirectory: homeDirectory, fileManager: fileManager)
         case .hammerspoon:
-            return HammerspoonScanner.scan(homeDirectory: homeDirectory)
+            return HammerspoonScanner.scanOutcome(homeDirectory: homeDirectory, fileManager: fileManager)
         case .alfred:
-            return AlfredScanner.scan(homeDirectory: homeDirectory)
+            return AlfredScanner.scanOutcome(homeDirectory: homeDirectory, fileManager: fileManager)
         }
     }
 
@@ -140,20 +166,26 @@ nonisolated enum ConfigFileScanner {
     }
 
     /// The shared "find the tool's first config path → read it as text → hand it to the
-    /// parser" skeleton used by the text-based scanners. A missing file or an unreadable one
-    /// both produce an empty list, exactly as the inline `guard` chain did at each call site.
+    /// parser" skeleton used by the text-based scanners.
+    ///
+    /// The outcome distinguishes the three cases the old `guard` chain merged: no file at
+    /// all (not installed, no verdict), a file that could not be read as UTF-8 text or whose
+    /// read failed (installed and unreadable), and a file that parsed.
     static func scanTextConfig(
         searchPaths: [String],
         homeDirectory: URL,
         fileManager: FileManager = .default,
         parse: (String) -> [ConfigBinding]
-    ) -> [ConfigBinding] {
+    ) -> ConfigToolScan {
         guard let path = firstExistingPath(
             searchPaths,
             homeDirectory: homeDirectory,
             fileManager: fileManager
-        ), let text = readText(atPath: path, fileManager: fileManager) else { return [] }
-        return parse(text)
+        ) else { return ConfigToolScan() }
+        guard let text = readText(atPath: path, fileManager: fileManager) else {
+            return ConfigToolScan(unreadable: true)
+        }
+        return ConfigToolScan(bindings: parse(text))
     }
 
     /// Decodes a property list, tolerating a file that is not one.

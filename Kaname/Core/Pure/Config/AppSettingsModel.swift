@@ -291,26 +291,14 @@ nonisolated struct AppSettingsSnapshot: Codable, Equatable, Sendable {
 
     init() {}
 
-    private enum CodingKeys: String, CodingKey {
-        case triggerMode, modifierTriggerEnabled, hotkeyTriggerEnabled, triggerGesture, triggerKey
-        case holdDelay, panelHotkey, searchHotkey, switchHotkey
-        case showExecutedHUD, autoAuditUnreachableShortcuts
-        case keyStyle, columnCount, maxItemsPerPage, maxDescriptionLength
-        case showDisabledItems, includeBuiltInCatalog, usageSortField, language
-        case showAppleMenu
-        case panelPlacement, fixedPanelWidth, fixedPanelHeight
-        case searchPlacement, searchKeyStyle, searchKeyPosition, searchOrder
-        case excludedBundleIDs, launchAtLogin
-        case ignoredCommands
-        case panelTheme, keyPosition, panelOrder, pinFavoritesToTop, favoritesCanBeFiltered
-        case runRowKey, copyRowKey, pagingPairs, scanConfigFiles, showConfigToolsInPanel
-        case karabinerPanelSignalEnabled
-        case diagnosticsEnabled, verboseDiagnostics, showDockIcon
-    }
+    /// The one key list: `SettingsKey` is the schema, not a second copy of it.
+    private typealias CodingKeys = SettingsKey
 
     /// Keys that exist only in older payloads. Kept out of `CodingKeys` on purpose: a key
     /// there would have to map to a property, and these are read once and never written back.
     private enum LegacyKeys: String, CodingKey {
+        /// The pre-5 trigger mapping; `SettingsMigrator` turns it into the v5 fields.
+        case triggerMode
         /// The pre-2.3 field: a flat list of titles that applied to every app.
         case ignoredCommandTitles
     }
@@ -331,7 +319,8 @@ nonisolated struct AppSettingsSnapshot: Codable, Equatable, Sendable {
         }
         // A legacy value this build does not know must not fail the whole file: only the
         // trigger mapping is lost, and the v5 defaults take over.
-        if let legacy = try? container.decodeIfPresent(TriggerMode.self, forKey: .triggerMode) {
+        if let legacy = try? decoder.container(keyedBy: LegacyKeys.self)
+            .decodeIfPresent(TriggerMode.self, forKey: .triggerMode) {
             triggerMode = legacy
         }
         modifierTriggerEnabled = try decode(.modifierTriggerEnabled, fallback.modifierTriggerEnabled)

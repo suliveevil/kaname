@@ -350,8 +350,9 @@ AX 层保留执行所需的元素引用；`BindingItem` 本身保持纯粹。
 真正不同的绑定组成一组时，会给每个受影响条目标 ⚠︎，并喂给 **设置 → 冲突**。冲突只是信息：决定哪个菜单项真正拿到快捷键的
 是 macOS，不是 Kaname。
 
-`SearchCorpus` 每份目录构建一次，并预先算出查询可能命中的每一个"草堆"：小写标题、它的各种拼音形式、拉丁词首字母、
-菜单路径、渲染后的组合键、原始键词元，以及修饰键单词/符号。`SearchIndex` 仍是一个薄的、向后兼容的入口，每次调用构建一份语料。
+`SearchCorpus` 每份目录构建一次，并预先算出查询可能命中的每一个“草堆”：标题、拼音与拉丁词首字母、渲染后的组合键、
+原始键词元、修饰键词、菜单路径的每一层。每行的草堆共用一个小写 UTF-8 缓冲区、按区间切分；
+字节比较把单次查询压到约 2–3 ms，构建 3000 行约 14 ms。UTF-8 自同步，命中只落在字符边界，排名不变。
 
 分词器把查询转小写、把 `+` 当作分隔符、按空白切分，所以词项是**无序**的：`com op x`、`op cm x` 与 `cmd+opt+x`
 的搜索方式相同。每个词项都必须命中（AND）；一个词项可以匹配修饰键别名（`com`/`cmd`/`command`/`cm`/`⌘`、
@@ -359,10 +360,8 @@ AX 层保留执行所需的元素引用；`BindingItem` 本身保持纯粹。
 或通过精确/前缀/子串/子序列打分命中任一草堆。`Pinyin` 为中文标题补上全拼（`jian qie`）、带空格的分音节与首字母（`jq`），
 这就是中文菜单项不必输入汉字也能被找到的原因。结果按分数顺序返回并截断；`total = Σ 每词项的最佳分`。不持久化任何东西。
 
-**菜单路径按层级加权。** 语料为每一层菜单保留一个草堆，最近的祖先在前，第 *n* 层的命中按它模糊分的 `1 / 2^(n+1)` 计入——
-来自 Menu-Bar-Search 的 `levelAdjust *= 2`，并多加一步，好让即使最近的祖先也被折价。叶子永远赢：像"View"这样的顶层名字是几十个菜单项的祖先，
-所以搜 `view` 会把"View Source"（标题前缀）排在"Show Sidebar"（位于 View 菜单内）之前，而直接父级里的词排在顶层菜单里的词之前。
-把路径拼成一个草堆会给每一层与菜单项自身标题同样的权重，这正是菜单名曾经压过它内部菜单项的原因。
+**菜单路径按层级加权。** 第 *n* 层的命中按它模糊分的 `1 / 2^(n+1)` 计入，叶子永远赢：搜 `view` 时“View Source”（标题前缀）
+排在“Show Sidebar”（位于 View 菜单内）之前。把路径拼成一个草堆则会给每层与标题同样的权重。
 
 ## 系统热键与冲突
 
@@ -462,6 +461,9 @@ tap 层之上什么都观察不到，所以它退回"是否有 App 到了前台"
 
 `ConfigFileScanner` 知道这张清单；每个工具有一个扫描器，它的 `parse` 接受文本、数据或已解码的 plist，它的 `scan` 负责找到文件。
 这个切分让解析器能对着 fixture 测试，而不是对着真实的 `~/.config`。
+
+每个扫描器返回 `ConfigToolScan`：文件不存在是空结果、`unreadable` 为假；存在但读不出（坏 UTF-8/JSON/plist、打不开的 BTT 库）才置真。
+设置里“已配置但读不出”那行与扫描日志由此点亮——否则读不出的 skhdrc 和没装 skhd 都显示“0 条”。
 
 | 工具 | 文件 | 层 |
 | --- | --- | --- |
@@ -606,6 +608,8 @@ run-loop 源挂在**带自己 run loop 的专用线程**上，所以卡死的主
 - **`SearchSnapshot` 是搜索面板的状态。** `comboAnswer`、`searchQuery`/`searchResults`/`searchSelection` 三件套、`isSearchVisible` 与三个范围发布器
   合成一个被观察的 `search` 快照；范围图标留在引擎侧，因为它是个 `NSImage`。`query` 变化通过快照的 `didSet` 重跑搜索；目录、范围、系统热键与外部绑定更新则显式调用 `refreshSearch()`。把结果/选中/可见性写回快照不会打转。
 - **`EnginePhase` 取代引擎私有的 `Phase` 枚举**，好让纯路由器不必导入引擎就能读面板阶段。
+- **`SettingsChangeEffects` 把「哪些设置变了」变成一个值。** `apply(settings:)` 过去是一串 `if previous.x != newValue.x`，每一段紧挨着它触发的失效，
+  所以这张映射只能靠跑起来验证。现在它是 `Core/Pure` 里的纯结构体，引擎只留下需要活状态的那部分，`SettingsChangeEffectsTests` 按字段逐个钉住。
 
 ### 引擎/状态切分：`EngineState` 作为状态容器（开发，P0-2）
 
@@ -678,6 +682,8 @@ P1-3 用与引擎切分同样的方式把它拆开：
 - **`OverlayFooterView`**——计数、分页与动作提示。
 
 `OverlayView` 保持为薄壳（边框、背景、圆角、面板↔搜索面板的切换），所以某个区域内部的变化不再重画其他区域。行为与外观不变，Debug 构建与 `swift test` 均通过。
+
+后来这四个子视图搬进各自的文件，壳只剩约 95 行。上面的状态切片没变，变的是文件边界与它原本就有的边界对齐了。
 
 ### 并发边界
 
@@ -761,9 +767,9 @@ empty prefix (hotkey summon)   ⌘ pressed while open       chord prefix ⌘K
 - **再按同一个修饰键会把它就地移除**（`toggleModifier`），所以 `⌃ ⌥ f` 减去 ⌃ 是 `⌥ f`（保持那个顺序），而不是围绕 ⌃ 重建队列；下一次按下会在尾部追加它，一次纯切换。
   松开永不翻转词元，所以这条条件熬得过键抬起来；召唤面板的那个修饰键停在 `triggerNarrowPending` 后面，不入队。
 
-`PanelFilterPlan.matchingIDs` 通过 `SearchCorpus.search` 回答行的问题：`PanelFilter.query` 是按队列顺序排列的修饰键字形与小写字母，
-搜索面板已经在用的语料返回这些 id。没有第二个字符串匹配器，所以面板与搜索面板对"⌃ f"的理解不会分歧；空队列返回 nil（"没有筛选"）而不是空集合。
-查询在排序之后、跨 App 与系统的合并序列上运行，所以筛选决定哪些行存活，绝不决定它们的顺序。
+`PanelFilterPlan.matchingIDs` 通过 `SearchCorpus.matchingItems` 回答行的问题：`PanelFilter.query` 是按队列顺序排列的修饰键字形与小写字母，
+语料返回这些 id。没有第二个字符串匹配器，所以两者对"⌃ f"的理解不会分歧；空队列返回 nil（"没有筛选"）而不是空集合。
+查询在排序后的合并序列上运行：筛选决定哪些行存活，绝不决定顺序。
 
 这些边界住在一个守卫里（`PanelFilterPlan.decision`）：只有 `.active` 的筛选生效；`shiftHintActive` 把 `0–9` / `a–z` 交给提示层；
 `triggerNarrowPending` 在任何词元之前消费召唤的那次按压。Shift 从事件里被剥掉、永不成为维度——它是提示层；字母只有在**不带物理修饰键**（去掉 Shift 后为空）
@@ -774,7 +780,7 @@ empty prefix (hotkey summon)   ⌘ pressed while open       chord prefix ⌘K
 
 1. `flagsChanged` → 这一沿按下的每个修饰键向 `panel.filter` 追加一个词元（孤立的 ⇧ 与触发键除外）；松开不改任何东西。`panel.heldModifiers` 跟随 `filter.modifiers`，
    非空筛选清掉 `prefix`，然后 `rebuildPanel()` 运行。
-2. `rebuildPanel()` 排序与分页（`PanelOrdering`，钉住时收藏在前）；非空筛选随后只保留 `SearchCorpus.search` 对 `PanelFilter.query` 返回的 id。
+2. `rebuildPanel()` 排序与分页（`PanelOrdering`，钉住时收藏在前）；非空筛选随后只保留 `SearchCorpus.matchingItems` 对 `PanelFilter.query` 返回的 id。
    `highlightedIDs(for:)` 标出参与中的菜单项：在组合键前缀下是 `PrefixResolver` 从它到达的每个菜单项，而只有修饰键筛选 token 时是首段修饰键集合为它们**超集**的每个菜单项。
    当是筛选移走了其他行，那些仍保留、且带筛选修饰键的行会点亮它，所以信息既在发光里也在键标里。
 3. 精确匹配某个绑定的 `keyDown` 调用 `complete(_:probe:)`：记录用量、确保菜单项所在页、设置 `panel.completedRowID` 并重建，于是菜单项的**描述**用强调色渲染。

@@ -1,0 +1,304 @@
+### REACHABLE from entry sources ###
+4	AGENTS.md	AGENTS.md,README.md,.github/workflows/ci.yml,scripts/check_status_freshness.py
+3	CHANGELOG.md	AGENTS.md,README.md,scripts/publish_release.sh
+2	README.md	README.zh-CN.md,scripts/check_doc_pairs.py
+2	README.zh-CN.md	README.md,scripts/check_doc_pairs.py
+3	docs/en/ARCHITECTURE.md	AGENTS.md,README.md,README.zh-CN.md
+3	docs/en/CONTRIBUTING.md	AGENTS.md,README.md,README.zh-CN.md
+3	docs/en/FAQ.md	AGENTS.md,README.md,README.zh-CN.md
+3	docs/en/PERMISSIONS.md	AGENTS.md,README.md,README.zh-CN.md
+3	docs/en/PRIVACY.md	AGENTS.md,README.md,README.zh-CN.md
+4	docs/en/RELEASES.md	AGENTS.md,README.md,README.zh-CN.md,scripts/publish_release.sh
+4	docs/en/RELEASING.md	AGENTS.md,README.md,README.zh-CN.md,scripts/setup_signing.sh
+2	docs/en/STATUS.md	AGENTS.md,scripts/check_status_freshness.py
+3	docs/en/TROUBLESHOOTING.md	AGENTS.md,README.md,README.zh-CN.md
+3	docs/zh-CN/ARCHITECTURE.md	AGENTS.md,README.md,README.zh-CN.md
+3	docs/zh-CN/CONTRIBUTING.md	AGENTS.md,README.md,README.zh-CN.md
+3	docs/zh-CN/FAQ.md	AGENTS.md,README.md,README.zh-CN.md
+3	docs/zh-CN/PERMISSIONS.md	AGENTS.md,README.md,README.zh-CN.md
+3	docs/zh-CN/PRIVACY.md	AGENTS.md,README.md,README.zh-CN.md
+4	docs/zh-CN/RELEASES.md	AGENTS.md,README.md,README.zh-CN.md,scripts/publish_release.sh
+4	docs/zh-CN/RELEASING.md	AGENTS.md,README.md,README.zh-CN.md,scripts/setup_signing.sh
+2	docs/zh-CN/STATUS.md	AGENTS.md,scripts/check_status_freshness.py
+3	docs/zh-CN/TROUBLESHOOTING.md	AGENTS.md,README.md,README.zh-CN.md
+
+### ORPHAN (not named by any entry source) ###
+0	.qoder/repowiki/en/content/Appendices_ Diagrams, Index & Change History/Appendices_ Diagrams, Index & Change History.md
+0	.qoder/repowiki/en/content/Appendices_ Diagrams, Index & Change History/Release Notes_ 2.3.6 — Per-Surface Layout, Flowing Cards, Palette Width & Crash Fix.md
+0	.qoder/repowiki/en/content/Architecture Overview & Module Map/Accessibility Scanning, Catalog Loading & Workspace Observation.md
+0	.qoder/repowiki/en/content/Architecture Overview & Module Map/Architecture Overview & Module Map.md
+0	.qoder/repowiki/en/content/Architecture Overview & Module Map/Conflict Pipeline_ Detection, Classification & Resolution.md
+0	.qoder/repowiki/en/content/Architecture Overview & Module Map/Diagnostics, Crash Reporting & Structured Logging.md
+0	.qoder/repowiki/en/content/Architecture Overview & Module Map/Engine Lifecycle, State Object & Session Ownership.md
+0	.qoder/repowiki/en/content/Architecture Overview & Module Map/Input Layer_ Event Monitoring, Modifier Capture & Shortcut Injection.md
+0	.qoder/repowiki/en/content/Architecture Overview & Module Map/Module Boundaries, Port Contract & Compile-Time Purity Gate.md
+0	.qoder/repowiki/en/content/Architecture Overview & Module Map/Storage Layer_ Settings Envelope, Usage Store & Data Directory.md
+0	.qoder/repowiki/en/content/CI, Versioning, Signing & Release Process.md
+0	.qoder/repowiki/en/content/Contributing Guidelines & Code Review Process.md
+0	.qoder/repowiki/en/content/Developer Guide_ Setup, Build, Testing & Debugging.md
+0	.qoder/repowiki/en/content/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics/Automation Integrations_ AppleScript Actions, GURL Scheme & Karabiner Bridge/AppleScript Actions & GURL Scheme Surface.md
+0	.qoder/repowiki/en/content/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics/Automation Integrations_ AppleScript Actions, GURL Scheme & Karabiner Bridge/Automation Integrations_ AppleScript Actions, GURL Scheme & Karabiner Bridge.md
+0	.qoder/repowiki/en/content/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics/Automation Integrations_ AppleScript Actions, GURL Scheme & Karabiner Bridge/External Config Scanners_ Skhd, Keyboard Maestro, BetterTouchTool, Hammerspoon & Alfred.md
+0	.qoder/repowiki/en/content/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics/Automation Integrations_ AppleScript Actions, GURL Scheme & Karabiner Bridge/Karabiner Bridge_ kaname_panel Variable.md
+0	.qoder/repowiki/en/content/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics/Conflicts, Combo Lookup & Live Shortcut Test/Combo Lookup.md
+0	.qoder/repowiki/en/content/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics/Conflicts, Combo Lookup & Live Shortcut Test/Conflict Classification, Verdict & Cache.md
+0	.qoder/repowiki/en/content/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics/Conflicts, Combo Lookup & Live Shortcut Test/Conflicts, Combo Lookup & Live Shortcut Test.md
+0	.qoder/repowiki/en/content/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics/Conflicts, Combo Lookup & Live Shortcut Test/Live Shortcut Test.md
+0	.qoder/repowiki/en/content/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics/Execution Model_ Menu Press, Chord Replay, Cursor Restoration, HUD Toast & Usage Recording.md
+0	.qoder/repowiki/en/content/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics.md
+0	.qoder/repowiki/en/content/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics/Persistent Panel_ Modifier Queue, Narrowing, Chords, Selection & Pagination/Modifier Queue, Bare-Letter Narrowing and Chord Navigation.md
+0	.qoder/repowiki/en/content/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics/Persistent Panel_ Modifier Queue, Narrowing, Chords, Selection & Pagination/Pagination, Responsive Layout, Columns and Placement.md
+0	.qoder/repowiki/en/content/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics/Persistent Panel_ Modifier Queue, Narrowing, Chords, Selection & Pagination/Persistent Panel_ Modifier Queue, Narrowing, Chords, Selection & Pagination.md
+0	.qoder/repowiki/en/content/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics/Persistent Panel_ Modifier Queue, Narrowing, Chords, Selection & Pagination/Selection, Run_Copy Keys, Menu Grouping and Disabled Rows.md
+0	.qoder/repowiki/en/content/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics/Search Palette_ Query Grammar, Scoping, Result Ordering, Combo Banner & Markdown Export.md
+0	.qoder/repowiki/en/content/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics/Statistics, Storage Envelope & Privacy Controls.md
+0	.qoder/repowiki/en/content/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics/Trigger Gestures_ Hold, Double-Tap, Custom Hotkey & Capture Semantics/Capture vs Filter Semantics and Key-Swallow Rules.md
+0	.qoder/repowiki/en/content/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics/Trigger Gestures_ Hold, Double-Tap, Custom Hotkey & Capture Semantics/Common Pitfalls, Edge Cases and Diagnostics.md
+0	.qoder/repowiki/en/content/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics/Trigger Gestures_ Hold, Double-Tap, Custom Hotkey & Capture Semantics/Custom Hotkey Triggers and System Shortcut Claiming.md
+0	.qoder/repowiki/en/content/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics/Trigger Gestures_ Hold, Double-Tap, Custom Hotkey & Capture Semantics/Double-Tap Gesture Timing and Narrowing Interaction.md
+0	.qoder/repowiki/en/content/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics/Trigger Gestures_ Hold, Double-Tap, Custom Hotkey & Capture Semantics/Hold-to-Trigger and the Modifier Latch Gate.md
+0	.qoder/repowiki/en/content/Functional Reference_ Panel, Search, Execution, Conflicts & Statistics/Trigger Gestures_ Hold, Double-Tap, Custom Hotkey & Capture Semantics/Trigger Gestures_ Hold, Double-Tap, Custom Hotkey & Capture Semantics.md
+0	.qoder/repowiki/en/content/Getting Started_ Install, First Run & First Usage.md
+0	.qoder/repowiki/en/content/Project Overview & Quick Start.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/AppleScript & Automator Automation Actions.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/Diagnostics Output Schema.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/External Config Scanner Protocol/Adding a New Scanner.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/External Config Scanner Protocol/Alfred Scanner.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/External Config Scanner Protocol/BetterTouchTool Scanner.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/External Config Scanner Protocol/ConfigBinding Row Contract.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/External Config Scanner Protocol/External Config Scanner Protocol.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/External Config Scanner Protocol/Hammerspoon Scanner.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/External Config Scanner Protocol/Karabiner Scanner.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/External Config Scanner Protocol/Keyboard Maestro Scanner.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/External Config Scanner Protocol/SKHD Scanner.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/GURL Scheme Handler (`kaname___...`).md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/Karabiner Bridge Protocol.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/Public API Reference_ Automation Surface & Integration Protocols.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/Public KanameCore Type Reference/Conflict Detection & Resolution Types.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/Public KanameCore Type Reference/Diagnostics & Crash Reporting Types.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/Public KanameCore Type Reference/Formatting, Sanitization & Export Types.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/Public KanameCore Type Reference/Key Composition & Input Models.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/Public KanameCore Type Reference/Localization & Locale Types.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/Public KanameCore Type Reference/Menu Content Policies & Built-In Catalog.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/Public KanameCore Type Reference/Panel Layout, Placement & Filtering Types.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/Public KanameCore Type Reference/Public KanameCore Type Reference.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/Public KanameCore Type Reference/Search Index, Matching & Query Types.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/Public KanameCore Type Reference/Storage Model Helpers & Policy Types.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/Public KanameCore Type Reference/Type Contract & Stability Guarantees.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/Public KanameCore Type Reference/Usage Statistics & Breakdown Types.md
+0	.qoder/repowiki/en/content/Public API Reference_ Automation Surface & Integration Protocols/Settings Envelope & Schema Migration.md
+0	.qoder/repowiki/en/content/Settings Schema & Configuration Reference.md
+0	.qoder/repowiki/en/content/Terminology Glossary.md
+0	.qoder/repowiki/en/content/Troubleshooting & Diagnostic Reporting.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Accessibility & Menu Catalog Core/architecture_design.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Accessibility & Menu Catalog Core/coding_conventions.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Accessibility & Menu Catalog Core/overview.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Accessibility & Menu Catalog Core/tech_stack.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/AppKit Application Entry & Automation Surface/architecture_design.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/AppKit Application Entry & Automation Surface/coding_conventions.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/AppKit Application Entry & Automation Surface/overview.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/AppKit Application Entry & Automation Surface/tech_stack.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/AppKit Application Entry & Automation Surface/unique_setup_and_commands.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Core Services, Storage & Presentation Ports/architecture_design.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Core Services, Storage & Presentation Ports/coding_conventions.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Core Services, Storage & Presentation Ports/overview.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Core Services, Storage & Presentation Ports/tech_stack.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Core Services, Storage & Presentation Ports/unique_setup_and_commands.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Distribution, Build & Release Scripts/architecture_design.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Distribution, Build & Release Scripts/coding_conventions.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Distribution, Build & Release Scripts/overview.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Distribution, Build & Release Scripts/tech_stack.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Distribution, Build & Release Scripts/unique_setup_and_commands.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Global Keyboard Input & Shortcut Injection/architecture_design.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Global Keyboard Input & Shortcut Injection/coding_conventions.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Global Keyboard Input & Shortcut Injection/overview.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Global Keyboard Input & Shortcut Injection/tech_stack.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Kaname Core Unit Tests/architecture_design.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Kaname Core Unit Tests/coding_conventions.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Kaname Core Unit Tests/overview.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Kaname Core Unit Tests/tech_stack.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Kaname Shortcut Engine/architecture_design.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Kaname Shortcut Engine/coding_conventions.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Kaname Shortcut Engine/overview.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Kaname Shortcut Engine/tech_stack.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Kaname macOS Panel UI Layer/architecture_design.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Kaname macOS Panel UI Layer/coding_conventions.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Kaname macOS Panel UI Layer/overview.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Kaname macOS Panel UI Layer/tech_stack.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Project Documentation & Visuals/architecture_design.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Project Documentation & Visuals/coding_conventions.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Project Documentation & Visuals/overview.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Project Documentation & Visuals/tech_stack.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Pure Engine State & Keyboard Data Model/architecture_design.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Pure Engine State & Keyboard Data Model/coding_conventions.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Pure Engine State & Keyboard Data Model/overview.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/Pure Engine State & Keyboard Data Model/tech_stack.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/architecture_design.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/build_system.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/configuration_system.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/dependency_management.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/error_handling.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/frontend_style.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/logging_system.md
+0	.qoder/repowiki/knowledge/en/Kaname macOS Menu Shortcut Engine (Swift Package)/overview.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Accessibility 菜单扫描与权限中心/技术栈.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Accessibility 菜单扫描与权限中心/架构设计.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Accessibility 菜单扫描与权限中心/概述.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Accessibility 菜单扫描与权限中心/编码规范.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname macOS 应用入口与自动化层/技术栈.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname macOS 应用入口与自动化层/架构设计.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname macOS 应用入口与自动化层/概述.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname macOS 应用入口与自动化层/特殊配置与命令.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname macOS 应用入口与自动化层/编码规范.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/快捷键复合与手势纯逻辑层/技术栈.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/快捷键复合与手势纯逻辑层/架构设计.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/快捷键复合与手势纯逻辑层/概述.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/快捷键复合与手势纯逻辑层/编码规范.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/技术栈.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/架构设计.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/概述.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/目录扫描与搜索索引/技术栈.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/目录扫描与搜索索引/架构设计.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/目录扫描与搜索索引/概述.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/目录扫描与搜索索引/编码规范.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/纯 Swift 核心工具与状态机/技术栈.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/纯 Swift 核心工具与状态机/架构设计.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/纯 Swift 核心工具与状态机/概述.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/纯 Swift 核心工具与状态机/特殊配置与命令.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/纯 Swift 核心工具与状态机/编码规范.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/编码规范.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/菜单扫描纯数据与状态机/技术栈.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/菜单扫描纯数据与状态机/架构设计.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/菜单扫描纯数据与状态机/概述.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/菜单扫描纯数据与状态机/编码规范.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/设置模型与纯策略枚举/技术栈.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/设置模型与纯策略枚举/架构设计.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/设置模型与纯策略枚举/概述.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/设置模型与纯策略枚举/编码规范.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/诊断日志与使用统计纯函数库/技术栈.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/诊断日志与使用统计纯函数库/架构设计.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/诊断日志与使用统计纯函数库/概述.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/诊断日志与使用统计纯函数库/编码规范.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/键盘事件纯函数路由与输入通道/技术栈.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/键盘事件纯函数路由与输入通道/架构设计.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/键盘事件纯函数路由与输入通道/概述.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/键盘事件纯函数路由与输入通道/编码规范.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/面板渲染纯态与行构建/技术栈.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/面板渲染纯态与行构建/架构设计.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/面板渲染纯态与行构建/概述.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/Kaname 纯 Swift 核心库（Core_Pure）/面板渲染纯态与行构建/编码规范.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/KanameCore 单元测试套件/技术栈.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/KanameCore 单元测试套件/架构设计.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/KanameCore 单元测试套件/概述.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/KanameCore 单元测试套件/编码规范.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/build_system.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/configuration_system.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/dependency_management.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/error_handling.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/frontend_style.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/logging_system.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/全局键盘输入与快捷键注入/技术栈.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/全局键盘输入与快捷键注入/架构设计.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/全局键盘输入与快捷键注入/概述.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/全局键盘输入与快捷键注入/编码规范.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/应用数据与设置持久化/技术栈.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/应用数据与设置持久化/架构设计.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/应用数据与设置持久化/概述.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/应用数据与设置持久化/编码规范.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/快捷键引擎核心协调层/技术栈.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/快捷键引擎核心协调层/架构设计.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/快捷键引擎核心协调层/概述.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/快捷键引擎核心协调层/编码规范.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/技术栈.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/架构设计.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/概述.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/特殊配置与命令.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/编码规范.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/设置与权限引导窗口/技术栈.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/设置与权限引导窗口/架构设计.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/设置与权限引导窗口/概述.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/设置与权限引导窗口/编码规范.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/诊断、崩溃报告与系统桥接服务/技术栈.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/诊断、崩溃报告与系统桥接服务/架构设计.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/诊断、崩溃报告与系统桥接服务/概述.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/诊断、崩溃报告与系统桥接服务/特殊配置与命令.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/诊断、崩溃报告与系统桥接服务/编码规范.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/面板与 HUD 界面层/技术栈.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/面板与 HUD 界面层/架构设计.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/面板与 HUD 界面层/概述.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/面板与 HUD 界面层/编码规范.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/面板视觉主题与交互原语/技术栈.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/面板视觉主题与交互原语/架构设计.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/面板视觉主题与交互原语/概述.md
+0	.qoder/repowiki/knowledge/zh/Kaname macOS 菜单栏快捷键发现与触发应用/面板视觉主题与交互原语/编码规范.md
+0	.qoder/repowiki/zh/content/可访问性与菜单扫描/AX 菜单扫描.md
+0	.qoder/repowiki/zh/content/可访问性与菜单扫描/可访问性与菜单扫描.md
+0	.qoder/repowiki/zh/content/可访问性与菜单扫描/权限与可访问性许可.md
+0	.qoder/repowiki/zh/content/可访问性与菜单扫描/系统快捷键读取.md
+0	.qoder/repowiki/zh/content/可访问性与菜单扫描/菜单扫描缓存.md
+0	.qoder/repowiki/zh/content/国际化与本地化.md
+0	.qoder/repowiki/zh/content/外部服务与集成/外部服务与集成.md
+0	.qoder/repowiki/zh/content/外部服务与集成/外部自动化入口（kaname___ 与 AppleScript）.md
+0	.qoder/repowiki/zh/content/开发者指南/开发者指南.md
+0	.qoder/repowiki/zh/content/开发者指南/界面设计原则（AGENTS.md）.md
+0	.qoder/repowiki/zh/content/快速开始.md
+0	.qoder/repowiki/zh/content/权限与安全.md
+0	.qoder/repowiki/zh/content/构建与部署.md
+0	.qoder/repowiki/zh/content/架构总览/交互式架构可视化.md
+0	.qoder/repowiki/zh/content/架构总览/架构总览.md
+0	.qoder/repowiki/zh/content/核心引擎/ShortcutEngine 协调器.md
+0	.qoder/repowiki/zh/content/核心引擎/冲突检测（ConflictCenter）.md
+0	.qoder/repowiki/zh/content/核心引擎/搜索系统（SearchSession）.md
+0	.qoder/repowiki/zh/content/核心引擎/核心引擎.md
+0	.qoder/repowiki/zh/content/核心引擎/目录协调与扫描调度（CatalogCoordinator）.md
+0	.qoder/repowiki/zh/content/核心引擎/行执行与回退（RowRunner）.md
+0	.qoder/repowiki/zh/content/核心引擎/面板系统（PanelSession）.md
+0	.qoder/repowiki/zh/content/测试策略.md
+0	.qoder/repowiki/zh/content/版本历史与变更日志.md
+0	.qoder/repowiki/zh/content/用户界面/应用入口与菜单栏.md
+0	.qoder/repowiki/zh/content/用户界面/权限引导.md
+0	.qoder/repowiki/zh/content/用户界面/用户界面.md
+0	.qoder/repowiki/zh/content/用户界面/设置窗口.md
+0	.qoder/repowiki/zh/content/用户界面/设计系统.md
+0	.qoder/repowiki/zh/content/用户界面/面板与 HUD.md
+0	.qoder/repowiki/zh/content/第三方配置扫描器.md
+0	.qoder/repowiki/zh/content/输入处理/事件路由与热键匹配.md
+0	.qoder/repowiki/zh/content/输入处理/全局键盘监听.md
+0	.qoder/repowiki/zh/content/输入处理/快捷键注入.md
+0	.qoder/repowiki/zh/content/输入处理/输入处理.md
+0	.qoder/repowiki/zh/content/输入处理/面板与搜索输入.md
+0	.qoder/repowiki/zh/content/运维与排障.md
+0	.qoder/repowiki/zh/content/配置与持久化.md
+0	.qoder/repowiki/zh/content/项目概览.md
+0	deliverables/engineering-assurance/code-review-kagipeek-panel-chord-2026-10-23.md
+0	deliverables/engineering-assurance/code-review-kagipeek-v2.2-2026-10-22.md
+0	deliverables/engineering-assurance/system-design-observability-2026-10-23.md
+0	docs/en/audit-fixes-2026-10-24.tdd.md
+0	docs/en/code-review-2026-11-02-round2.md
+0	docs/en/code-review-2026-11-02.md
+0	docs/en/code-review-2026-11-03.md
+0	docs/en/engine-split-design.md
+0	docs/en/observability-architecture.md
+0	docs/en/releases/v2.2.0.md
+0	docs/en/releases/v2.3.2.md
+0	docs/en/releases/v2.3.3.md
+0	docs/en/releases/v2.3.4.md
+0	docs/en/releases/v2.3.5.md
+0	docs/en/releases/v2.3.6.md
+0	docs/en/releases/v2.3.7.md
+0	docs/zh-CN/audit-fixes-2026-10-24.tdd.md
+0	docs/zh-CN/code-review-2026-11-02-round2.md
+0	docs/zh-CN/code-review-2026-11-02.md
+0	docs/zh-CN/code-review-2026-11-03.md
+0	docs/zh-CN/engine-split-design.md
+0	docs/zh-CN/observability-architecture.md
+0	docs/zh-CN/releases/v2.2.0.md
+0	docs/zh-CN/releases/v2.3.2.md
+0	docs/zh-CN/releases/v2.3.3.md
+0	docs/zh-CN/releases/v2.3.4.md
+0	docs/zh-CN/releases/v2.3.5.md
+0	docs/zh-CN/releases/v2.3.6.md
+0	docs/zh-CN/releases/v2.3.7.md
+0	drafts/产品设计草稿.md
+
+reachable=22 orphan=277 total=299

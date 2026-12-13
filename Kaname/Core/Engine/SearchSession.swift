@@ -21,6 +21,9 @@ final class SearchSession {
     private let adoptCursorReturn: () -> Void
     private let scheduleCursorReturn: () -> Void
     private let externalBindings: () -> [BindingItem]
+    /// Hover-to-select for the palette, same gate as the panel: travel, dwell, and a key
+    /// always wins. See `HoverSelectionGate`.
+    private var pointerSelection = HoverSelectionScheduler()
 
     init(
         state: EngineState,
@@ -93,6 +96,8 @@ final class SearchSession {
         state.searchFocusToken += 1
         refreshSearch()
         state.search.isVisible = true
+        // The palette appears under the pointer; where it already is is not a movement.
+        pointerSelection.reset(pointerAt: NSEvent.mouseLocation)
         presenters.panel.presentSearch()
     }
 
@@ -114,17 +119,30 @@ final class SearchSession {
         }
     }
 
-    /// - Parameter scrollIntoView: false for the pointer. Hovering moves the selection so
-    ///   Return acts on the row under the cursor, but the list must stay where it is: a
-    ///   scroll per hover event made the scrollbar move with the mouse.
-    func selectSearchResult(_ index: Int, scrollIntoView: Bool = true) {
+    /// Pointer entered a result row. The gate decides whether the pointer travelled to it;
+    /// if it did, the row becomes the selection one dwell later, without scrolling the list
+    /// (a scroll per hover event made the scrollbar move with the mouse).
+    func hoverSearchResult(index: Int, at location: CGPoint) {
+        guard state.search.isVisible, state.search.results.indices.contains(index) else { return }
+        let rowID = state.search.results[index].id
+        pointerSelection.enter(rowID: rowID, at: location) { [weak self] rowID in
+            guard let self,
+                  let index = self.state.search.results.firstIndex(where: { $0.id == rowID })
+            else { return }
+            self.state.search.selection = index
+        }
+    }
+
+    /// The pointer left this row before its dwell finished.
+    func endHoverSearchResult(index: Int) {
         guard state.search.results.indices.contains(index) else { return }
-        state.search.selection = index
-        if scrollIntoView { state.search.scrollRequest &+= 1 }
+        pointerSelection.leave(rowID: state.search.results[index].id)
     }
 
     func moveSearchSelection(_ delta: Int) {
         guard !state.search.results.isEmpty else { return }
+        // A key wins over a hover still waiting out its dwell.
+        pointerSelection.keyboard()
         let next = state.search.selection + delta
         state.search.selection = min(max(0, next), state.search.results.count - 1)
         state.search.scrollRequest &+= 1

@@ -24,15 +24,23 @@ nonisolated enum BetterTouchToolScanner {
     }
 
     static func scan(homeDirectory: URL, fileManager: FileManager = .default) -> [ConfigBinding] {
+        scanOutcome(homeDirectory: homeDirectory, fileManager: fileManager).bindings
+    }
+
+    static func scanOutcome(homeDirectory: URL, fileManager: FileManager = .default) -> ConfigToolScan {
         guard let storePath = newestStorePath(homeDirectory: homeDirectory, fileManager: fileManager) else {
-            return []
+            return ConfigToolScan()
         }
         if let attributes = try? fileManager.attributesOfItem(atPath: storePath),
            let size = attributes[.size] as? Int,
            size > ConfigFileScanner.maxConfigBytes {
-            return []
+            // The store is there and larger than anything readable in one pass: reporting
+            // "0 shortcuts" would look like an empty BTT setup.
+            return ConfigToolScan(unreadable: true)
         }
-        return bindings(from: fetchRows(fromStoreAt: storePath))
+        let fetched = fetchRowsReportingReadability(fromStoreAt: storePath)
+        guard fetched.readable else { return ConfigToolScan(unreadable: true) }
+        return ConfigToolScan(bindings: bindings(from: fetched.rows))
     }
 
     // MARK: - Store discovery
@@ -61,19 +69,26 @@ nonisolated enum BetterTouchToolScanner {
     // MARK: - SQLite
 
     static func fetchRows(fromStoreAt path: String) -> [Row] {
+        fetchRowsReportingReadability(fromStoreAt: path).rows
+    }
+
+    /// Whether the store could be opened and queried at all.
+    ///
+    /// A missing table is a schema this build does not understand; it yields no rows either
+    /// way, but the caller needs to know that the difference between "no shortcuts" and
+    /// "could not read the shortcuts" is real.
+    static func fetchRowsReportingReadability(fromStoreAt path: String) -> (rows: [Row], readable: Bool) {
         var database: OpaquePointer?
         guard sqlite3_open_v2(path, &database, SQLITE_OPEN_READONLY, nil) == SQLITE_OK else {
             sqlite3_close(database)
-            return []
+            return ([], false)
         }
         defer { sqlite3_close(database) }
 
         let sql = "SELECT Z_PK, ZPARENT, ZACTIONDATA FROM ZBTTBASEENTITY WHERE ZACTIONDATA IS NOT NULL"
         var statement: OpaquePointer?
-        // Core Data schemas drift between BTT versions; a missing table or column means this
-        // is a layout we do not know how to read, not an error worth surfacing.
         guard sqlite3_prepare_v2(database, sql, -1, &statement, nil) == SQLITE_OK else {
-            return []
+            return ([], false)
         }
         defer { sqlite3_finalize(statement) }
 
@@ -87,7 +102,7 @@ nonisolated enum BetterTouchToolScanner {
             let count = Int(sqlite3_column_bytes(statement, 2))
             rows.append(Row(pk: pk, parent: parent, json: Data(bytes: bytes, count: count)))
         }
-        return rows
+        return (rows, true)
     }
 
     // MARK: - Parsing

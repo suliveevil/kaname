@@ -77,6 +77,10 @@ dist/
 *.log
 logs/
 .cache/
+# Byte-compiled guard fixtures. `python3 -m unittest discover -s scripts/tests` writes these
+# on every run, and CI runs it on every push.
+__pycache__/
+*.pyc
 
 # ---------------------------------------------------------------------------
 # Editors and tools
@@ -141,3 +145,15 @@ qwenwork/
 # planned, not what the project is.
 # ---------------------------------------------------------------------------
 .trae/
+
+# ---------------------------------------------------------------------------
+# Qoder repowiki
+#
+# A generated reference wiki built from the sources. It restates code and types
+# that the compiler and the tests already assert, and regenerates wholesale,
+# so it is a local artifact like .workbuddy/ — kept on disk, never tracked.
+# ---------------------------------------------------------------------------
+.qoder/
+
+# FreeBuff session id: local state, not part of the project.
+.freebuff/

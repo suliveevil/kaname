@@ -1,0 +1,10 @@
+{
+  "effective": "2026-12-06",
+  "tasks": ["settings-option", "pagination-boundary"],
+  "conditions": ["A", "B", "C"],
+  "replicates": 3,
+  "min_delta": 2,
+  "objective_max": 8,
+  "judge_max": 2,
+  "rule": "keep A only if, on every task, median(total_A) >= median(total_C) + min_delta and median(probes_A) >= median(probes_C); B is judged the same way against C; a tie is a cut"
+}

@@ -310,11 +310,11 @@ The AX layer keeps the element reference needed for opt-in execution; `BindingIt
 
 `ConflictDetector` groups bindings by normalized chord. Entries with the same title, group, and source are treated as duplicates rather than conflicts. A group with genuinely different bindings marks every affected entry with ⚠︎ and feeds **Settings → Conflicts**. Conflicts are informational: macOS, not Kaname, decides which menu item actually receives a key equivalent.
 
-`SearchCorpus` is built once per catalog and precomputes every haystack a query can hit: the lowercased title, its pinyin forms, its Latin word initials, the menu path, the rendered chord, the raw key tokens, and modifier words/symbols. `SearchIndex` remains a thin, backward-compatible entry point that builds a corpus per call.
+`SearchCorpus` is built once per catalog and precomputes every haystack a query can hit: title, pinyin and Latin word initials, the rendered chord, the raw key tokens, modifier words, and one entry per menu level. Each row packs them into one lowercased UTF-8 buffer sliced by ranges: comparing bytes keeps a query near 2–3 ms, and 3,000 rows build in about 14 ms. UTF-8 is self-synchronising, so a hit can only start on a character boundary and the ranking is unchanged.
 
 The tokenizer lowercases the query, treats `+` as a separator, and splits on whitespace, so terms are **unordered**: `com op x`, `op cm x`, and `cmd+opt+x` all search the same way. Every term must match (AND); a term can match a modifier alias (`com`/`cmd`/`command`/`cm`/`⌘`, `op`/`opt`/`option`/`alt`/`⌥`, `ct`/`ctl`/`ctrl`/`control`/`⌃`, `sh`/`sft`/`shift`/`⇧`), an exact key token, or any haystack via exact/prefix/substring/subsequence scoring. `Pinyin` adds full pinyin (`jian qie`), spaced syllables, and initials (`jq`) for Chinese titles, which is enough to find Chinese menu items without typing their characters. Results are returned in score order and capped; `total = Σ per-term best score`. Nothing is persisted.
 
-**The menu path is weighted per level.** The corpus keeps one haystack per menu level, nearest ancestor first, and a match in level *n* counts at `1 / 2^(n+1)` of its fuzzy score — Menu-Bar-Search's `levelAdjust *= 2`, with one step added so that even the nearest ancestor is discounted. The leaf always wins: a top-level name like "View" is an ancestor of dozens of menu items, so searching `view` ranks "View Source" (title prefix) above "Show Sidebar" (inside the View menu), and the word in the direct parent outranks the word in the top-level menu. A joined path haystack gave every level the same weight as the menu item's own title, which is how a menu name ended up outranking the menu item it contains.
+**The menu path is weighted per level.** A match in level *n* counts at `1 / 2^(n+1)` of its fuzzy score, and the leaf always wins: searching `view` ranks "View Source" (title prefix) above "Show Sidebar" (inside the View menu). A joined path haystack gave every level the same weight as the title.
 
 ## System hotkeys and conflicts
 
@@ -375,6 +375,8 @@ A flat list of "two things want ⌘⇧4" invites the next question — *so which
 Tools that rewrite the keyboard keep their shortcuts in a file, not in a menu bar, and every one of them hooks the keyboard *below* where an app's menu lives. Without them a conflict list can only say "two things want ⌘⇧4", never "⌘⇧4 will never reach Safari".
 
 `ConfigFileScanner` knows the list; each tool has a scanner whose `parse` takes text, data or a decoded plist and whose `scan` finds the file. That split is what makes the parsers testable against fixtures instead of a real `~/.config`.
+
+Each scanner returns a `ConfigToolScan`: no file is an empty result with `unreadable` false; a file that exists but cannot be read (bad UTF-8/JSON/plist, an unreadable BTT store) sets it. That lights the "configured but unreadable" row and the scan log, so an unreadable `skhdrc` and no skhd at all no longer both read "0 shortcuts".
 
 | Tool | File | Layer |
 | --- | --- | --- |
@@ -481,6 +483,7 @@ The decision half of the engine has been moving into `Core/Pure`, where the XCTe
 - **`FavoritesPolicy` aggregates the three favorites booleans.** The star toggle (`showsFavoritesOnly`) and the two settings (`pinFavoritesToTop`, `favoritesCanBeFiltered`) used to be passed into every rebuild separately and repeated in both cache keys (`OrderedHitsKey`, `RowBudgetKey`); a cache key now holds one `FavoritesPolicy` value, so a change to any of the three invalidates the order and budget together.
 - **`SearchSnapshot` is the palette's state.** `comboAnswer`, the `searchQuery`/`searchResults`/`searchSelection` trio, `isSearchVisible` and the three scope publishers are one observed `search` snapshot; the scope icon stays engine-side because it is an `NSImage`. A `query` change re-runs the search through the snapshot's `didSet`; catalog, scope, system-hotkey and external-binding updates call `refreshSearch()` explicitly. Writing results/selection/visibility back into the snapshot does not loop.
 - **`EnginePhase` replaces the engine's private `Phase` enum** so the pure router can read the panel phase without importing the engine.
+- **`SettingsChangeEffects` makes "which settings changed" a value.** `apply(settings:)` used to be a run of `if previous.x != newValue.x` guards sitting next to the invalidations they triggered, so the mapping could only be checked by running the app. It is now a pure struct in `Core/Pure`, with the engine keeping only the part that needs live state; `SettingsChangeEffectsTests` pins it field by field.
 
 ### Engine/state split: `EngineState` as the state container (development, P0-2)
 
@@ -554,6 +557,10 @@ sub-views, each subscribing to its own slice of state through `@EnvironmentObjec
 panel↔palette switch), so a change inside one area no longer redraws the others. Behaviour
 and appearance are unchanged, and the Debug app build plus `swift test` pass.
 
+The four sub-views later moved into files of their own, leaving a ~95-line shell. The state
+slices above are unchanged; what changed is that the file a view lives in now matches the
+boundary it already had.
+
 ### Concurrency boundaries
 
 - The event tap runs on its own thread (see [Trigger pipeline](#trigger-pipeline)): callbacks
@@ -605,14 +612,14 @@ There are two ways to take a token back, and neither is the release edge:
 - **⌫ pops the tail** (`popLastToken`): a letter when a letter came last, a modifier when the modifier did. Popping the last token returns the whole list and the first page; if the result shrank below the page the user was on, `panelPage` clamps the index to the last page.
 - **Pressing the same modifier again removes it wherever it sits** (`toggleModifier`), so `⌃ ⌥ f` minus ⌃ is `⌥ f` in that order rather than a queue rebuilt around ⌃; the next press appends it at the tail, a pure toggle. A release never flips a token, so the condition survives the key coming up; the modifier that summoned the panel is parked behind `triggerNarrowPending` and does not enqueue.
 
-`PanelFilterPlan.matchingIDs` answers the row question through `SearchCorpus.search`: `PanelFilter.query` is the modifier glyphs and lowercase letters in queue order, and the corpus the palette already uses returns the ids. There is no second string matcher, so the panel and the palette cannot disagree about what "⌃ f" means; an empty queue returns nil ("no filter") rather than an empty set. The query runs over the combined app and system sequence after ordering, so the filter decides which rows survive and never their order.
+`PanelFilterPlan.matchingIDs` answers the row question through `SearchCorpus.matchingItems`: `PanelFilter.query` is the modifier glyphs and lowercase letters in queue order, and the corpus returns the ids. There is no second string matcher, so the two cannot disagree about "⌃ f"; an empty queue returns nil ("no filter") rather than an empty set. It runs over the combined sequence after ordering: the filter decides survival, never order.
 
 The boundaries live in one guard (`PanelFilterPlan.decision`): only `.active` filters, `shiftHintActive` hands `0–9` / `a–z` to the hint layer, and `triggerNarrowPending` consumes the summoning press before any token. A letter is accepted only when the queue is already nonempty, the event is not a repeat, and its modifiers after subtracting Shift are empty. Thus a bare letter — or a Shift-capitalized letter — filters after a modifier token has been added, even after that modifier was released; ⌘F remains the front app's chord or a hotkey. Shift itself toggles the hint layer rather than becoming a filter dimension. The search palette keeps its letters because opening it dismisses the panel and leaves the phase `.idle`; arrows and the page keys (`←`/`→` and any enabled punctuation pair) carry no single lowercase character and never append.
 
 **Highlight data flow.** The menu items and their visual state are recomputed together, so no partial highlight state can go stale:
 
 1. `flagsChanged` → every modifier that went down on this edge appends a token to `panel.filter` (a lone ⇧ and the trigger key excepted); a release changes nothing. `panel.heldModifiers` follows `filter.modifiers`, a non-empty filter clears `prefix`, and `rebuildPanel()` runs.
-2. `rebuildPanel()` orders and pages the rows (`PanelOrdering`, favourites first when pinned); a non-empty filter then keeps only the ids `SearchCorpus.search` returns for `PanelFilter.query`. `highlightedIDs(for:)` marks the menu items in play: at a chord prefix every menu item `PrefixResolver` reaches from it, while only modifier filter tokens are present every menu item whose first stroke's modifier set is a **superset** of them. When the filter is what removed the other rows, the kept rows that carry the filter modifier light it, so the information is in the key labels as well as the glow.
+2. `rebuildPanel()` orders and pages the rows (`PanelOrdering`, favourites first when pinned); a non-empty filter then keeps only the ids `SearchCorpus.matchingItems` returns for `PanelFilter.query`. `highlightedIDs(for:)` marks the menu items in play: at a chord prefix every menu item `PrefixResolver` reaches from it, while only modifier filter tokens are present every menu item whose first stroke's modifier set is a **superset** of them. When the filter is what removed the other rows, the kept rows that carry the filter modifier light it, so the information is in the key labels as well as the glow.
 3. A `keyDown` that exactly matches a binding calls `complete(_:probe:)`: it records usage, ensures the menu item's page, sets `panel.completedRowID`, and rebuilds, so the menu item's **description** renders in the accent color.
 4. A completion task sleeps for ~0.4 s (380 ms), then clears `completedRowID` and dismisses the panel. The key event is not consumed, so the front app receives the shortcut.
 5. Esc or the panel/switch hotkey dismisses immediately through `dismissPanel()`.

@@ -1,1 +1,0 @@
-Multilingual project documentation, per-release notes, design/design-review records, and a self-contained interactive architecture diagram viewer for the Kaname macOS application.

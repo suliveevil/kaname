@@ -62,22 +62,22 @@ another, the count may only go down, and one new pair fails CI. After lowering a
 
 ## Adding or removing a setting
 
-A settings change touches **six** places. Missing one is how this project's documentation and
-tests drifted:
+The key list has one copy: `Core/Pure/Config/SettingsKey.swift`, which *is* `CodingKeys`. To add
+a key:
 
-1. `Core/Pure/Config/AppSettingsModel.swift` — the property with its default, the `CodingKeys` case,
-   and a `decodeIfPresent` line in `init(from:)`.
+1. A case in `SettingsKey`, the property with its default on `AppSettingsSnapshot`, and one line
+   each in `init(from:)` and `encode(to:)`. `SettingsPersistenceContractTests` names the step you
+   missed: a property with no key, an encoded key set that does not match, or a value that does
+   not survive a round trip.
 2. `UI/Settings/SettingsView.swift` — the control, on the tab it belongs to.
-3. A case in `L10nKey` in `Core/Pure/Support/L10n.swift`, plus the label in **both** languages in
-   `Core/Pure/Resources/Localizable.xcstrings` (`en` and `zh-Hans`). `LocalizationTests` proves
-   the two sides match.
-4. `README.md` and `README.zh-CN.md` — the configuration table in both languages (and the
-   feature table if it is user-visible). The same page under `docs/en/` and `docs/zh-CN/`
-   (for example `docs/en/FAQ.md` and `docs/zh-CN/FAQ.md`). Every pair is kept in step by hand:
-   a fix lands in both halves of the pair in the same commit.
-5. `Tests/KanameCoreTests` — a default-value assertion, and a decode test if the change can
-   affect an existing `settings.json`.
-6. `CHANGELOG.md` — one line under `## [Unreleased]`, in the user's terms, not the type's.
+3. A case in `L10nKey` plus the label in **both** languages in `Localizable.xcstrings`.
+   `LocalizationTests` proves the two sides match.
+4. The configuration table in `README.md` and `README.zh-CN.md`, and the same page under
+   `docs/en/` and `docs/zh-CN/`: both halves of a pair in the same commit.
+5. `CHANGELOG.md` — one line under `## [Unreleased]`, in the user's terms, not the type's.
+
+Steps 2 to 4 are judgment: where the control goes, what the label says, how the docs explain it.
+Steps 1 and 5 are now held by types and tests instead of memory.
 
 **Removing** a key needs no migration step: `init(from:)` only decodes known keys, so an old
 payload decodes and the key disappears on the next save. Bump
@@ -99,8 +99,10 @@ them onto the prefix — and the documentation had been written from the comment
 
 ### Source guards
 
-The `lint` job runs three scripts over the tree before any build starts, so a violation costs
-seconds on Linux rather than a 30-minute macOS build.
+The `lint` job runs the source guards under `scripts/` over the tree before any build starts,
+so a violation costs seconds on Linux rather than a 30-minute macOS build. Each guard reads its
+own baseline or allowlist; when a refactor legitimately lowers a number, record it with the
+guard's `--update-baseline` in the same commit.
 
 - **`scripts/check_try_optional.py .`** — every `try?` left under `Kaname/` must appear in
   `scripts/try-optional-allowlist.txt` with the reason it stays. A `try?` turns a failure into a
@@ -122,6 +124,16 @@ seconds on Linux rather than a 30-minute macOS build.
   than 14 days of age. `main` uses those thresholds; a pull request is measured against its own
   checkout, which may legitimately lag, so it runs with `--max-commits 30 --max-days 30`. When a
   change makes STATUS wrong, update it in the same commit.
+- **`scripts/check_pure_layering.py . --check`** — files outside the five Pure groups fail;
+  cross-group reference pairs may only go down against the baseline.
+- **`scripts/check_pure_ui_imports.py .`** — Pure must not import AppKit/SwiftUI/Cocoa or
+  reference `NSWorkspace`.
+- **`scripts/check_print_logging.py .`** — every bare `print(` bypassing `Diag` must appear
+  in `scripts/print-allowlist.txt` with its reason.
+- **`scripts/check_doc_pairs.py .`** — every `docs/en` markdown has its `docs/zh-CN` sibling,
+  and vice versa.
+- **`scripts/check_concurrency_settings.py .`** — Swift 6 / complete strict concurrency /
+  MainActor isolation agree across `Package.swift`, `build_swiftc.sh` and the Xcode target.
 
 ## Style
 

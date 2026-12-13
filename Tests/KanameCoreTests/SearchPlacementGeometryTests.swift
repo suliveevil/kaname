@@ -15,6 +15,9 @@ nonisolated final class SearchPlacementGeometryTests: XCTestCase {
     /// palette's own minimum and maximum. A fixed number here keeps these tests about
     /// placement rather than about row measurement.
     private let contentWidth: CGFloat = 860
+    /// What `SearchPaletteHeight` hands it. Fixed for the same reason: these tests are about
+    /// where the frame lands, not about how a row is measured.
+    private let contentHeight: CGFloat = 320
 
     private func size(
         _ placement: SearchPlacement = .coverWindow,
@@ -22,9 +25,9 @@ nonisolated final class SearchPlacementGeometryTests: XCTestCase {
         visible: CGRect? = nil
     ) -> CGSize {
         OverlayPlacement.searchSize(
-            windowFrame: windowFrame ?? window,
             visible: visible ?? self.visible,
             contentWidth: contentWidth,
+            contentHeight: contentHeight,
             placement: placement
         )
     }
@@ -48,9 +51,9 @@ nonisolated final class SearchPlacementGeometryTests: XCTestCase {
     func testCoverWindowMatchesTheDefaultArgument() {
         let explicit = size(.coverWindow)
         let implicit = OverlayPlacement.searchSize(
-            windowFrame: window,
             visible: visible,
-            contentWidth: contentWidth
+            contentWidth: contentWidth,
+            contentHeight: contentHeight
         )
         XCTAssertEqual(explicit, implicit)
 
@@ -63,11 +66,14 @@ nonisolated final class SearchPlacementGeometryTests: XCTestCase {
         XCTAssertEqual(explicitFrame, implicitFrame)
     }
 
-    func testCoverWindowCentresOnTheWindowAndKeepsTheContentWidth() {
+    /// Centred horizontally, and hung from the top the window-sized palette had. The height
+    /// is the content's, so the centre is not the thing that stays put — the top edge is.
+    func testCoverWindowCentresOnTheWindowAndHangsFromItsTop() {
         XCTAssertEqual(size(.coverWindow).width, contentWidth)
+        XCTAssertEqual(size(.coverWindow).height, contentHeight)
         let rect = frame(.coverWindow)
         XCTAssertEqual(rect.midX, window.midX)
-        XCTAssertEqual(rect.midY, window.midY)
+        XCTAssertEqual(rect.maxY, window.maxY)
     }
 
     // MARK: - fillScreen
@@ -91,10 +97,10 @@ nonisolated final class SearchPlacementGeometryTests: XCTestCase {
 
     // MARK: - besideWindow
 
-    func testBesideWindowKeepsTheContentWidthAndTheWindowHeight() {
+    func testBesideWindowKeepsTheContentSize() {
         let measured = size(.besideWindow)
         XCTAssertEqual(measured.width, contentWidth)
-        XCTAssertEqual(measured.height, window.height)
+        XCTAssertEqual(measured.height, contentHeight)
     }
 
     func testBesideWindowSitsToTheRightOfTheWindowWhenThereIsRoom() {

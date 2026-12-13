@@ -1,1 +1,0 @@
-Kaname's AppKit application bootstrap, AppDelegate lifecycle, and AppleScript/gURL automation entry points that wire the engine to NSApplication.

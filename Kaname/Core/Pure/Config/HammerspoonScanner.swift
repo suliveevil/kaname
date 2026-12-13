@@ -13,6 +13,10 @@ import Foundation
 nonisolated enum HammerspoonScanner {
 
     static func scan(homeDirectory: URL, fileManager: FileManager = .default) -> [ConfigBinding] {
+        scanOutcome(homeDirectory: homeDirectory, fileManager: fileManager).bindings
+    }
+
+    static func scanOutcome(homeDirectory: URL, fileManager: FileManager = .default) -> ConfigToolScan {
         ConfigFileScanner.scanTextConfig(
             searchPaths: ConfigTool.hammerspoon.relativeSearchPaths,
             homeDirectory: homeDirectory,

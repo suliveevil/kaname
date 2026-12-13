@@ -62,9 +62,20 @@ if [ "$VERIFY" -eq 0 ]; then
 fi
 
 quit_running() {
+    # SIGTERM first: it reaches the app's clean shutdown path (`TerminationSignal`), which
+    # deletes the crash sentinel on the way out.
     pkill -x Kaname 2>/dev/null || true
     # The sentinel check rejects a second instance, so a still-running app means no screenshot.
     for _ in $(seq 1 25); do
+        pgrep -x Kaname >/dev/null 2>&1 || return 0
+        sleep 0.2
+    done
+    # A build older than `TerminationSignal`, or a shell that handed the app a blocked mask,
+    # can leave an instance that ignores SIGTERM. SIGKILL cannot be caught or blocked, so this
+    # is the only remaining way to get a screenshot — and a stale sentinel is cheaper than a
+    # run that fails after five seconds of waiting.
+    pkill -9 -x Kaname 2>/dev/null || true
+    for _ in $(seq 1 10); do
         pgrep -x Kaname >/dev/null 2>&1 || return 0
         sleep 0.2
     done

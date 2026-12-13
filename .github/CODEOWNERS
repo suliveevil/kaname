@@ -1,0 +1,14 @@
+# 总体设计部 owns the contracts.
+#
+# An implementation slice may change anything under its own subsystem, but these paths are
+# the interfaces every other slice is written against: the agent instructions, the guards,
+# the decision baselines, the CI gates, and the persisted settings schema. Changing one is a
+# contract change, not an implementation detail, so it needs the owner's review.
+
+/AGENTS.md                  @suliveevil
+/scripts/                   @suliveevil
+/docs/ai/                   @suliveevil
+/.github/                   @suliveevil
+/Package.swift              @suliveevil
+/Kaname/Core/Pure/Config/AppSettingsModel.swift  @suliveevil
+/Kaname/Core/Pure/Config/SettingsKey.swift       @suliveevil

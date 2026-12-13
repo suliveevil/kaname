@@ -1,1 +1,0 @@
-Swift module that scans a frontmost app's menu bar via AX, caches results to disk, resolves system hotkey conflicts, and manages the accessibility/input-monitoring permissions the rest of Kaname depends on.

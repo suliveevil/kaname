@@ -118,7 +118,7 @@ final class PermissionGuidePanelController {
 
         guard let panel, panel.isVisible else { return }
         NSAnimationContext.runAnimationGroup({ context in
-            context.duration = 0.18
+            context.duration = Theme.motionSeconds(0.18)
             panel.animator().alphaValue = 0
         }, completionHandler: {
             // The handler is `@Sendable` and runs unisolated as far as the type system knows;
@@ -191,7 +191,7 @@ final class PermissionGuidePanelController {
         effect.blendingMode = .behindWindow
         effect.state = .active
         effect.wantsLayer = true
-        effect.layer?.cornerRadius = 14
+        effect.layer?.cornerRadius = Theme.radiusWindow
         effect.layer?.masksToBounds = true
         panel.contentView = effect
         return panel
@@ -363,7 +363,7 @@ final class PermissionGuidePanelController {
                 || abs(target.origin.y - panel.frame.origin.y) > 0.5
             else { return }
             NSAnimationContext.runAnimationGroup({ context in
-                context.duration = 0.2
+                context.duration = Theme.motionSeconds(0.2)
                 panel.animator().setFrame(target, display: true)
             })
         } else {
@@ -379,7 +379,7 @@ final class PermissionGuidePanelController {
             panel.alphaValue = 0
             panel.orderFrontRegardless()
             NSAnimationContext.runAnimationGroup({ context in
-                context.duration = 0.15
+                context.duration = Theme.motionSeconds(0.15)
                 panel.animator().alphaValue = 1
             })
             return
@@ -462,8 +462,8 @@ private struct PermissionGuideView: View {
     private var tint: Color {
         switch permission.presentation.iconColorName {
         case "blue": return .blue
-        case "orange": return .orange
-        case "red": return .red
+        case "orange": return Theme.warning
+        case "red": return Theme.statusBlocked
         default: return .accentColor
         }
     }
@@ -493,7 +493,7 @@ private struct PermissionGuideView: View {
         HStack(spacing: 12) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: IconScale.large, weight: .semibold))
-                .foregroundStyle(.green)
+                .foregroundStyle(Theme.statusReady)
             VStack(alignment: .leading, spacing: 2) {
                 Text(localization.text(.permissionGuideGranted))
                     .font(.system(size: TypeScale.body, weight: .semibold))

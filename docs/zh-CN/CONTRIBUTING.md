@@ -56,18 +56,16 @@ swiftc … -load-plugin-library "$PLUG/libSwiftUIMacros.dylib" \
 
 ## 增删一个设置项
 
-改设置要动 **六处**。漏掉一处，正是本项目文档与测试发生漂移的方式：
+键清单只有一份：`Core/Pure/Config/SettingsKey.swift`，它就是 `CodingKeys`。加一个键：
 
-1. `Core/Pure/Config/AppSettingsModel.swift` —— 属性连同默认值、`CodingKeys` 里的分支，以及 `init(from:)` 里的一行
-   `decodeIfPresent`。
-2. `UI/Settings/SettingsView.swift` —— 控件，放在它所属的标签页。
-3. `Core/Pure/Support/L10n.swift` 的 `L10nKey` 加一个 case，并在 `Core/Pure/Resources/Localizable.xcstrings`
-   里补上**两种语言**的译文（`en` 与 `zh-Hans`）。`LocalizationTests` 会证明两边一一对应。
-4. `README.md` 与 `README.zh-CN.md` —— 两种语言的配置表（如果用户可见，功能表也要）。
-   `docs/en/` 与 `docs/zh-CN/` 下的同一篇（例如 `docs/en/FAQ.md` 与 `docs/zh-CN/FAQ.md`）。
-   每一对都靠手工同步：一次修改要在同一个提交里落到这一对的两半。
-5. `Tests/KanameCoreTests` —— 一条默认值断言，以及一条解码测试（如果改动可能影响已有的 `settings.json`）。
-6. `CHANGELOG.md` —— `## [Unreleased]` 下的一行，用用户的话写，不用类型的话写。
+1. `SettingsKey` 加 case，`AppSettingsSnapshot` 加属性与默认值，再补 `init(from:)`、`encode(to:)` 各一行。
+   `SettingsPersistenceContractTests` 会指出漏掉的那一步：属性没有键、编码键集不匹配、或往返后值变了。
+2. `UI/Settings/SettingsView.swift` 的控件，放在它所属的标签页。
+3. `L10nKey` 加 case，`Localizable.xcstrings` 补 `en` 与 `zh-Hans` 两份译文；`LocalizationTests` 证明两边对应。
+4. README 两种语言的配置表，以及同页的 `docs/en` / `docs/zh-CN` 两半：同一个提交落到一对的两半。
+5. `CHANGELOG.md` 的 `## [Unreleased]` 一行，用用户的话写。
+
+第 2 到 4 步是判断：控件放哪、译名怎么定、文档怎么解释，只有人知道。第 1、5 步由类型和测试代替记忆。
 
 **删除**一个键不需要迁移步骤：`init(from:)` 只解码已知的键，所以旧数据能解码，键会在下一次保存时消失。
 把 `AppSettingsSnapshot.currentSchemaVersion` 加一，把这次删除写进 `SettingsMigrator` 的注释，
@@ -85,8 +83,9 @@ swiftc … -load-plugin-library "$PLUG/libSwiftUIMacros.dylib" \
 
 ### 源码守卫
 
-CI 的 `lint` 作业在任何构建开始之前先对源码树跑三个脚本，违规在 Linux 上几秒就报出来，
-不必等 30 分钟的 macOS 构建。
+CI 的 `lint` 作业在任何构建开始之前先跑 `scripts/` 下的源码守卫，违规在 Linux 上几秒
+就报出来，不必等 30 分钟的 macOS 构建。每个守卫读自己的基线或白名单；重构把数字合法降下来
+时，在同一提交里用该守卫的 `--update-baseline` 记录。
 
 - **`scripts/check_try_optional.py .`** —— `Kaname/` 下留下的每一处 `try?` 都要写进
   `scripts/try-optional-allowlist.txt` 并附上留下的理由。`try?` 把失败变成 nil，而表示「不存在」的
@@ -103,6 +102,16 @@ CI 的 `lint` 作业在任何构建开始之前先对源码树跑三个脚本，
   记录的 HEAD 与日期一致、该 commit 仍存在于仓库、落后不超过 10 个提交、日期不超过 14 天。
   `main` 上用这组阈值；pull request 相对自己的 checkout 衡量（可能合理地落后），用
   `--max-commits 30 --max-days 30`。改动让 STATUS 的说法失真时，在同一个提交里更新它。
+- **`scripts/check_pure_layering.py . --check`** —— 落在 Pure 五个目录之外的文件失败；
+  跨目录引用文件对相对基线只降不升。
+- **`scripts/check_pure_ui_imports.py .`** —— Pure 不得 import AppKit/SwiftUI/Cocoa，也不得
+  引用 `NSWorkspace`。
+- **`scripts/check_print_logging.py .`** —— 绕过 `Diag` 的裸 `print(` 必须写进
+  `scripts/print-allowlist.txt` 并附理由。
+- **`scripts/check_doc_pairs.py .`** —— `docs/en` 每篇 markdown 都有 `docs/zh-CN` 姊妹篇，
+  反之亦然。
+- **`scripts/check_concurrency_settings.py .`** —— Swift 6 / complete 严格并发 / MainActor
+  隔离在 `Package.swift`、`build_swiftc.sh` 与 Xcode target 三处一致。
 
 ## 风格
 

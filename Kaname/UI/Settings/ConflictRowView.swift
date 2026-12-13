@@ -162,16 +162,16 @@ struct CategoryBadge: View {
     private var fill: Color {
         switch category {
         case .menuOrder: return Color.secondary.opacity(0.12)
-        case .systemShadow, .toolShadow: return Color.orange.opacity(0.16)
-        case .toolSelfOverlap, .systemVsSystem, .systemVsTool, .toolVsTool: return Color.red.opacity(0.16)
+        case .systemShadow, .toolShadow: return Theme.warning.opacity(Theme.badgeFill)
+        case .toolSelfOverlap, .systemVsSystem, .systemVsTool, .toolVsTool: return Theme.statusBlocked.opacity(Theme.badgeFill)
         }
     }
 
     private var stroke: Color {
         switch category {
         case .menuOrder: return Color.secondary.opacity(0.3)
-        case .systemShadow, .toolShadow: return Color.orange.opacity(0.45)
-        case .toolSelfOverlap, .systemVsSystem, .systemVsTool, .toolVsTool: return Color.red.opacity(0.45)
+        case .systemShadow, .toolShadow: return Theme.warning.opacity(Theme.badgeStroke)
+        case .toolSelfOverlap, .systemVsSystem, .systemVsTool, .toolVsTool: return Theme.statusBlocked.opacity(Theme.badgeStroke)
         }
     }
 }
@@ -242,8 +242,8 @@ struct LiveTestCallout: View {
 
     private var tint: Color {
         switch verdict.tone {
-        case .confirmed: return .green
-        case .informative: return .orange
+        case .confirmed: return Theme.statusReady
+        case .informative: return Theme.warning
         case .inconclusive: return .secondary
         }
     }

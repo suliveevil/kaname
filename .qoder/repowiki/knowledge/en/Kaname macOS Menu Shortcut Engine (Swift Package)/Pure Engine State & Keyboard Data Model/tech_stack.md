@@ -1,1 +1,0 @@
-Swift standard library only — `Foundation`, NSLock-based concurrency, pure value types intended to be `Sendable` across MainActor/engine/thread barriers.

@@ -77,6 +77,12 @@ codesign --force --sign "KagiPeek Local" \
    swift test          # 或：swift test --disable-sandbox
    ```
 
+   然后更新 `docs/{en,zh-CN}/STATUS.md`：发布提交必须记下自己的 tag（它写不下自己的哈希）。在这份树上把表里的
+   检查重跑一遍并把结果改进表里，再跑 `python3 scripts/update_status.py . --tag v<version> --verified`，
+   它只改日期、HEAD、Xcode 版本与「结果来自哪个工作树」那一行；不加 `--verified` 时它只打印要改什么、不写文件。
+   其余提到旧版本的散文行只会被报出来。`publish_release.sh` 打 tag 前要求两份 STATUS 都记着这个 tag；
+   CI 要求这份历史里没有更新的 tag。
+
 3. **构建、签名、打包。**
 
    ```sh

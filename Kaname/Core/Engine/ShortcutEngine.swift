@@ -1657,7 +1657,12 @@ final class ShortcutEngine: ObservableObject {
     func performSelectedPanelRow(action: RowAction) { panel.performSelectedPanelRow(action: action) }
     func performPanelRow(rowID: String, action: RowAction) { panel.performPanelRow(rowID: rowID, action: action) }
     func clickPanelRow(rowID: String) { panel.clickPanelRow(rowID: rowID) }
-    func select(rowID: String) { panel.select(rowID: rowID) }
+    /// The pointer entered a panel row. The session decides whether that is a deliberate
+    /// move; when it is, the row becomes the selection one dwell later.
+    func hoverPanelRow(rowID: String, at location: CGPoint) {
+        panel.hover(rowID: rowID, at: location)
+    }
+    func endHoverPanelRow(rowID: String) { panel.endHover(rowID: rowID) }
     func activate(rowID: String) { panel.activate(rowID: rowID) }
 
     private func updateKeyCapture() {
@@ -1900,9 +1905,10 @@ final class ShortcutEngine: ObservableObject {
         search.toggleSearch()
     }
 
-    func selectSearchResult(_ index: Int, scrollIntoView: Bool = true) {
-        search.selectSearchResult(index, scrollIntoView: scrollIntoView)
+    func hoverSearchResult(index: Int, at location: CGPoint) {
+        search.hoverSearchResult(index: index, at: location)
     }
+    func endHoverSearchResult(index: Int) { search.endHoverSearchResult(index: index) }
 
     func moveSearchSelection(_ delta: Int) {
         search.moveSearchSelection(delta)

@@ -2,7 +2,7 @@
 
 [English](STATUS.md) · [中文](../zh-CN/STATUS.md)
 
-As of **2026-12-05** (Asia/Shanghai).
+As of **2026-12-13** (Asia/Shanghai).
 
 **Stale means void: this file records only what was true when it was written.** Before taking over,
 run `git log -1` and `swift test --disable-sandbox`, then repeat the relevant checks under "Last
@@ -12,14 +12,14 @@ the recorded HEAD falls more than 10 commits behind, or the "as of" date is more
 
 ## Current code state
 
-- Code HEAD: `v2.3.7`. This file is inside the commit it describes, so it cannot carry that
-  commit's own hash and records the tag instead; the 23 commits after `v2.3.6` are squashed into
+- Code HEAD: `v2.3.8`. This file is inside the commit it describes, so it cannot carry that
+  commit's own hash and records the tag instead; the 19 commits after `v2.3.7` are squashed into
   this one.
-- The Xcode project version is **2.3.7 (build 237)**. `scripts/Info.plist` deliberately carries no
+- The Xcode project version is **2.3.8 (build 238)**. `scripts/Info.plist` deliberately carries no
   version number; Xcode generates both keys.
-- Local tags: `v2.1.0`, `v2.3.0`–`v2.3.7`.
-- `/Applications/Kaname.app` is **2.3.6 (236)** with `KanameCommit=fbe41b0` until the tag exists;
-  the `v2.3.7` build is installed and smoke-tested by `scripts/install.sh` after publishing.
+- Local tags: `v2.1.0`, `v2.3.0`–`v2.3.8`.
+- `/Applications/Kaname.app` is **2.3.7 (237)** with `KanameCommit=b072e56` until the `v2.3.8` tag
+  exists; the build is installed and smoke-tested by `scripts/install.sh` after publishing.
 - Data directories follow P0-3: caches in `~/Library/Caches/com.suliveevil.kaname/`, logs and crash
   reports in `~/Library/Logs/com.suliveevil.kaname/`, Application Support keeps only
   `settings.json`, `usage.json` and `backups/`, and the signing credentials live in
@@ -28,19 +28,19 @@ the recorded HEAD falls more than 10 commits behind, or the "as of" date is more
 
 ## Last verification
 
-These results come from checks actually run on the `v2.3.7` working tree on 2026-12-05.
+These results come from checks actually run on the `v2.3.8` working tree on 2026-12-13.
 
 | Check | Result |
 | --- | --- |
-| `swift test --disable-sandbox` | **1084 tests, 0 failures** |
-| `swift test --disable-sandbox --enable-code-coverage` plus `llvm-cov export` (CI's own command, excluding `Tests/`) | `Core/Pure` line coverage **92.94%** (functions 89.03%, regions 86.95%); the CI threshold is 70% |
-| `KANAME_OUT=… ./scripts/build_swiftc.sh Debug` | Succeeded, no `error:` in the log; the bundle reports 2.3.7 (237) and carries `en.lproj` and `zh-Hans.lproj` with 382 keys each |
-| `./scripts/build_release.sh` | Succeeded: xcodebuild Release (universal: x86_64 + arm64), `Kaname-2.3.7.dmg` with its sha256, and `codesign --verify --strict` passes; publishing rebuilds it against `v2.3.7`'s HEAD |
+| `swift test --disable-sandbox` | **1118 tests, 0 failures** |
+| `swift test --disable-sandbox --enable-code-coverage` plus `llvm-cov export` (CI's own command, excluding `Tests/`) | `Core/Pure` line coverage **93.05%** (functions 89.12%, regions 87.41%); the CI threshold is 70% |
+| `KANAME_OUT=… ./scripts/build_swiftc.sh Debug` | Succeeded, no `error:` in the log; the bundle reports 2.3.8 (238) and carries `en.lproj` and `zh-Hans.lproj` with 382 keys each |
+| `./scripts/build_release.sh` | Succeeded: xcodebuild Release (universal: x86_64 + arm64), `Kaname-2.3.8.dmg` with its sha256, and `codesign --verify --strict` passes; publishing rebuilds it against `v2.3.8`'s HEAD |
 | `python3 scripts/code-metrics.py . --check` | `no ratcheted metric got worse` |
 | `python3 scripts/check_try_optional.py .` | 19 `try?` sites in 10 files, all allowlisted |
-| `python3 scripts/check_pure_layering.py . --check` | 138 crossing file pairs, none above the baseline |
+| `python3 scripts/check_pure_layering.py . --check` | 139 crossing file pairs, none above the baseline |
 | Karabiner panel signal (Karabiner-Elements 17.0.0) | Quitting wrote `kaname_panel: 0` successfully; the `not sent` warning is gone from the log |
-| `python3 scripts/check_status_freshness.py .` | Records `v2.3.7` dated 2026-12-05, both within the thresholds |
+| `python3 scripts/check_status_freshness.py .` | Records `v2.3.8` dated 2026-12-13, both within the thresholds |
 
 ## Remaining validation and design items
 

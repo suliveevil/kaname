@@ -1,1 +1,0 @@
-Cross-cutting services (logging, diagnostics, localization, crash reporting, Karabiner bridge), durable settings/usage JSON stores, and the protocol boundary that keeps UI controllers out of Core's compile graph.

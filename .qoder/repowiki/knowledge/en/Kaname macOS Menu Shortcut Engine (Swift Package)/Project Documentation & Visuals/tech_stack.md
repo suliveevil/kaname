@@ -1,1 +1,0 @@
-Plain Markdown (`.md`) for all docs and a self-contained HTML/JSON graph viewer (`qgraphflow/kaname-architecture/index.html` with its bundled ELK-based generator).

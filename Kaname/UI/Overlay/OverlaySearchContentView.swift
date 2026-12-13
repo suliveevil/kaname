@@ -37,7 +37,7 @@ struct OverlaySearchContentView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(palette.hover)
+                .background(palette.surfaceField)
             }
             Group {
                 if state.search.results.isEmpty {
@@ -62,7 +62,8 @@ struct OverlaySearchContentView: View {
                             )
                         },
                         onTap: { engine.activateSearchResult($0) },
-                        onHover: { engine.selectSearchResult($0, scrollIntoView: false) }
+                        onHoverEnter: { engine.hoverSearchResult(index: $0, at: NSEvent.mouseLocation) },
+                        onHoverEnd: { engine.endHoverSearchResult(index: $0) }
                     )
                 }
             }
@@ -152,7 +153,10 @@ private struct SearchResultList: View {
     /// chord), so the list does not re-derive a title of its own.
     let titleFor: (BindingItem) -> String
     let onTap: (Int) -> Void
-    let onHover: (Int) -> Void
+    let onHoverEnter: (Int) -> Void
+    let onHoverEnd: (Int) -> Void
+    /// Scrolling a row into view is motion too; Reduce Motion turns it into a jump.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -176,7 +180,8 @@ private struct SearchResultList: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
                 Text(section.title.isEmpty ? "—" : section.title)
-                    .font(.system(size: TypeScale.callout, weight: .medium))
+                    .font(.system(size: TypeScale.callout, weight: .semibold))
+                    .tracking(0.3)
                     .foregroundStyle(palette.secondaryText)
                     .lineLimit(1)
                 Text("\(section.rows.count)")
@@ -209,12 +214,17 @@ private struct SearchResultList: View {
                         keyPosition: keyPosition,
                         isSelected: index == selection,
                         palette: palette,
-                        onActivate: { if item.isEnabled { onTap(index) } }
+                        onActivate: { if item.isEnabled { onTap(index) } },
+                        onPointer: { inside in
+                            if inside { onHoverEnter(index) } else { onHoverEnd(index) }
+                        }
                     )
                     .id(item.id)
-                    .onHover { inside in
-                        if inside { onHover(index) }
-                    }
+                    // The row tracks the pointer itself (its own `onHover` feeds the tint
+                    // and the marquee). The list no longer forwards hover into a selection
+                    // change: in the palette that meant the pointer picked the row that
+                    // Return would run, and the arrow keys started from wherever the cursor
+                    // was left.
                     .onTapGesture { if item.isEnabled { onTap(index) } }
                 }
             }
@@ -224,11 +234,11 @@ private struct SearchResultList: View {
         // card has to read as a card at a glance, or the grouping is only a heading again.
         .background(
             RoundedRectangle(cornerRadius: Theme.radiusCard, style: .continuous)
-                .fill(palette.hover)
+                .fill(palette.surfaceCard)
         )
         .overlay(
             RoundedRectangle(cornerRadius: Theme.radiusCard, style: .continuous)
-                .stroke(palette.border, lineWidth: Theme.increaseContrast ? 1.5 : 1)
+                .stroke(palette.border, lineWidth: Theme.cardBorderWidth(palette))
                 .decorative()
         )
         .clipShape(RoundedRectangle(cornerRadius: Theme.radiusCard, style: .continuous))
@@ -237,7 +247,7 @@ private struct SearchResultList: View {
     private func scroll(to index: Int, proxy: ScrollViewProxy) {
         for section in sections {
             if let match = section.rows.first(where: { $0.0 == index }) {
-                withAnimation(.easeOut(duration: 0.12)) {
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.12)) {
                     proxy.scrollTo(match.1.id, anchor: .center)
                 }
                 return
@@ -260,10 +270,22 @@ private struct SearchResultRow: View {
     let isSelected: Bool
     let palette: PanelPalette
     let onActivate: () -> Void
+    /// Reports the pointer entering and leaving the row. The palette arms a selection from
+    /// it, but only after `HoverSelectionGate` accepts the travel and the dwell.
+    let onPointer: (Bool) -> Void
     @EnvironmentObject private var localization: Localization
-    /// Local to the row: the parent also observes hover to move the selection, but the
-    /// marquee needs the full enter/exit pair, including the exit the parent ignores.
+    /// Local to the row, and now the only thing the pointer decides: the fill it draws and
+    /// whether the marquee runs. It used to also move the palette selection, which made
+    /// hovering a row the same act as choosing it.
     @State private var hovering = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Selection is louder than hover, and neither is drawn until one of them applies.
+    private var rowFill: Color {
+        if isSelected { return Color.accentColor.opacity(Theme.selectedGutterEmphasis) }
+        if hovering { return palette.rowHover }
+        return .clear
+    }
 
     /// The shortcut column never moves, whichever app the palette is looking at: that is
     /// what lets the eye run down one column and ignore the text beside it. 116 pt holds
@@ -296,10 +318,10 @@ private struct SearchResultRow: View {
         }
         .padding(.horizontal, CGFloat(SearchPaletteWidth.rowInset))
         .padding(.vertical, 4)
-        .frame(minHeight: 36)
+        .frame(minHeight: CGFloat(SearchPaletteHeight.rowMinimum))
         .background(
             RoundedRectangle(cornerRadius: Theme.radiusControl, style: .continuous)
-                .fill(isSelected ? Color.accentColor.opacity(Theme.selectedGutterEmphasis) : Color.clear)
+                .fill(rowFill)
         )
         // Same gutter marker as the panel rows: the title must not slide when the selection
         // follows the pointer or the arrow keys.
@@ -313,8 +335,11 @@ private struct SearchResultRow: View {
                 .decorative()
         }
         .contentShape(Rectangle())
-        .onHover { hovering = $0 }
-        .animation(.easeOut(duration: 0.12), value: isSelected)
+        .onHover { inside in
+            hovering = inside
+            onPointer(inside)
+        }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: isSelected)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(searchRowAccessibilityLabel))
         .accessibilityValue(Text(item.isEnabled ? "" : localization.text(.overlayUnavailableBadge)))
@@ -381,7 +406,7 @@ private struct SearchResultRow: View {
                 text: item.chord.isEmpty ? "—" : KeyFormatter.render(item.chord, style: style),
                 font: .system(size: TypeScale.body, weight: .bold, design: .rounded),
                 foreground: shortcutColor,
-                fill: palette.hover,
+                fill: palette.surfaceField,
                 border: palette.border,
                 cornerRadius: Theme.radiusTag,
                 enabled: style == .symbols && !item.chord.isEmpty
@@ -426,7 +451,7 @@ private struct SearchResultRow: View {
         func flushRun() {
             guard !run.isEmpty else { return }
             var piece = AttributedString(run)
-            piece.font = .system(size: TypeScale.body, weight: runIsMatched ? .semibold : .regular)
+            piece.font = .system(size: TypeScale.body, weight: runIsMatched ? .semibold : .medium)
             if runIsMatched { piece.foregroundColor = matchColor }
             attributed.append(piece)
             run = ""

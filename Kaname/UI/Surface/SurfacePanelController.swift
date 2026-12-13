@@ -82,7 +82,12 @@ final class SurfacePanelController: PanelPresenting {
     init(engine: ShortcutEngine) {
         self.engine = engine
         panel = SurfacePanel(
-            contentRect: NSRect(x: 0, y: 0, width: OverlayPlacement.searchMaximumWidth, height: 460),
+            contentRect: NSRect(
+                x: 0,
+                y: 0,
+                width: OverlayPlacement.searchMaximumWidth,
+                height: OverlayPlacement.searchEmptyHeight
+            ),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
@@ -398,6 +403,16 @@ final class SurfacePanelController: PanelPresenting {
         return CGFloat(SearchPaletteWidth.settled(Double(candidate), current: Double(appliedSearchWidth)))
     }
 
+    /// The height the current results ask for: the cards, their headers and the chrome.
+    ///
+    /// No settling here, unlike the width. A row appearing or disappearing is a list the user
+    /// just changed and expects to see whole; the width wobbles with the *longest* title,
+    /// which is why only that one is damped.
+    private func searchContentHeight() -> CGFloat {
+        let heights = SearchRowMetrics.sectionRowHeights(for: engine.state.search.results)
+        return CGFloat(SearchPaletteHeight.contentHeight(sectionRowHeights: heights))
+    }
+
     /// Size and place the palette for the results it is showing right now.
     private func applySearchSize(visible: CGRect) {
         // The palette's own placement, not the hint panel's: the two are configured
@@ -405,9 +420,9 @@ final class SurfacePanelController: PanelPresenting {
         // decide the width, so the settled width is only recorded for the other two.
         let placement = engine.settingsStore.settings.searchPlacement
         let size = OverlayPlacement.searchSize(
-            windowFrame: anchor.windowFrame,
             visible: visible,
             contentWidth: searchContentWidth(),
+            contentHeight: searchContentHeight(),
             placement: placement
         )
         appliedSearchWidth = size.width
@@ -450,7 +465,7 @@ final class SurfacePanelController: PanelPresenting {
         if let visible = targetScreen()?.visibleFrame {
             applySearchSize(visible: visible)
         } else {
-            let size = CGSize(width: OverlayPlacement.searchMaximumWidth, height: OverlayPlacement.searchMinHeight)
+            let size = CGSize(width: OverlayPlacement.searchMaximumWidth, height: OverlayPlacement.searchEmptyHeight)
             appliedSearchWidth = size.width
             panel.setContentSize(size)
             panel.setFrame(CGRect(origin: .zero, size: size), display: true)

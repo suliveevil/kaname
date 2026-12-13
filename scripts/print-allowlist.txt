@@ -1,0 +1,14 @@
+# Every bare `print(` left under Kaname/, with the reason it is allowed to be one.
+#
+# `scripts/check_print_logging.py` fails when a file exceeds its count, when a file with a
+# `print(` is missing from this list, and when an entry has gone stale — so the list can only
+# shrink. Every other diagnostic goes through the `Diag` facade; do not add a site here
+# because logging "seemed inconvenient".
+#
+# Format: path | allowed | reason
+
+# Headless terminal export (`KANAME_EXPORT_DIAGNOSTICS=<path>`) runs before the UI and its
+# log sink exist, so it reports success/failure on stdout/stderr the way a CLI would. The
+# matching failure path already writes `FileHandle.standardError`; this print is its stdout
+# counterpart, not an app log line.
+Kaname/App/AppDelegate.swift | 1 | headless CLI diagnostics export has no Diag sink to write to

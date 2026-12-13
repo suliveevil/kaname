@@ -5,16 +5,38 @@ import SwiftUI
 /// of raw point sizes: the panel is dense enough that a single stray 9.5 or 11.5 turns
 /// into a visible rhythm break, and macOS never renders text below 10 pt.
 enum TypeScale {
+    /// The system's text size, as a ratio to the 13 pt body style.
+    ///
+    /// macOS carries "Text size" (System Settings → Accessibility → Display, and the
+    /// per-app larger-text control) through the preferred font rather than through a
+    /// scale factor a view can read: at the default setting
+    /// `NSFont.preferredFont(forTextStyle: .body)` is 13 pt, and it grows with the setting.
+    /// Every step below is that ratio applied to the step's designed size, so text follows
+    /// the setting without a single layout constant moving — a row is still 30 pt, the chord
+    /// column still 116, and the 13 pt body has 17 pt of slack in a 30 pt row at the default
+    /// size. The clamp is what protects that slack: past 1.25 the tight rows would clip
+    /// before the panel grew, and the window's height is arithmetic the pure layer asserts.
+    private static var textScale: CGFloat {
+        let preferred = NSFont.preferredFont(forTextStyle: .body).pointSize
+        return min(max(preferred / 13, 0.9), 1.25)
+    }
+
+    private static func scaled(_ base: CGFloat) -> CGFloat {
+        // Whole points: SF at 13.7 pt rasterises no better than at 14 and the row's baseline
+        // sits on a half-point grid either way.
+        (base * textScale).rounded()
+    }
+
     /// `.title3` — empty-state headlines.
-    static let display: CGFloat = 15
+    static var display: CGFloat { scaled(15) }
     /// `.body` — menu titles, row labels, search field.
-    static let body: CGFloat = 13
+    static var body: CGFloat { scaled(13) }
     /// `.callout` — group headers and card titles.
-    static let callout: CGFloat = 12
+    static var callout: CGFloat { scaled(12) }
     /// `.subheadline` — hints, keycaps, status badges.
-    static let caption: CGFloat = 11
+    static var caption: CGFloat { scaled(11) }
     /// `.footnote` — the floor: counts, layer tags, compact chrome.
-    static let micro: CGFloat = 10
+    static var micro: CGFloat { scaled(10) }
 }
 
 /// SF Symbol sizes. Symbols are sized by the glyph they draw, not by the text scale,
@@ -58,6 +80,19 @@ enum Theme {
 
     static var increaseContrast: Bool {
         NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
+    }
+
+    /// Reduce Motion, as the AppKit controllers read it. SwiftUI views read the
+    /// `accessibilityReduceMotion` environment value instead, because it is per-view and
+    /// already correct there; this is for animation groups the controllers run themselves.
+    static var reduceMotion: Bool {
+        isPreview || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+    }
+
+    /// A duration for an `NSAnimationContext` group, or zero when Reduce Motion is on.
+    /// Callers with an `Animation?` API pass `nil` instead; this is the AppKit counterpart.
+    static func motionSeconds(_ duration: Double) -> Double {
+        reduceMotion ? 0 : duration
     }
 
     /// Semantic accents drawn on top of a palette. Each use site keeps its own opacity,
@@ -108,15 +143,43 @@ enum Theme {
     /// wall of accent colour.
     static let hintBadgeFillLight: Double = 0.14
     static let hintBadgeFillDark: Double = 0.24
+    /// A badge that quotes a status colour: the fill behind the label and the stroke that
+    /// outlines it. Both numbers used to sit in `ConflictRowView` next to bare `Color.red`
+    /// and `Color.orange`, so "the badge is the warning" was tuned in two places at once.
+    static let badgeFill: Double = 0.16
+    static let badgeStroke: Double = 0.45
 
     /// Materials do not survive `cacheDisplay`, so screenshot previews use a flat colour.
+    ///
+    /// Reduce Transparency gets the same treatment as a preview: the setting means "stop
+    /// showing me the wallpaper through my windows", and the settings window used to ignore
+    /// it — the panel had already fallen back, the window beside it had not.
     @ViewBuilder
     static var surface: some View {
         if isPreview {
             Color(white: 0.12)
+        } else if reduceTransparency {
+            Color(nsColor: .windowBackgroundColor)
         } else {
             Rectangle().fill(.regularMaterial)
         }
+    }
+
+    /// The panel window's own hairline. On the paper palette the material, the shadow and
+    /// the palette tint already separate the window from what is behind it; the extra 0.8 pt
+    /// outline made a fifth line on a card that already had four (window, card border, title
+    /// strip, column rule). Increase Contrast puts it back — that is the setting that asks
+    /// for more edges.
+    static func windowBorderWidth(_ palette: PanelPalette) -> CGFloat {
+        if increaseContrast { return 1.5 }
+        return palette.isLight ? 0 : 0.8
+    }
+
+    /// A card's border. Same rule one level down: on paper the card's own fill separates it
+    /// from the material, so the outline is redundant until Increase Contrast asks for it.
+    static func cardBorderWidth(_ palette: PanelPalette) -> CGFloat {
+        if increaseContrast { return 1.5 }
+        return palette.isLight ? 0 : 1
     }
 }
 
@@ -136,7 +199,20 @@ struct PanelPalette {
     let disabledText: Color
     let rule: Color
     let selection: Color
+    /// The quietest tint: pointer feedback on a flat icon button that sits on the material.
+    /// It is deliberately *below* `surfaceCard`, so it can never stand in for a surface.
     let hover: Color
+    /// A card: one step above the material, and the bottom of the surface ladder. The card
+    /// used to share `hover` with the rows inside it, which made a hovered row invisible on
+    /// its own card — the fill and the surface it sat on were the same colour.
+    let surfaceCard: Color
+    /// A control surface: the search field, a keycap face, an idle chip. One step above
+    /// `surfaceCard`, because every one of them is drawn *on* a card or on the title bar.
+    let surfaceField: Color
+    /// Row hover. One step above the card fill, because a row drawn on a card cannot tint
+    /// itself the same colour as the card and still be seen. Selection (0.12/0.14) still
+    /// wins over this, so the two states never swap jobs.
+    let rowHover: Color
     /// Hover fill for a control, one step louder than the card hover: at 6 % the pointer
     /// feedback on the panel's icon buttons was invisible on a dark panel.
     let controlHover: Color
@@ -172,6 +248,9 @@ extension PanelTheme {
             rule: .white.opacity(0.10),
             selection: .white.opacity(0.12),
             hover: .white.opacity(0.06),
+            surfaceCard: .white.opacity(0.08),
+            surfaceField: .white.opacity(0.10),
+            rowHover: .white.opacity(0.10),
             controlHover: .white.opacity(0.13),
             key: .white.opacity(0.72),
             keyHighlight: Color.accentColor,
@@ -194,6 +273,9 @@ extension PanelTheme {
             rule: Color.black.opacity(0.12),
             selection: Color.accentColor.opacity(0.14),
             hover: Color.black.opacity(0.05),
+            surfaceCard: Color.black.opacity(0.04),
+            surfaceField: Color.black.opacity(0.06),
+            rowHover: Color.black.opacity(0.09),
             controlHover: Color.black.opacity(0.08),
             key: Color.black.opacity(0.66),
             keyHighlight: Color.accentColor,

@@ -1,0 +1,4 @@
+scope           budget   current    delta
+instruction      5,216     5,216       +0
+agent-doc      640,100   640,100       +0
+text budget: within budget

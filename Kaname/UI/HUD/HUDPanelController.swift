@@ -31,7 +31,7 @@ final class HUDPanelController: NoticePresenting {
         effect.blendingMode = .behindWindow
         effect.state = .active
         effect.wantsLayer = true
-        effect.layer?.cornerRadius = 12
+        effect.layer?.cornerRadius = Theme.radiusWindow
         effect.layer?.masksToBounds = true
 
         label.font = .systemFont(ofSize: TypeScale.callout, weight: .medium)
@@ -115,14 +115,14 @@ final class HUDPanelController: NoticePresenting {
         panel.alphaValue = 0
         panel.orderFrontRegardless()
         NSAnimationContext.runAnimationGroup { context in
-            context.duration = 0.12
+            context.duration = Theme.motionSeconds(0.12)
             panel.animator().alphaValue = 1
         }
 
         let work = DispatchWorkItem { [weak self] in
             guard let self else { return }
             NSAnimationContext.runAnimationGroup({ context in
-                context.duration = 0.22
+                context.duration = Theme.motionSeconds(0.22)
                 self.panel.animator().alphaValue = 0
             }, completionHandler: {
                 // The completion handler is `@Sendable` and nonisolated in the SDK, so it

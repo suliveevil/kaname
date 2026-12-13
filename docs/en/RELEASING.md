@@ -95,6 +95,14 @@ trusted (`security add-trusted-cert -r trustRoot -k "$KC" cert.pem`, or Keychain
    swift test          # or: swift test --disable-sandbox
    ```
 
+   Then update `docs/{en,zh-CN}/STATUS.md`: a release commit has to name its own tag (it cannot
+   contain its own hash). Re-run every check in the table on this tree, edit the results into it,
+   then run `python3 scripts/update_status.py . --tag v<version> --verified`, which rewrites only
+   the date, the HEAD, the Xcode version and the sentence naming the tree the results came from;
+   without `--verified` it prints what it would change and writes nothing. Prose that still names
+   the previous release is reported, not rewritten. `publish_release.sh` refuses to tag unless both
+   STATUS files record the tag, and CI fails when a newer tag exists in this history.
+
 3. **Build, sign, package.**
 
    ```sh

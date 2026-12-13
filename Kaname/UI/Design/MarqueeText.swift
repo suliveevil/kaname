@@ -29,6 +29,10 @@ struct MarqueeText: View {
     let content: Text
     let isActive: Bool
 
+    /// Reduce Motion stops the scroll but keeps the truncation fade: the fade is a static
+    /// cue that a name continues, while the sideways trip is exactly the motion the
+    /// setting exists to remove.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var contentSize: CGSize = .zero
 
     /// A little room past the last glyph, so its right edge is not flush with the clip edge.
@@ -42,6 +46,7 @@ struct MarqueeText: View {
             // One-way distance. The slack is only added when something is actually hidden,
             // otherwise a name that fits would twitch sideways by a few points.
             let travel = hidden > 1 ? hidden + tailSlack : 0
+            let scrolling = isActive && !reduceMotion
             ZStack(alignment: .leading) {
                 content
                     .lineLimit(1)
@@ -51,19 +56,19 @@ struct MarqueeText: View {
                             Color.clear.preference(key: ContentSizeKey.self, value: inner.size)
                         }
                     )
-                    .offset(x: isActive ? -travel : 0)
+                    .offset(x: scrolling ? -travel : 0)
                     // A plain one-shot linear animation: it reaches `travel` and holds it.
                     // The zero-duration branch makes the reset on leave an instant snap.
                     .animation(
-                        isActive && travel > 1
+                        scrolling && travel > 1
                             ? .linear(duration: Double(travel / pointsPerSecond))
                             : .linear(duration: 0),
-                        value: MarqueeState(active: isActive, travel: travel)
+                        value: MarqueeState(active: scrolling, travel: travel)
                     )
                     .transaction { transaction in
                         // Leaving mid-scroll cancels the in-flight animation rather than
                         // letting it coast on to a target the row no longer owns.
-                        if !isActive { transaction.disablesAnimations = true }
+                        if !scrolling { transaction.disablesAnimations = true }
                     }
             }
             .frame(width: available, height: proxy.size.height, alignment: .leading)
@@ -75,7 +80,7 @@ struct MarqueeText: View {
             // Only the idle state fades: once the pointer is on the row the text scrolls
             // to its real end, and a fade over the last glyph would hide the very thing
             // the scroll exists to show.
-            .mask(trailingFade(width: available, hidden: hidden, isActive: isActive))
+            .mask(trailingFade(width: available, hidden: hidden, isActive: scrolling))
         }
         // Exactly one line tall, whatever height the row proposes. A bare GeometryReader is
         // flexible in both axes and would otherwise stretch a two-line search result.

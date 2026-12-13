@@ -17,13 +17,23 @@ struct IconButtonStyle: ButtonStyle {
     var hoverFill: Color
     var size: CGFloat = 24
     var cornerRadius: CGFloat = Theme.radiusControl
+    /// The smallest square a pointer may aim at, whether or not the glyph fills it.
+    ///
+    /// HIG's desktop floor is 24 pt for anything a pointer has to hit; the clear button was
+    /// an 18 pt glyph and the pager 22, so the target was smaller than the minimum at which
+    /// a mouse is expected to be accurate. The visual size does not change — the hit area is
+    /// padded out invisibly, and the negative padding puts the layout back. Controls that sit
+    /// in a tight strip (the four 20 pt chips, 3 pt apart) pass their own gap-limited value
+    /// so two neighbours' targets cannot overlap.
+    var hitTarget: CGFloat = 24
 
     func makeBody(configuration: ButtonStyleConfiguration) -> some View {
         IconButtonBody(
             configuration: configuration,
             hoverFill: hoverFill,
             size: size,
-            cornerRadius: cornerRadius
+            cornerRadius: cornerRadius,
+            hitSlop: max(0, (hitTarget - size) / 2)
         )
     }
 
@@ -32,8 +42,10 @@ struct IconButtonStyle: ButtonStyle {
         let hoverFill: Color
         let size: CGFloat
         let cornerRadius: CGFloat
+        let hitSlop: CGFloat
 
         @Environment(\.isEnabled) private var isEnabled
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var hovering = false
 
         var body: some View {
@@ -45,10 +57,15 @@ struct IconButtonStyle: ButtonStyle {
                         .opacity(hovering && isEnabled ? 1 : 0)
                 )
                 .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+                // Grow the target, then take the growth back out of the layout: the pointer
+                // gets 24 pt, the header keeps its 18 pt slot.
+                .padding(hitSlop)
+                .contentShape(Rectangle())
+                .padding(-hitSlop)
                 .scaleEffect(configuration.isPressed ? 0.86 : 1)
                 .opacity(bodyOpacity)
-                .animation(.easeOut(duration: 0.12), value: hovering)
-                .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: hovering)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.1), value: configuration.isPressed)
                 .onHover { hovering = $0 }
         }
 

@@ -1,0 +1,3 @@
+error: D4: docs/ai/decisions/collaboration-gates: no README.md
+
+1 decision baseline(s) unusable; see docs/ai/decisions/README.md

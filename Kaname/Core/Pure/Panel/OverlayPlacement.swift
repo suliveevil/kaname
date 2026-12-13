@@ -13,7 +13,9 @@ nonisolated enum OverlayPlacement {
     static let searchMinimumWidth: CGFloat = CGFloat(HeaderLayout.searchMinimumWidth)
     /// The widest palette: the query field shows its sixty characters.
     static let searchMaximumWidth: CGFloat = CGFloat(HeaderLayout.searchMaximumWidth)
-    static let searchMinHeight: CGFloat = 460
+    /// The palette with nothing to show. Used as the size before a screen is known, and as
+    /// the floor when the results are empty — the height itself comes from the rows.
+    static let searchEmptyHeight: CGFloat = CGFloat(SearchPaletteHeight.emptyResults)
 
     /// The size that covers `windowFrame` when centred on `visible`'s centre.
     ///
@@ -103,48 +105,54 @@ nonisolated enum OverlayPlacement {
         return result
     }
 
-    /// The palette's width comes from its rows (`SearchPaletteWidth`); only its height
-    /// follows the front window, so it spans the window instead of hugging the top of the
-    /// screen.
+    /// The palette's size: the results decide it in both directions.
     ///
-    /// `contentWidth` is already clamped by `SearchPaletteWidth`; the visible frame gets the
-    /// last word, because a screen narrower than the palette's own minimum cannot hold it.
+    /// The width comes from the rows (`SearchPaletteWidth`); the height comes from the same
+    /// rows plus the chrome around them (`SearchPaletteHeight`), clamped to the screen. The
+    /// front window no longer decides the height — a two-result palette used to be as tall as
+    /// the window it was opened over, which is glass with nothing in it.
     ///
-    /// `coverWindow` is the pre-split behaviour and the default. `fillScreen` takes the
-    /// visible frame and is the one case allowed to be wider than the results asked for.
-    /// `besideWindow` reuses the panel's rule — right of the window, then left, then below —
-    /// so the two surfaces sit the same way when both are set to it.
+    /// `contentWidth` and `contentHeight` are already measured; `visible` gets the last word,
+    /// because a screen narrower or shorter than the palette's own minimum cannot hold it.
+    ///
+    /// `fillScreen` takes the visible frame and is the one case allowed to be bigger than the
+    /// results asked for.
     static func searchSize(
-        windowFrame: CGRect?,
         visible: CGRect,
         contentWidth: CGFloat,
+        contentHeight: CGFloat,
         placement: SearchPlacement = .coverWindow
     ) -> CGSize {
         switch placement {
         case .fillScreen:
             let inset = topInset(safeAreaTop: 0)
             return CGSize(width: visible.width, height: max(0, visible.height - inset))
-        case .coverWindow:
-            let width = min(contentWidth, visible.width)
-            guard let windowFrame else {
-                return CGSize(width: width, height: min(searchMinHeight, visible.height))
-            }
+        case .coverWindow, .besideWindow:
             return CGSize(
-                width: width,
-                height: min(max(searchMinHeight, windowFrame.height), visible.height)
+                width: min(contentWidth, visible.width),
+                height: CGFloat(
+                    SearchPaletteHeight.clamped(Double(contentHeight), room: Double(visible.height))
+                )
             )
-        case .besideWindow:
-            // The same height rule as `coverWindow`: the palette is a list, and a list
-            // shorter than the window it belongs to reads as a popover that lost its anchor.
-            let width = min(contentWidth, visible.width)
-            let height = windowFrame.map { min(max(searchMinHeight, $0.height), visible.height) }
-                ?? min(searchMinHeight, visible.height)
-            return CGSize(width: width, height: height)
         }
     }
 
-    /// Centred on the front window and clamped inside the visible frame; screen-centred only
-    /// when there is no window frame to anchor to.
+    /// The height the palette would have taken before its content decided: `460` or the front
+    /// window, whichever was taller. Only the top edge still uses it — that is where the
+    /// palette's top sat, and the query field must not move when the result count changes.
+    private static func searchAnchorHeight(windowFrame: CGRect?, visible: CGRect) -> CGFloat {
+        let floorHeight = CGFloat(SearchPaletteHeight.emptyResults)
+        guard let windowFrame else { return min(floorHeight, visible.height) }
+        return min(max(floorHeight, windowFrame.height), visible.height)
+    }
+
+    /// The palette's frame: placed by its **top** edge, so the field stays where the user last
+    /// saw it and only the bottom follows the results.
+    ///
+    /// `coverWindow` keeps the top the window-sized palette had, centred on the front window;
+    /// `besideWindow` keeps the top at the window's top edge, the same rule the hint panel
+    /// uses. `containedFrame` has the last word, so a palette anchored low on a short screen
+    /// still lands fully on it.
     static func searchFrame(
         windowFrame: CGRect?,
         visible: CGRect,
@@ -157,9 +165,15 @@ nonisolated enum OverlayPlacement {
         case .coverWindow:
             let center = windowFrame.map { CGPoint(x: $0.midX, y: $0.midY) }
                 ?? CGPoint(x: visible.midX, y: visible.midY)
+            let top = min(
+                center.y + searchAnchorHeight(windowFrame: windowFrame, visible: visible) / 2,
+                visible.maxY
+            )
             let x = min(max(center.x - size.width / 2, visible.minX), max(visible.minX, visible.maxX - size.width))
-            let y = min(max(center.y - size.height / 2, visible.minY), max(visible.minY, visible.maxY - size.height))
-            return CGRect(x: x, y: y, width: size.width, height: size.height)
+            return containedFrame(
+                CGRect(x: x, y: top - size.height, width: size.width, height: size.height),
+                in: visible
+            )
         case .besideWindow:
             return besideWindowFrame(windowFrame: windowFrame, visible: visible, size: size)
         }

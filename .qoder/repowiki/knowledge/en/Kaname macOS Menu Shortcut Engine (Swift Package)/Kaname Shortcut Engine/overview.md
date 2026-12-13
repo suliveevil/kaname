@@ -1,1 +1,0 @@
-Main-actor Swift orchestration layer that watches keystrokes, catalogs menu bars, resolves typed chords, and drives the floating panel and search palette.

@@ -1,1 +1,0 @@
-Captures global key events, resolves and replays hotkey chords into target applications, and probes what happens when a user records or tests a shortcut.

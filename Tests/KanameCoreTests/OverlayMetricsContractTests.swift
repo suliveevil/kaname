@@ -15,6 +15,29 @@ nonisolated final class OverlayMetricsContractTests: XCTestCase {
         }
     }
 
+    /// The window is sized with one column gap and the rows are laid out with another.
+    ///
+    /// The two numbers used to be separate literals (18 in `OverlayMetrics`, 28 in
+    /// `RowLayout`) with a comment asking them to stay in sync, so the natural width for N
+    /// columns was 10·(N−1) pt too narrow for the rows that went into it. This is the
+    /// assertion that replaces the comment.
+    func testNaturalWidthGivesTheRowsTheirOwnColumnWidth() {
+        var settings = AppSettingsSnapshot()
+        // One column is the exception: the window keeps a 300 pt floor there, so its single
+        // column is wider than the 248 pt grid rather than narrower.
+        for columns in 2...4 {
+            settings.columnCount = columns
+            let width = OverlayMetrics.size(for: PanelState(), settings: settings).width
+            XCTAssertEqual(
+                RowLayout.rowWidth(contentWidth: width - OverlayMetrics.padding * 2, columns: columns),
+                OverlayMetrics.columnWidth,
+                accuracy: 0.001,
+                "\(columns) columns must lay their rows out at the configured column width"
+            )
+        }
+        XCTAssertEqual(OverlayMetrics.columnSpacing, CGFloat(RowLayout.columnSpacing))
+    }
+
     /// The fill-screen page grows with the screen, but the configured limit is still an
     /// upper bound: a page never asks for more rows than the window can show.
     func testFillScreenPageSizeIsBoundedByTheScreenAndTheSetting() {

@@ -71,8 +71,8 @@ private struct PermissionCardView: View {
     private var tint: Color {
         switch permission.presentation.iconColorName {
         case "blue": return .blue
-        case "orange": return .orange
-        case "red": return .red
+        case "orange": return Theme.warning
+        case "red": return Theme.statusBlocked
         default: return .accentColor
         }
     }
@@ -124,7 +124,7 @@ private struct PermissionCardView: View {
             if permission.isGranted {
                 Label(localization.text(.permissionGrantedDone), systemImage: "checkmark")
                     .font(.system(size: TypeScale.callout, weight: .medium))
-                    .foregroundStyle(.green)
+                    .foregroundStyle(Theme.statusReady)
             } else if permission.guideStatus == .waiting {
                 // The guide is on screen and the next move is the user's, in System Settings.
                 // Showing the grant button again would invite a second click that cannot

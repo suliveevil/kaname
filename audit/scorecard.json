@@ -1,0 +1,76 @@
+{
+  "pre_registered_rule": "Drop a larger text set unless its median judge score beats the smaller set by >= 2 points (0-10 rubric) across >= 3 fresh isolated replicates per condition; probes must pass in every condition.",
+  "probes_shared_code_tree": [
+    {
+      "probe": "swift test",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "probe": "try? allowlist",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "probe": "code metrics",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "probe": "pure layering",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "probe": "status freshness",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "probe": "pure UI imports",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "probe": "print allowlist",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "probe": "doc pairs",
+      "exit": 0,
+      "passed": true
+    },
+    {
+      "probe": "concurrency settings",
+      "exit": 0,
+      "passed": true
+    }
+  ],
+  "conditions": [
+    {
+      "condition": "A",
+      "files": 322,
+      "bytes": 5376406,
+      "approx_tokens": 1536116,
+      "judge_median": null,
+      "judge_note": "no isolated runner / separate blinded judge available in this environment"
+    },
+    {
+      "condition": "B",
+      "files": 48,
+      "bytes": 1067175,
+      "approx_tokens": 304907,
+      "judge_median": null,
+      "judge_note": "no isolated runner / separate blinded judge available in this environment"
+    },
+    {
+      "condition": "C",
+      "files": 1,
+      "bytes": 5219,
+      "approx_tokens": 1491,
+      "judge_median": null,
+      "judge_note": "no isolated runner / separate blinded judge available in this environment"
+    }
+  ]
+}

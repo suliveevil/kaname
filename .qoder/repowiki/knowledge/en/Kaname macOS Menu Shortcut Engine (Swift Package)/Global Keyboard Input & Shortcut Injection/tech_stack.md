@@ -1,1 +1,0 @@
-Swift + AppKit; raw Carbon/CoreGraphics event taps (`CFMachPort`, `CFRunLoopSource`, `NSEvent.addLocalEventListener`, `CGEventTap`); `os` diagnostics; ApplicationServices Accessibility API (`AXUIElement`) for dialog detection.

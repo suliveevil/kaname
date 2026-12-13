@@ -1,1 +1,0 @@
-Build, code-sign, notarize, package, install and publish Kaname for macOS, plus the Homebrew cask template and assets consumed by those workflows.

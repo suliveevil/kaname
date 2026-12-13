@@ -31,6 +31,32 @@ enum SearchRowMetrics {
         return CGFloat(SearchPaletteWidth.width(forRowWidths: widths))
     }
 
+    /// The height each card's rows ask for, in the same grouping the list draws.
+    ///
+    /// A row is a title, an optional subtitle under it, 4 pt above and below, and a 36 pt
+    /// floor. Height does not depend on the measured width, only on which lines the row has,
+    /// so this is `SearchPaletteHeight`'s input rather than a second layout pass.
+    static func sectionRowHeights(for items: [BindingItem]) -> [[Double]] {
+        SearchSectionPlan.groups(of: items).map { group in
+            group.indices.map { rowHeight(hasSubgroup: items[$0].subgroup != nil) }
+        }
+    }
+
+    /// One row: `max(rowMinimum, title block + 8)`, measured with the fonts it draws with.
+    static func rowHeight(hasSubgroup: Bool) -> Double {
+        let title = lineHeight(of: NSFont.systemFont(ofSize: TypeScale.body))
+        let subtitle = hasSubgroup
+            ? lineHeight(of: NSFont.systemFont(ofSize: TypeScale.caption)) + 1  // VStack(spacing: 1)
+            : 0
+        return max(SearchPaletteHeight.rowMinimum, Double(title + subtitle) + 8)
+    }
+
+    /// The line box AppKit gives a font: ascender, descender and leading, rounded up the way
+    /// a text view rounds it.
+    private static func lineHeight(of font: NSFont) -> CGFloat {
+        (font.ascender - font.descender + font.leading).rounded(.up)
+    }
+
     /// The title plus the disabled marker beside it. The marker is drawn inside the same
     /// `HStack` as the title, so it costs the row its gap and a glyph.
     private static func titleWidth(for item: BindingItem, titleFor: (BindingItem) -> String) -> Double {

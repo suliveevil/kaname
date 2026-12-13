@@ -293,9 +293,14 @@ extension ShortcutEngine {
 
         var index = 0
         for window in NSApp.windows where window.isVisible {
+            // The index counts *screenshots*, not windows. It used to be bumped before the
+            // size guard, so the menu-bar item's own 24 pt window and the other small
+            // helper windows spent indices 0–8 and `settings` landed on `settings-9.png` —
+            // a name `capture_screenshots.sh` does not look for, which is how the README's
+            // settings picture silently stopped being regenerated.
+            guard let view = window.contentView, view.bounds.width > 50, view.bounds.height > 50 else { continue }
             let name = mode + "-" + String(index)
             index += 1
-            guard let view = window.contentView, view.bounds.width > 50, view.bounds.height > 50 else { continue }
             guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
                 Diag.error(.ui, "preview: could not cache a bitmap for \(name)")
                 continue

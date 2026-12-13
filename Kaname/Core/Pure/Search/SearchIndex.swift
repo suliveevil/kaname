@@ -3,19 +3,62 @@ import Foundation
 /// Search corpus built once per catalog so typing stays cheap: titles (latin and pinyin),
 /// pinyin initials, menu path levels, chords, key names and modifier names are all
 /// precomputed.
+///
+/// **Bytes, not strings.** Every haystack is stored as lowercased UTF-8 bytes and compared
+/// byte for byte. The palette scores its whole corpus on every keystroke, and the old
+/// `String`-based matcher spent most of that time inside ICU: `range(of:)` builds a collation
+/// search per call, and `distance(from:to:)` walks grapheme clusters to count a substring
+/// offset. On a 3,000-row corpus a four-token query cost tens of milliseconds. UTF-8 is
+/// self-synchronising, so a byte-level match can only start on a character boundary (a
+/// continuation byte can never equal the leading byte of a token character), and the ranking
+/// is unchanged.
+///
+/// **One buffer, not eight arrays per row.** Each document appends its haystacks into a single
+/// `[UInt8]` and records where each one starts and ends. The previous shape allocated 8–24
+/// small arrays per row — 24,000 heap allocations for a 3,000-row catalog, and that corpus is
+/// rebuilt on the main actor — while every haystack is now just a range into one buffer.
+/// `ArraySlice` was considered and rejected: its indices are the underlying array's, which
+/// makes every inner loop depend on where the haystack happens to sit.
 nonisolated struct SearchCorpus {
-    struct Document {
+    nonisolated struct Document {
         let item: BindingItem
-        let titleHaystacks: [String]
-        let haystacks: [String]
-        /// Menu path, nearest ancestor first: `["Appearance", "View"]` for
+        /// Every haystack of this row, concatenated.
+        let buffer: [UInt8]
+        /// The command's own name, lowercased: latin, pinyin and latin initials.
+        let titleRanges: [Range<Int>]
+        /// Chord, key names and modifier words. Title forms are deliberately *not* repeated
+        /// here: a title hit already outranks a generic-haystack hit by `titleBonus`, so the
+        /// duplicate could only ever lose the `max` and cost a second scan per token.
+        let plainRanges: [Range<Int>]
+        /// Menu path levels, nearest ancestor first: `["Appearance", "View"]` for
         /// View › Appearance › ….
         ///
-        /// One haystack per level instead of one joined string, because the weight of a
-        /// match depends on which level it happened in — see `score(token:document:)`.
-        let groupLevels: [String]
+        /// One range per level instead of one joined string, because the weight of a match
+        /// depends on which level it happened in — see `score(token:document:)`.
+        let groupRanges: [Range<Int>]
         let modifiers: ModifierSet
-        let keyTokens: Set<String>
+        /// Chord key names. Usually one, never more than the steps in a chord, so a plain
+        /// array is the right container: a `Set` meant hashing a string per lookup plus a
+        /// hash-table allocation per row, which was measurable in corpus build time.
+        let keyTokens: [String]
+        /// One bit per printable ASCII byte (32…95) that occurs anywhere in this document's
+        /// haystacks. A token that needs a character this document does not contain can never
+        /// match it — not as a prefix, a substring, or a subsequence — so the whole document
+        /// is skipped with one integer AND before any haystack is touched. Documents with
+        /// non-ASCII text simply carry those bytes outside the mask, and a token containing
+        /// one is never pruned by it.
+        let asciiMask: UInt64
+    }
+
+    /// A query term with the two forms the matcher needs, resolved once per query instead of
+    /// once per document: the alias switch used to run 3,000 times for one keystroke.
+    nonisolated struct QueryToken {
+        let text: String
+        let bytes: [UInt8]
+        let modifier: ModifierSet?
+        /// The document-side prune mask for this token, or nil when any of its bytes is
+        /// outside the printable ASCII range the mask covers.
+        let pruneMask: UInt64?
     }
 
     let documents: [Document]
@@ -29,7 +72,7 @@ nonisolated struct SearchCorpus {
         // `prefix(_:)` traps on a negative length, so an illegal argument would kill the
         // process instead of returning no rows.
         guard limit > 0 else { return [] }
-        let tokens = Self.tokens(in: query)
+        let tokens = Self.queryTokens(in: query)
         guard !tokens.isEmpty else { return documents.prefix(limit).map(\.item) }
         // A bounded insertion, not a full sort: the palette shows 60 rows of a few thousand,
         // and ordering every hit to keep the first page made each keystroke O(n log n) in the
@@ -56,60 +99,33 @@ nonisolated struct SearchCorpus {
     /// Which rows a query matches, in corpus (original sequence) order.
     ///
     /// The panel filter asks only "does this row survive"; its rows are then ordered by the
-    /// panel sequence, so ranking every hit is pure waste. Both single- and multi-term
-    /// queries use match-only predicates and keep corpus order: one term is a single
-    /// `matches` test, several terms AND those tests together. Neither path computes a
-    /// score, compares titles, or sorts — `search` stays the ranked path for the palette.
+    /// panel sequence, so ranking every hit is pure waste. This path shares the token
+    /// resolution and `fuzzy` with the ranked one but stops at the first haystack that
+    /// answers each term — the predicate is the same, the arithmetic is not.
     ///
     /// The match set is identical to the scoring path's, term for term; the tests pin that
-    /// equivalence rather than trusting the two implementations to stay in step.
+    /// equivalence rather than trusting the two loops to stay in step.
     func matchingItems(for query: String) -> [BindingItem] {
-        let tokens = Self.tokens(in: query)
+        let tokens = Self.queryTokens(in: query)
         guard !tokens.isEmpty else { return documents.map(\.item) }
-        guard tokens.count == 1, let token = tokens.first else {
-            return documents
-                .filter { doc in tokens.allSatisfy { Self.matches(token: $0, document: doc) } }
-                .map(\.item)
+        var result: [BindingItem] = []
+        result.reserveCapacity(documents.count)
+        for document in documents where Self.matches(tokens: tokens, document: document) {
+            result.append(document.item)
         }
-        return documents
-            .filter { Self.matches(token: token, document: $0) }
-            .map(\.item)
+        return result
     }
 
-    /// The hit test behind `score(token:document:)`, without the arithmetic.
+    /// The boolean half of the matcher, for callers that only have two strings.
     ///
-    /// `score` returns nil exactly when every haystack here misses, so this is the same
-    /// predicate with the weights, the `pow` and the `distance` calls removed.
-    static func matches(token: String, document: Document) -> Bool {
-        if let modifier = modifierAlias(token), document.modifiers.contains(modifier) {
-            return true
-        }
-        if document.keyTokens.contains(token) {
-            return true
-        }
-        for haystack in document.titleHaystacks where contains(token: token, in: haystack) {
-            return true
-        }
-        for haystack in document.groupLevels where contains(token: token, in: haystack) {
-            return true
-        }
-        for haystack in document.haystacks where contains(token: token, in: haystack) {
-            return true
-        }
-        return false
-    }
-
-    /// The boolean half of `fuzzy(token:in:)`: exact, prefix, substring, or subsequence.
+    /// The corpus itself never goes back through here: it has already paid for the bytes.
     static func contains(token: String, in haystack: String) -> Bool {
-        guard !haystack.isEmpty, !token.isEmpty else { return false }
-        if haystack.hasPrefix(token) { return true }
-        if haystack.range(of: token) != nil { return true }
-        var cursor = haystack.startIndex
-        for character in token {
-            guard let found = haystack[cursor...].firstIndex(of: character) else { return false }
-            cursor = haystack.index(after: found)
-        }
-        return true
+        let hay = Array(haystack.lowercased().utf8)
+        return fuzzy(
+            token: Array(token.lowercased().utf8),
+            haystack: hay,
+            range: 0..<hay.count
+        ) != nil
     }
 
     /// The result list's total order: score, then title, then id.
@@ -137,6 +153,27 @@ nonisolated struct SearchCorpus {
             .replacingOccurrences(of: "+", with: " ")
             .split(whereSeparator: { $0.isWhitespace })
             .map(String.init)
+    }
+
+    static func queryTokens(in query: String) -> [QueryToken] {
+        tokens(in: query).map { token -> QueryToken in
+            let bytes = Array(token.utf8)
+            var mask: UInt64 = 0
+            var covered = true
+            for byte in bytes {
+                if byte >= 32, byte <= 95 {
+                    mask |= UInt64(1) << UInt64(byte - 32)
+                } else {
+                    covered = false
+                }
+            }
+            return QueryToken(
+                text: token,
+                bytes: bytes,
+                modifier: modifierAlias(token),
+                pruneMask: covered && !bytes.isEmpty ? mask : nil
+            )
+        }
     }
 
     /// Whole-word alias match, including glyphs and the short forms people type into
@@ -170,7 +207,7 @@ nonisolated struct SearchCorpus {
         static let subsequenceFloor = 50
     }
 
-    static func score(tokens: [String], document: Document) -> Int? {
+    static func score(tokens: [QueryToken], document: Document) -> Int? {
         var total = 0
         for token in tokens {
             guard let value = score(token: token, document: document) else { return nil }
@@ -179,17 +216,50 @@ nonisolated struct SearchCorpus {
         return total
     }
 
-    static func score(token: String, document: Document) -> Int? {
+    /// The match-only path: same predicate as `score`, but it stops at the first haystack
+    /// that answers instead of scanning every one to maximize the value. The panel filter
+    /// uses this for the whole visible list on every keystroke, and it is precisely the
+    /// difference between "does this row survive" and "how well does it rank".
+    static func matches(tokens: [QueryToken], document: Document) -> Bool {
+        for token in tokens {
+            guard matches(token: token, document: document) else { return false }
+        }
+        return true
+    }
+
+    static func matches(token: QueryToken, document: Document) -> Bool {
+        if let mask = token.pruneMask, document.asciiMask & mask != mask { return false }
+        if let modifier = token.modifier, document.modifiers.contains(modifier) { return true }
+        if document.keyTokens.contains(token.text) { return true }
+        for range in document.titleRanges
+        where fuzzy(token: token.bytes, haystack: document.buffer, range: range) != nil {
+            return true
+        }
+        for range in document.groupRanges
+        where fuzzy(token: token.bytes, haystack: document.buffer, range: range) != nil {
+            return true
+        }
+        for range in document.plainRanges
+        where fuzzy(token: token.bytes, haystack: document.buffer, range: range) != nil {
+            return true
+        }
+        return false
+    }
+
+    static func score(token: QueryToken, document: Document) -> Int? {
+        // A token that needs a byte this document never contains cannot match it in any
+        // form; one integer AND replaces eight haystack scans.
+        if let mask = token.pruneMask, document.asciiMask & mask != mask { return nil }
         var best: Int?
 
-        if let modifier = modifierAlias(token), document.modifiers.contains(modifier) {
+        if let modifier = token.modifier, document.modifiers.contains(modifier) {
             best = Score.modifierAlias
         }
-        if document.keyTokens.contains(token) {
+        if document.keyTokens.contains(token.text) {
             best = max(best ?? 0, Score.keyToken)
         }
-        for haystack in document.titleHaystacks {
-            if let value = fuzzy(token: token, in: haystack) {
+        for range in document.titleRanges {
+            if let value = fuzzy(token: token.bytes, haystack: document.buffer, range: range) {
                 best = max(best ?? 0, value + Score.titleBonus)
             }
         }
@@ -198,47 +268,158 @@ nonisolated struct SearchCorpus {
         // says where it lives. Even the nearest level is halved, and each level further
         // up halves again ("View › Appearance › …" scores its "View" at a quarter) —
         // Menu-Bar-Search weights ancestors the same way, `levelAdjust *= 2` per level.
-        for (level, haystack) in document.groupLevels.enumerated() {
-            if let value = fuzzy(token: token, in: haystack) {
-                best = max(best ?? 0, Int((Double(value) / pow(2.0, Double(level + 1))).rounded()))
+        for (level, range) in document.groupRanges.enumerated() {
+            if let value = fuzzy(token: token.bytes, haystack: document.buffer, range: range) {
+                best = max(best ?? 0, Self.halved(value, by: level + 1))
             }
         }
-        for haystack in document.haystacks {
-            if let value = fuzzy(token: token, in: haystack) {
+        for range in document.plainRanges {
+            if let value = fuzzy(token: token.bytes, haystack: document.buffer, range: range) {
                 best = max(best ?? 0, value)
             }
         }
         return best
     }
 
-    static func fuzzy(token: String, in haystack: String) -> Int? {
-        guard !haystack.isEmpty, !token.isEmpty else { return nil }
-        if haystack == token { return Score.exactHaystack }
-        if haystack.hasPrefix(token) { return Score.prefixHaystack }
-        if let range = haystack.range(of: token) {
-            let offset = haystack.distance(from: haystack.startIndex, to: range.lowerBound)
-            return Score.substringBase - min(offset, Score.substringOffsetCap)
+    /// `value / 2^halvings`, rounded half away from zero — the integer form of the old
+    /// `(Double(value) / pow(2, n)).rounded()`, which ran one `pow` per menu level per token
+    /// per document.
+    static func halved(_ value: Int, by halvings: Int) -> Int {
+        guard halvings > 0 else { return value }
+        let divisor = 1 << halvings
+        return (value + divisor / 2) / divisor
+    }
+
+    /// Exact, prefix, substring, then subsequence — in that order, because that is the
+    /// ranking. Byte comparisons only: see the type comment for why that is equivalent.
+    ///
+    /// `range` slices one document's shared buffer. Bounds are carried explicitly rather
+    /// than using `ArraySlice`, whose indices are the underlying buffer's and would make
+    /// every inner loop depend on where a haystack happens to sit.
+    static func fuzzy(token: [UInt8], haystack: [UInt8], range: Range<Int>) -> Int? {
+        let start = range.lowerBound
+        let end = range.upperBound
+        let hayCount = end - start
+        guard hayCount > 0, !token.isEmpty else { return nil }
+        let tokenCount = token.count
+
+        if tokenCount <= hayCount {
+            if sameBytes(token, haystack, at: start) {
+                return tokenCount == hayCount ? Score.exactHaystack : Score.prefixHaystack
+            }
+            if let offset = firstOffset(of: token, in: haystack, from: start, to: end) {
+                // The scan returns a byte offset; the score has always counted characters,
+                // so convert before comparing with the cap. For ASCII they are identical;
+                // for a CJK title this keeps the penalty the same as before the rewrite.
+                return Score.substringBase
+                    - min(characterCount(in: haystack, range: start..<offset), Score.substringOffsetCap)
+            }
         }
+        // Subsequence: every token byte in order, gaps measured in characters so the score
+        // matches what `String.distance(from:to:)` used to produce.
         var gaps = 0
-        var cursor = haystack.startIndex
-        for character in token {
-            guard let found = haystack[cursor...].firstIndex(of: character) else { return nil }
-            gaps += haystack.distance(from: cursor, to: found)
-            cursor = haystack.index(after: found)
+        var cursor = start
+        var matched = 0
+        while matched < tokenCount {
+            guard let found = firstOffset(of: token[matched], in: haystack, from: cursor, to: end) else {
+                return nil
+            }
+            gaps += characterCount(in: haystack, range: cursor..<found)
+            cursor = found + 1
+            matched += 1
         }
         return max(Score.subsequenceFloor, Score.subsequenceBase - gaps * Score.subsequenceGapPenalty)
+    }
+
+    /// Whether `needle` is a prefix of the haystack beginning at `start` (byte for byte).
+    static func sameBytes(_ needle: [UInt8], _ haystack: [UInt8], at start: Int) -> Bool {
+        var index = 0
+        while index < needle.count {
+            if haystack[start + index] != needle[index] { return false }
+            index += 1
+        }
+        return true
+    }
+
+    /// First byte offset of `needle` inside `haystack[start..<end]`, or nil.
+    ///
+    /// Naive scan with a first-byte filter. The corpus is short strings (titles, chord
+    /// renderings), and ICU's search was thousands of times more expensive than this even
+    /// on its slow path.
+    static func firstOffset(
+        of needle: [UInt8],
+        in haystack: [UInt8],
+        from start: Int,
+        to end: Int
+    ) -> Int? {
+        guard !needle.isEmpty else { return start }
+        if needle.count == 1 {
+            return firstOffset(of: needle[0], in: haystack, from: start, to: end)
+        }
+        let limit = end - needle.count
+        guard limit >= start else { return nil }
+        let first = needle[0]
+        var index = start
+        while index <= limit {
+            if haystack[index] == first, matches(needle, haystack, at: index) { return index }
+            index += 1
+        }
+        return nil
+    }
+
+    private static func firstOffset(of byte: UInt8, in haystack: [UInt8], from start: Int, to end: Int) -> Int? {
+        var index = start
+        while index < end {
+            if haystack[index] == byte { return index }
+            index += 1
+        }
+        return nil
+    }
+
+    private static func matches(_ needle: [UInt8], _ haystack: [UInt8], at offset: Int) -> Bool {
+        var index = 1
+        while index < needle.count {
+            if haystack[offset + index] != needle[index] { return false }
+            index += 1
+        }
+        return true
+    }
+
+    /// Number of characters (UTF-8 leading bytes) in `range`.
+    static func characterCount(in bytes: [UInt8], range: Range<Int>) -> Int {
+        var count = 0
+        for index in range where bytes[index] & 0xC0 != 0x80 {
+            count += 1
+        }
+        return count
     }
 
     // MARK: - Documents
 
     static func makeDocument(_ item: BindingItem, style: KeyFormatter.Style) -> Document {
-        var titleHaystacks: [String] = [item.title.lowercased()]
-        titleHaystacks.append(contentsOf: Pinyin.forms(of: item.title))
-        titleHaystacks.append(latinInitials(of: item.title))
+        var buffer: [UInt8] = []
+        buffer.reserveCapacity(192)
 
-        var haystacks = titleHaystacks
-        haystacks.append(KeyFormatter.render(item.chord, style: style).lowercased())
-        haystacks.append(item.chord.steps.compactMap { $0.key?.raw }.joined(separator: " "))
+        func append(_ text: String) -> Range<Int>? {
+            guard !text.isEmpty else { return nil }
+            let start = buffer.count
+            Self.appendLowercased(text, to: &buffer)
+            guard buffer.count > start else { return nil }
+            return start..<buffer.count
+        }
+
+        var titleRanges: [Range<Int>] = []
+        if let range = append(item.title) { titleRanges.append(range) }
+        for form in Pinyin.forms(of: item.title) {
+            if let range = append(form) { titleRanges.append(range) }
+        }
+        if let range = append(latinInitials(of: item.title)) { titleRanges.append(range) }
+
+        var plainRanges: [Range<Int>] = []
+        if let range = append(KeyFormatter.render(item.chord, style: style)) { plainRanges.append(range) }
+        if let range = append(item.chord.steps.compactMap { $0.key?.raw }.joined(separator: " ")) {
+            plainRanges.append(range)
+        }
 
         let modifiers = item.chord.steps.first?.modifiers ?? []
         var modifierWords: [String] = []
@@ -246,32 +427,75 @@ nonisolated struct SearchCorpus {
             modifierWords.append(KeyFormatter.word(for: modifier))
             modifierWords.append(KeyFormatter.symbol(for: modifier))
         }
-        haystacks.append(modifierWords.joined(separator: " "))
+        if let range = append(modifierWords.joined(separator: " ")) { plainRanges.append(range) }
 
-        // The path used to be one joined haystack, which scored "View › Appearance" in
-        // the same bucket as the command's own title. Per level instead, nearest first.
-        let groupLevels = item.group
-            .reversed()
-            .map { $0.lowercased() }
-            .filter { !$0.isEmpty }
+        // The path used to be one joined haystack, which scored "View › Appearance" in the
+        // same bucket as the command's own title. Per level instead, nearest first.
+        var groupRanges: [Range<Int>] = []
+        for level in item.group.reversed() {
+            if let range = append(level) { groupRanges.append(range) }
+        }
 
-        let keyTokens = Set(item.chord.steps.compactMap { $0.key?.raw })
+        let keyTokens = item.chord.steps.compactMap { $0.key?.raw }
+        var asciiMask: UInt64 = 0
+        for byte in buffer where byte >= 32 && byte <= 95 {
+            asciiMask |= UInt64(1) << UInt64(byte - 32)
+        }
         return Document(
             item: item,
-            titleHaystacks: titleHaystacks.filter { !$0.isEmpty },
-            haystacks: haystacks.filter { !$0.isEmpty },
-            groupLevels: groupLevels,
+            buffer: buffer,
+            titleRanges: titleRanges,
+            plainRanges: plainRanges,
+            groupRanges: groupRanges,
             modifiers: modifiers,
-            keyTokens: keyTokens
+            keyTokens: keyTokens,
+            asciiMask: asciiMask
         )
     }
 
+    /// Appends the lowercased UTF-8 of `text` without allocating an intermediate `String`:
+    /// plain ASCII is lowered byte by byte, anything else falls back to `lowercased()`
+    /// because Unicode case mapping is not a byte operation.
+    private static func appendLowercased(_ text: String, to buffer: inout [UInt8]) {
+        var allASCII = true
+        for byte in text.utf8 where byte >= 0x80 {
+            allASCII = false
+            break
+        }
+        if allASCII {
+            for byte in text.utf8 {
+                buffer.append(byte >= 0x41 && byte <= 0x5A ? byte + 32 : byte)
+            }
+        } else {
+            buffer.append(contentsOf: text.lowercased().utf8)
+        }
+    }
+
+    /// First scalars of each alphanumeric word in `title`, lowercased.
+    ///
+    /// This used to call `components(separatedBy: CharacterSet.alphanumerics.inverted)`, which
+    /// allocates an array of substrings for every row — on a 3,000-row catalog that was a
+    /// measurable share of rebuilding the corpus.
     private static func latinInitials(of title: String) -> String {
-        let words = title
-            .components(separatedBy: CharacterSet.alphanumerics.inverted)
-            .filter { !$0.isEmpty }
-        guard words.count > 1 else { return "" }
-        return words.compactMap { $0.first }.map(String.init).joined().lowercased()
+        // Build the string directly rather than collecting scalars into an array first: this
+        // runs once per row of the corpus, and the intermediate array was a heap allocation
+        // per row.
+        var initials = ""
+        var words = 0
+        var inWord = false
+        for scalar in title.unicodeScalars {
+            if CharacterSet.alphanumerics.contains(scalar) {
+                if !inWord {
+                    initials.unicodeScalars.append(scalar)
+                    words += 1
+                    inWord = true
+                }
+            } else {
+                inWord = false
+            }
+        }
+        guard words > 1 else { return "" }
+        return initials.lowercased()
     }
 }
 

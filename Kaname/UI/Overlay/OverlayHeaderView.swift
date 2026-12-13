@@ -255,7 +255,9 @@ struct OverlayHeaderView: View {
                 )
                 .contentShape(RoundedRectangle(cornerRadius: Theme.radiusTag, style: .continuous))
         }
-        .buttonStyle(IconButtonStyle(hoverFill: palette.hover, size: 20, cornerRadius: Theme.radiusTag))
+        // The four chips sit 3 pt apart, so their targets stay at their own size: a
+        // 24 pt target here would make two neighbours claim the same click.
+        .buttonStyle(IconButtonStyle(hoverFill: palette.hover, size: 20, cornerRadius: Theme.radiusTag, hitTarget: 20))
         .accessibilityLabel(KeyFormatter.word(for: modifier))
         // "Selected" means the sticky tick, not a key that happens to be down: VoiceOver
         // would otherwise announce a transient hold as a checked option.
@@ -266,7 +268,7 @@ struct OverlayHeaderView: View {
     /// outline so "sticky" still reads differently from "down right now". Both are lit.
     /// An idle chip still carries the quiet keycap face rather than nothing at all.
     private func chipFill(ticked: Bool, active: Bool) -> Color {
-        guard active else { return palette.hover }
+        guard active else { return palette.surfaceField }
         return Color.accentColor.opacity(
             ticked
                 ? (palette.isLight ? Theme.tickedChipFillLight : Theme.tickedChipFillDark)
@@ -434,12 +436,18 @@ struct OverlayHeaderView: View {
         .padding(.horizontal, 8)
         .frame(width: CGFloat(HeaderLayout.searchFieldWidth(forPaletteWidth: width)), height: 28)
         .background(
-            RoundedRectangle(cornerRadius: Theme.radiusCard, style: .continuous)
-                .fill(palette.hover)
+            RoundedRectangle(cornerRadius: Theme.radiusControl, style: .continuous)
+                .fill(palette.surfaceField)
         )
+        // The palette's only focusable control had no focus state: its outline was the same
+        // hairline whether or not it held the keyboard, so "am I typing into this" was
+        // answered by the caret alone. Focus now paints the accent ring the system uses.
         .overlay(
-            RoundedRectangle(cornerRadius: Theme.radiusCard, style: .continuous)
-                .stroke(palette.rule, lineWidth: 1)
+            RoundedRectangle(cornerRadius: Theme.radiusControl, style: .continuous)
+                .stroke(
+                    searchFocused ? Color.accentColor.opacity(0.55) : palette.rule,
+                    lineWidth: searchFocused ? 1.5 : 1
+                )
                 .decorative()
         )
     }

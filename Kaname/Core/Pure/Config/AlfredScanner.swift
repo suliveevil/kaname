@@ -18,10 +18,18 @@ import Foundation
 nonisolated enum AlfredScanner {
 
     static func scan(homeDirectory: URL, fileManager: FileManager = .default) -> [ConfigBinding] {
+        scanOutcome(homeDirectory: homeDirectory, fileManager: fileManager).bindings
+    }
+
+    static func scanOutcome(homeDirectory: URL, fileManager: FileManager = .default) -> ConfigToolScan {
         guard let workflows = Self.workflowsDirectory(homeDirectory: homeDirectory, fileManager: fileManager) else {
-            return []
+            return ConfigToolScan()
         }
-        guard let entries = try? fileManager.contentsOfDirectory(atPath: workflows) else { return [] }
+        guard let entries = try? fileManager.contentsOfDirectory(atPath: workflows) else {
+            // The bundle is there and its workflow list cannot be read: every Alfred hot key
+            // would silently disappear from the conflict list.
+            return ConfigToolScan(unreadable: true)
+        }
 
         var bindings: [ConfigBinding] = []
         for entry in entries {
@@ -35,7 +43,7 @@ nonisolated enum AlfredScanner {
                   let plist = ConfigFileScanner.propertyList(from: data) else { continue }
             bindings.append(contentsOf: Self.bindings(fromWorkflow: plist))
         }
-        return bindings
+        return ConfigToolScan(bindings: bindings)
     }
 
     static func workflowsDirectory(homeDirectory: URL, fileManager: FileManager = .default) -> String? {

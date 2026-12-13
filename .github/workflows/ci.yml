@@ -53,6 +53,40 @@ jobs:
       - name: Pure layer crossings only go down
         run: python3 scripts/check_pure_layering.py . --check
 
+      # The pure layer must stay free of AppKit/SwiftUI/NSWorkspace: it is the only compiled
+      # and tested target, so a windowing dependency there would be untestable by definition.
+      - name: Pure layer stays UI-free
+        run: python3 scripts/check_pure_ui_imports.py .
+
+      # Every diagnostic goes through the Diag facade; a bare print writes to stdout only and
+      # vanishes after launch. The one headless terminal export stays on an allowlist.
+      - name: No bare print bypasses Diag
+        run: python3 scripts/check_print_logging.py .
+
+      # Developer/user docs are maintained as en/zh-CN pairs; a one-sided file drifts.
+      - name: Documentation language pairs match
+        run: python3 scripts/check_doc_pairs.py .
+
+      # The instruction file is context, not an appendix: it may shrink freely, and may grow
+      # only by an explicit --update in a commit that names what was deleted instead.
+      - name: Agent-facing text only shrinks
+        run: python3 scripts/check_text_budget.py .
+
+      # A slice with no `verify` command is a promise; a `done` slice with no evidence is the
+      # "I already verified it" this repo distrusts. The baseline must stay machine-readable.
+      - name: Decision baselines are structurally complete
+        run: python3 scripts/check_decisions.py .
+
+      # Every guard above has to fail on the drift it names, or it is decoration. These
+      # fixtures build a throwaway repo, apply one change, and assert the rule that fires.
+      - name: Guard fixtures prove each guard still fires
+        run: python3 -m unittest discover -s scripts/tests -p 'test_*.py'
+
+      # Swift 6 / complete strict concurrency / MainActor isolation are declared in three
+      # build paths; a setting changed in only one would build under a different model.
+      - name: Concurrency settings agree across build paths
+        run: python3 scripts/check_concurrency_settings.py .
+
       # AGENTS.md says to read STATUS before deciding whether something is verified, so a
       # STATUS that has quietly aged into fiction is worse than none at all. On main the
       # thresholds are the defaults; a pull request is measured against its own checkout,

@@ -11,6 +11,11 @@ Three things are checked, per language, and the two languages must agree:
 2. The recorded commit is at most `--max-commits` behind the current HEAD.
 3. The "as of" date is at most `--max-days` old.
 
+A fourth applies to releases only: when STATUS records a tag, no newer tag may exist in the
+history HEAD carries. A release commit has to name its own tag — the file cannot contain its
+own hash — so "the newest tag in this branch" is the one fact that must match exactly. Every
+other commit is measured with the loose thresholds below.
+
 The recorded HEAD may be a hash or a release tag (`v2.3.7`). A tag is what a release commit
 has to record: the file is part of the commit it describes, so it cannot contain that commit's
 own hash, and naming the previous release would make the file lie about what it verified. A tag
@@ -58,6 +63,19 @@ def git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
         text=True,
         check=False,
     )
+
+
+def newest_tag(root: Path) -> str | None:
+    """The highest version tag reachable from HEAD, or None when there is none.
+
+    Only tags in this branch's own history count: a pull request that legitimately lags behind
+    main must not fail because main carries a release it has not merged yet.
+    """
+    result = git(root, "tag", "--merged", "HEAD", "--sort=-v:refname", "--list", "v*")
+    if result.returncode != 0:
+        return None
+    tags = result.stdout.split()
+    return tags[0] if tags else None
 
 
 def read_facts(root: Path, spec: dict[str, object]) -> tuple[str, dt.date] | str:
@@ -143,6 +161,14 @@ def main() -> int:
             f"STATUS is dated {date.isoformat()}, {age} days ago (limit {args.max_days}); "
             "re-verify and update both STATUS files"
         )
+
+    if head.startswith("v"):
+        latest = newest_tag(root)
+        if latest and latest != head:
+            problems.append(
+                f"STATUS records {head}, but {latest} is tagged in this history; the release "
+                "commit has to name its own tag, so re-verify and update both STATUS files"
+            )
 
     if problems:
         for problem in problems:

@@ -303,6 +303,12 @@ final class CatalogCoordinator {
             rebuildPanel()
         }
         refreshSearch()
-        Diag.info(.scan, "config scan: \(result.totalCount) shortcuts")
+        // Name the tools that exist but could not be read. "N shortcuts" alone reads as a
+        // full scan; the reader has to be able to tell a small config from a skipped one.
+        let unreadable = ConfigTool.allCases
+            .filter { result.unreadable.contains($0) }
+            .map(\.rawValue)
+            .joined(separator: ",")
+        Diag.info(.scan, "config scan: \(result.totalCount) shortcuts, unreadable=[\(unreadable)]")
     }
 }

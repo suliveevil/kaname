@@ -30,6 +30,9 @@ final class PanelSession {
     /// rebuild happens on every arrow key. Keyed by everything the answer reads, so a
     /// catalog rescan, a filter change or a settings change recomputes and nothing else does.
     private var triggerAuditCache: (key: String, result: PanelTriggerAudit.Result)?
+    /// Hover-to-select, gated: the pointer has to travel, rest a dwell, and not be overruled
+    /// by a key. See `HoverSelectionGate` for why each of the three exists.
+    private var pointerSelection = HoverSelectionScheduler()
 
     init(
         state: EngineState,
@@ -223,6 +226,10 @@ final class PanelSession {
     /// write the result back. Split at the seams the blank lines were already drawing.
     func rebuildPanel() {
         guard state.panel.isVisible else { return }
+        // A repaint moves rows under the pointer. Whatever the cursor happens to be over
+        // now is not a place it travelled to, so the hover baseline restarts here and a
+        // half-finished hover selection is dropped.
+        pointerSelection.reset(pointerAt: NSEvent.mouseLocation)
         // `allEntries` is the filtered list of all three sources; `sequence` is what the
         // panel walks, with each folded tool card's rows removed (a filter in force opens
         // every card, for the duration only). Counts come from the former, so a folded card
@@ -930,6 +937,8 @@ final class PanelSession {
 
     func moveSelection(_ delta: Int) {
         guard state.panel.isVisible, !state.panel.flatRowIDs.isEmpty else { return }
+        // A key wins over a hover still waiting out its dwell.
+        pointerSelection.keyboard()
         let last = state.panel.flatRowIDs.count - 1
         state.panelSelectionIndex = min(max(-1, state.panelSelectionIndex + delta), last)
     }
@@ -1007,7 +1016,23 @@ final class PanelSession {
         )
     }
 
-    /// Cursor moved over a row: make it the selected row so Return acts on it.
+    /// Pointer entered a row. Only a deliberate move counts (the gate checks travel, then
+    /// dwells); when it does, this row becomes the selection `HoverSelectionGate.dwell`
+    /// later — and only if no key moved the selection in the meantime.
+    func hover(rowID: String, at location: CGPoint) {
+        guard state.panel.isVisible, state.panel.flatRowIDs.contains(rowID) else { return }
+        pointerSelection.enter(rowID: rowID, at: location) { [weak self] rowID in
+            self?.select(rowID: rowID)
+        }
+    }
+
+    /// The pointer left this row before its dwell finished.
+    func endHover(rowID: String) {
+        pointerSelection.leave(rowID: rowID)
+    }
+
+    /// Make a row the selection. The hover path's landing point, and the only caller that
+    /// needs to re-resolve the row id: a rebuild between hover and dwell may have retired it.
     func select(rowID: String) {
         guard state.panel.isVisible, let index = state.panel.flatRowIDs.firstIndex(of: rowID) else { return }
         guard state.panelSelectionIndex != index else { return }

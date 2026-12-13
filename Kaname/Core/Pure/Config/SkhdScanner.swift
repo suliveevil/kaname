@@ -11,6 +11,10 @@ import Foundation
 nonisolated enum SkhdScanner {
 
     static func scan(homeDirectory: URL, fileManager: FileManager = .default) -> [ConfigBinding] {
+        scanOutcome(homeDirectory: homeDirectory, fileManager: fileManager).bindings
+    }
+
+    static func scanOutcome(homeDirectory: URL, fileManager: FileManager = .default) -> ConfigToolScan {
         ConfigFileScanner.scanTextConfig(
             searchPaths: ConfigTool.skhd.relativeSearchPaths,
             homeDirectory: homeDirectory,

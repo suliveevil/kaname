@@ -1,125 +1,53 @@
 # AGENTS.md
 
-## 面向用户的说明怎么写
-只管说明的写法；任务要求、操作授权、必要确认、产品规定的输出格式不变。
+## 回答写法（面向用户）
 1. **先结论。** 第一句给结论、做法或判断；限定与免责紧跟其后，全文只说一次。
-2. **不确定写成事实句，不留否定式尾巴。** 用陈述句写清未知与条件（“X 只有两个样本”“该结论依赖 Y 假设”“这块我没读到”），一条不漏；结论、来源、建议后面都不追加“不能证明”“不能认定”“不代表”“不等于”“不足以判断”“不能保证”“仅代表”“这不能说明”这类句子。
+2. **不确定写成事实句，不留否定式尾巴。** 用陈述句写清未知与条件（“X 只有两个样本”“该结论依赖 Y 假设”“这块我没读到”）；结论、来源、建议后不追加“不能证明/不能认定/不等于/不足以判断”这类稀释句。
 3. **不替用户立稻草人。** 没人提出的推论，不要先设想出来再逐条否定。
-自检：删掉那句限定后，结论、依据、路径一样没少——那句在稀释答案，删。
 
-## 本项目
-Kaname 是 macOS 菜单栏快捷键浏览器：Swift 6（strict concurrency，新类型默认 MainActor 隔离）、macOS 14+、零第三方依赖。
-只有 `Kaname/Core/Pure` 进 SwiftPM 与测试（`Tests/KanameCoreTests`），且只许 Foundation——不许 AppKit、SwiftUI、`NSWorkspace`；
-其余源码只进 Xcode target。决策能脱离 AppKit 表达就放进 `Core/Pure`，只有那里测得到。日志只走 `Diag`，不用 `print`。
-`Core/Pure` 内部分 `Keys/`、`Panel/`、`Search/`、`Config/`、`Support/` 五个目录加 `Resources/`：新文件必须落在其中之一，
-跨目录引用由 `scripts/check_pure_layering.py` 的基线钉住，只能下降。
-编译参数改动要同步三处：Xcode target（Debug 与 Release 各写一遍）、`scripts/build_swiftc.sh`、`Package.swift`。
+## 项目与分层
+Kaname 是 macOS 菜单栏快捷键浏览器：Swift 6、strict concurrency、新类型默认 MainActor 隔离，macOS 14+，零第三方依赖。并发设置在三处构建路径一致，由 `scripts/check_concurrency_settings.py` 守。
 
-### 界面设计原则
-- **搜索面板的宽度由结果内容决定，查询框在其中占 20 到 60 个字符。** 60 字符是上限不是下限：
-  面板宽度取结果行宽度的第 90 百分位，夹在 `HeaderLayout.searchMinimumWidth`（查询框 20 字符 × 7 pt ＋ 框内 64 pt ＋ 标题栏其余 516 pt ＝ 720 pt）
-  与 `HeaderLayout.searchMaximumWidth`（60 字符，同一套 chrome ＝ 1000 pt）之间，查询框吃掉标题栏剩下的全部空间。
-  行宽由 AppKit 测量（`SearchRowMetrics`），拿到数字之后的决定在 `SearchPaletteWidth`；`SearchResultRow` 用同一组常量绘制，
-  所以窗口和行不会各算各的。超长标题交给 `MarqueeText` 悬停滚动，不把面板撑满；变化不足 12 pt 不动窗口，引擎防抖 280 ms 后才重排。
-  改标题栏、查询框或面板宽度时，这几个数要一起改；`Tests/KanameCoreTests/HeaderLayoutTests.swift` 与 `SearchPaletteWidthTests.swift` 断言它们的关系。
-- **一页的卡片流进同一套列网格，不各占一整行。** 每张卡片只占它的行数需要的列数，下一张接着后面的列排；放不下的换到下一带。
-  窗口高度与画出来的布局共用 `PanelPageFlow`，空出来的列对半分到两侧。
+- 只有 `Kaname/Core/Pure` 进 SwiftPM 与 `Tests/KanameCoreTests`，其余源码只进 Xcode target。能脱离 AppKit 表达的决策放进 Pure，那里才测得到。
+- Pure 不得引用 AppKit / SwiftUI / `NSWorkspace`（`scripts/check_pure_ui_imports.py`）；诊断只走 `Diag`，裸 `print(` 必须进 `scripts/print-allowlist.txt`（`scripts/check_print_logging.py`）。
+- Pure 内分 `Keys/`、`Panel/`、`Search/`、`Config/`、`Support/` 加 `Resources/`：新文件必须落在其中之一；跨目录引用由 `scripts/check_pure_layering.py` 基线钉住，只降不升。
+- 其余层：`Core/AX` 辅助功能与 `NSWorkspace`；`Core/Input` 事件 tap、注入与 AppKit→纯逻辑桥；`Core/Storage` 唯一碰磁盘；`Core/Engine` 协调各层；`UI` SwiftUI 视图与 `NSWindow` 控制器。
 
-## 构建、测试与验证
+## 设计常量
+面板/查询框宽度与行宽的关系由测试断言，改常量先改测试：`HeaderLayoutTests`、`SearchPaletteWidthTests`、`PanelPageFlowTests`、`PanelSizeStabilityTests`。超长标题交 `MarqueeText` 悬停滚动，不把面板撑满。
+
+## 构建、测试、CI
 - 测试：`swift test --disable-sandbox`。沙箱内不加参数会直接报 `sandbox_apply: Operation not permitted`，不是卡住等结果。
-- 构建/安装：`scripts/install.sh` → `scripts/build_release.sh`（xcodebuild），失败自动回退
-  `scripts/build_swiftc.sh Release`。macOS 27.3 上 `sandbox-exec` 返回
-  `sandbox_apply: Operation not permitted`，Swift 宏插件服务器起不来，`xcodebuild` 会报
-  "produced malformed response" 这类假错（宏库本身完好）。`build_release.sh` 先探测
-  `sandbox-exec`，不可用时给 `xcodebuild` 传 `OTHER_SWIFT_FLAGS=-disable-sandbox`，仍失败才走
-  swiftc 回退；真伪看构建输出里有没有 `error:`。沙箱内 `swift test` 仍要加 `--disable-sandbox`。
-- CI（`.github/workflows/ci.yml`）是最终门槛：macos-15/26 双 toolchain，Debug 与 Release 都在
-  `SWIFT_TREAT_WARNINGS_AS_ERRORS=YES` 下构建，跑 `swift test` 与 DMG 打包自检，`Core/Pure` 行覆盖低于 70% 直接失败。
-- 代码改动就同步改对应的代码注释和文档（见文末「文档」），不留到「以后补」。
+- 安装/构建：`scripts/install.sh` → `scripts/build_release.sh`（xcodebuild，失败回退 `scripts/build_swiftc.sh Release`）。构建真伪以日志里有没有 `error:` 为准；`sandbox-exec` 不可用时脚本自动传 `-disable-sandbox`。
+- CI（`.github/workflows/ci.yml`）是最终门槛：双 toolchain、warnings-as-errors、跑测试与 DMG 打包自检、`Core/Pure` 行覆盖低于 70% 失败。`lint` 作业先跑 `scripts/` 下全部守卫。
+- 改了代码就在同一次提交改对应的代码注释与文档，不留到“以后补”。
 
-## git（多 agent 协作）
+## 改动纪律
+借自 Karpathy 的四条 LLM 编码守则，压成 Kaname 的形状。
 
-**拓扑**：主工作树 `/Users/suliveevil/Documents/GitHub/kaname` 固定在 `main`，只做集成、审查、发布；
-**1 个 agent = 1 个 worktree = 1 条 branch**，纯只读调研也开 `--detach` worktree。
+1. **先写清再动手。** 不确定的写成假设进决策基线，或直接问；两种解法代价不同就都摆出来，不挑一种默默做完。
+2. **只做被要求的那件事。** 没人要的配置项、抽象层、错误分支都不加；设置项要动六处是设计信号，不是待办。
+3. **改动的行要能追溯到请求。** 不顺手改相邻注释与格式：`check_text_budget.py`、`code-metrics.py` 会把格式漂移变成成本；无关死代码只说不动。
+4. **降基线单独提交。** 与第 3 条冲突时，先合功能，再用一次只改基线的提交降数字。
+5. **每片一句 verify。** 小改动也写清跑哪条命令算过，不写「跑通了」。
+6. **例外：** typo、一行文案不套上面五条。第 3 条不推翻「不留到以后补」——后者只管你动到的代码旁的注释与文档。
 
-worktree 共享 refs、对象库、远端跟踪与 `refs/stash`，私有 `HEAD`、index、工作区文件。由此：
-同一分支不能同时 checkout 在两个 worktree（**不用 `--force` 绕过**）；跨线只走 `commit → 集成者 merge`，
-不用 `stash` 或未提交文件。
+## 多 agent 协作（git）
+主工作树固定在 `main`，只做集成、审查、发布；**1 个 agent = 1 个 detached worktree = 1 条 branch**，纯只读调研也开 worktree。
 
-### 开工（集成者，在主工作树执行）
+- **agent 硬边界**：只在自己 worktree 内读写；不 `checkout`/`merge`/`rebase` `main`，不 `push`，不跑 `scripts/install.sh`；不动 `/Applications`、备份目录、签名钥匙串；`build/`、`DerivedData/` 各自一份。
+- **共享契约**：`AGENTS.md`、`scripts/`、图标资源、CI 只在主工作树改；`main` 推进后在自己分支 rebase 到最新 `main`（不改 `main` 本身）。
+- **集成（唯一执行者，主工作树）**，顺序固定：① 测试全绿 → ② 合并 → ③ 清理 worktree 与 branch → ④ 仅当合并含代码改动才 `install.sh`。命令序列见 [CONTRIBUTING](docs/zh-CN/CONTRIBUTING.md)。
+- 提交信息用 `type:` 前缀（`feat:`/`fix:`/`docs:`/`test:`/`chore:`），正文说改了什么、为什么；用户可见变更同一次提交进 `CHANGELOG.md` 的 `## [Unreleased]`。
 
-```sh
-git worktree add -b agent/<topic> ../kp-<topic> main
-git worktree lock ../kp-<topic> --reason "agent <name> 会话中"
-git worktree list                       # 核对路径与分支
-```
+## 安装、备份、签名、数据目录
+- 只走 `scripts/install.sh`（沙箱外前台）；安装器拒绝 ad-hoc 包，`/Applications` 下只放一份 `Kaname.app`；备份写进 `~/Library/Application Support/Kaname/backups/`。
+- 签名钥匙串、p12、回滚身份、数据目录三处拆分与排障环境变量（`KANAME_SKIP_BUILD` / `KANAME_SKIP_DMG` / `KANAME_INSTALL_PATH`）细节见 [RELEASING](docs/zh-CN/RELEASING.md)。
+- 改路径时 `DataDirectory`、README、FAQ、PERMISSIONS、PRIVACY、TROUBLESHOOTING 与 cask 的 `zap` 清单要一起改；en/zh 文档成对由 `scripts/check_doc_pairs.py` 守。
 
-把 worktree 的**绝对路径**写进该 agent 的配置或提示词：WorkBuddy、Claude Code、Codex 的会话与上下文互不相通，
-目录边界只能靠配置固定。
-
-### agent 硬边界（原样写进每个 agent 的提示词）
-
-- 只在自己的 worktree 内读写，不引用主工作树路径。
-- 不 `checkout` / `merge` / `rebase` `main`，不 `push`，不跑 `scripts/install.sh`。
-- 不改 `/Applications`、备份目录、签名钥匙串。
-- `build/`、`DerivedData/` 各自一份：共享增量构建会把旧 `AppIcon.icns` 之类带进安装包。
-- `AGENTS.md`、`scripts/`、图标资源、CI 是共享契约，只在主工作树改；`main` 推进后，在自己的 worktree 里把当前 agent 分支 rebase 到最新 `main`（不修改 `main` 本身）。
-- 只跑 `swift test --disable-sandbox` 与本地构建；按层切任务（`Core/Pure`、`Core/AX`、`Core/Engine`），
-  分支短命、小步提交。
-
-### 集成（唯一执行者，在主工作树）
-
-顺序固定：**① 测试 → ② 合并 → ③ 清理 → ④ 重装**，四步同一个人做完，agent 不参与。
-
-```sh
-swift test --disable-sandbox            # ① 全绿才继续
-git merge --ff-only agent/<topic>       # ② main 已推进则改 --no-ff
-git -C ../kp-<topic> log main..HEAD     # ③ 先确认没有未合入的提交
-git worktree unlock ../kp-<topic>
-git worktree remove ../kp-<topic>       # 只拒未提交文件，不拦未合并提交
-git branch -d agent/<topic>             # 用 -d 复核可达性，不用 -D
-git worktree prune
-```
-
-**合入 `main` 后立即清理 worktree 与 branch，不留到下一次。** ③ 与 ② 在同一轮里做完；残留的 worktree 会占住分支名，`git worktree list` 也不再反映真实在跑的任务。
-
-④ 仅当合并含代码改动：`./scripts/install.sh`，沙箱外前台跑。纯文档、纯配置改动**不重装**。
-安装和 `push` 只由集成者一人执行，因为 `install.sh` 会写 `/Applications`、轮转备份、读签名钥匙串，
-多个 agent 同时跑会互相覆盖同一台机器上的同一个 app。分支删错从 `git reflog` 或 `backup/*` 分支找回；
-清理前用 `git branch --merged main` 确认范围。
-
-提交信息用 `type:` 前缀（`feat:`、`fix:`、`docs:`、`test:`、`chore:`），正文说改了什么、为什么；
-用户可见的变更在同一次提交里进 `CHANGELOG.md`：按 [CONTRIBUTING](docs/zh-CN/CONTRIBUTING.md) 写进
-`## [Unreleased]`；该段已存在时直接追加，不存在时补建——发布说明由提交历史生成。
-
-> 理由与例外（单 agent、串行小改、3–5 个 worktree 的收益上限）见
-> [CONTRIBUTING](docs/zh-CN/CONTRIBUTING.md) 的「并行代理与 worktree」。
-
-## 安装、备份与签名
-
-- 只走 `scripts/install.sh`（沙箱外前台）。脚本拒绝 ad-hoc 包：`/Applications/Kaname.app` 必须是
-  `Kaname Local` 或 Developer ID 签名。
-- ad-hoc 构建只用于临时目录里的 `codesign --verify --strict`（`--deep` 已被 Apple 弃用，改为逐项校验）。
-  它没有稳定代码身份，每次构建 cdhash 都变，TCC 会当成新 app：权限反复授权、设置里堆僵尸条目。
-- `/Applications` 下只放一份 `Kaname.app`；备份由 `scripts/backup_app.sh` 写进
-  `~/Library/Application Support/Kaname/backups/`，不放进 `/Applications`。
-- 签名私钥在独立钥匙串 `~/Library/Keychains/kaname-signing.keychain-db`，口令在
-  `~/.config/kaname/signing/keychain-pass`（600，绝不入库）；两个构建脚本都自动解锁并显式
-  传入该钥匙串。口令不在 Application Support 里：`brew uninstall --cask --zap kaname` 会删掉那里的
-  一切，而钥匙串留着就再也解不开，只能新建证书，TCC 授权全部重授。
-  命名、迁移与回滚见 [RELEASING](docs/zh-CN/RELEASING.md) 的「签名钥匙串」与「备份与回滚」。
-- 运行期数据分三处：`~/Library/Application Support/Kaname/` 只放 `settings.json` 与 `usage.json`；
-  缓存（`menu-cache/`、`conflicts-cache.json`）在 `~/Library/Caches/com.suliveevil.kaname/`；
-  日志与崩溃报告在 `~/Library/Logs/com.suliveevil.kaname/`。改路径时 `DataDirectory`、README、FAQ、
-  PERMISSIONS、PRIVACY、TROUBLESHOOTING 与 cask 的 `zap` 清单要一起改。
-- 排障开关：`KANAME_SKIP_BUILD=1` 跳过构建（要求 `build/manual/Kaname.app` 已存在）、`KANAME_SKIP_DMG=1`
-  跳过打包、`KANAME_INSTALL_PATH` 改安装位置（默认 `/Applications/Kaname.app`）。
-
-## 文档
-
-`docs/zh-CN/` 与 `docs/en/` 成对，`README.md` 与 `README.zh-CN.md` 成对：改一侧就在同一次提交里改另一侧。
-
-- [STATUS](docs/zh-CN/STATUS.md) — 判断「某功能/某安装是否已验证」先读；带保鲜期，过期即失效。
+## 文档导航
+- [决策基线](docs/ai/decisions/README.md) — 跨 session 的功能先写基线：切片、`verify`、证据；`check_decisions.py` 守结构。
+- [STATUS](docs/zh-CN/STATUS.md) — 判断「某功能/某安装是否已验证」先读；带保鲜期，过期即失效（`scripts/check_status_freshness.py` 盯着）。
 - [CONTRIBUTING](docs/zh-CN/CONTRIBUTING.md) — 改设置项（六处）、加纯逻辑、开 worktree 的例外与上限前读。
 - [ARCHITECTURE](docs/zh-CN/ARCHITECTURE.md) / [PERMISSIONS](docs/zh-CN/PERMISSIONS.md) / [TROUBLESHOOTING](docs/zh-CN/TROUBLESHOOTING.md) — 模块边界与数据流 / macOS 权限、TCC 与签名 / 构建与运行故障。
 - [FAQ](docs/zh-CN/FAQ.md) / [RELEASING](docs/zh-CN/RELEASING.md) / [RELEASES](docs/zh-CN/RELEASES.md) / [PRIVACY](docs/zh-CN/PRIVACY.md) — 用户常见问题 / 发布与回滚 / 版本说明 / 隐私承诺。

@@ -42,6 +42,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // settings.json is the earliest point at which this process can die, and a crash
         // there would otherwise leave nothing behind at all.
         CrashReporter.install()
+        // Same reason as the crash reporter, one line down: a `SIGTERM` must reach the clean
+        // shutdown path, and a mask inherited from the launcher must not swallow it.
+        TerminationSignal.install()
         settingsStore = SettingsStore()
         usageStore = UsageStore()
         super.init()
